@@ -160,7 +160,7 @@ class CashInvoiceConversionMySqlIT {
                 "insert into warehouses(id,code,name,address,active) values(UUID_TO_BIN(?),?,'Cash warehouse','Test',true)",
                 f.warehouse().toString(), "CS-" + f.warehouse());
         jdbc.update(
-                "insert into warehouse_stock(id,warehouse_id,product_id,quantity,reserved,updated_at) values(UUID_TO_BIN(?),UUID_TO_BIN(?),UUID_TO_BIN(?),10,0,NOW())",
+                "insert into warehouse_stock(id,warehouse_id,product_id,quantity,reserved,minimum_stock,updated_at) values(UUID_TO_BIN(?),UUID_TO_BIN(?),UUID_TO_BIN(?),10,0,0,NOW())",
                 UUID.randomUUID().toString(), f.warehouse().toString(),
                 f.product().toString());
         jdbc.update(
