@@ -1,8 +1,7 @@
 package com.cashly.cashly_api.finance.treasury.payables.reporting.infrastructure.pdf;
 
-import com.cashly.cashly_api.finance.treasury.payables.application.dto.response.SupplierDebtListResponse;
-import com.cashly.cashly_api.finance.treasury.payables.application.dto.response.SupplierDebtSummaryResponse;
 import com.cashly.cashly_api.finance.treasury.payables.application.ports.out.PayablesQueryGateway;
+import com.cashly.cashly_api.finance.treasury.payables.application.ports.out.model.AccountsPayableRow;
 import com.cashly.cashly_api.finance.treasury.payables.reporting.application.ports.out.AccountsPayableReportPdfPort;
 import com.cashly.cashly_api.shared.infrastructure.pdf.FastTablePdfRenderer;
 import com.cashly.cashly_api.shared.infrastructure.pdf.PdfBranding;
@@ -11,6 +10,7 @@ import com.itextpdf.layout.properties.TextAlignment;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -35,74 +35,69 @@ public class AccountsPayablePdfGenerator
 
     @Override
     public byte[] generate(UUID supplierId, boolean overdueOnly) {
-        List<SupplierDebtListResponse> rows = loadRows(supplierId,
-                overdueOnly);
+        List<AccountsPayableRow> rows = gateway
+                .findAccountsPayableForReport(supplierId, overdueOnly);
         List<FastTablePdfRenderer.Column> columns = List.of(
-                new FastTablePdfRenderer.Column("Proveedor", 4f,
+                new FastTablePdfRenderer.Column("Proveedor", 3.6f,
                         TextAlignment.LEFT),
-                new FastTablePdfRenderer.Column("RIF", 2.5f,
+                new FastTablePdfRenderer.Column("RIF", 2.2f,
                         TextAlignment.CENTER),
-                new FastTablePdfRenderer.Column("Límite crédito", 2.5f,
+                new FastTablePdfRenderer.Column("Límite crédito", 2.2f,
                         TextAlignment.RIGHT),
-                new FastTablePdfRenderer.Column("Deuda", 2.5f,
+                new FastTablePdfRenderer.Column("Deuda", 2.2f,
                         TextAlignment.RIGHT),
-                new FastTablePdfRenderer.Column("Crédito disponible", 2.5f,
+                new FastTablePdfRenderer.Column("Crédito disponible", 2.2f,
                         TextAlignment.RIGHT),
-                new FastTablePdfRenderer.Column("Vence", 2.5f,
+                new FastTablePdfRenderer.Column("0-30", 1.6f,
+                        TextAlignment.RIGHT),
+                new FastTablePdfRenderer.Column("31-60", 1.6f,
+                        TextAlignment.RIGHT),
+                new FastTablePdfRenderer.Column("61-90", 1.6f,
+                        TextAlignment.RIGHT),
+                new FastTablePdfRenderer.Column("91-120", 1.6f,
+                        TextAlignment.RIGHT),
+                new FastTablePdfRenderer.Column("120+", 1.6f,
+                        TextAlignment.RIGHT),
+                new FastTablePdfRenderer.Column("Vence", 2.2f,
                         TextAlignment.CENTER));
         BigDecimal total = BigDecimal.ZERO;
+        BigDecimal overdue = BigDecimal.ZERO;
+        int exceededCredit = 0;
         List<String[]> reportRows = new ArrayList<>(rows.size());
-        for (SupplierDebtListResponse row : rows) {
+        for (AccountsPayableRow row : rows) {
             total = total.add(row.totalDebt());
+            overdue = overdue.add(row.age0_30()).add(row.age31_60())
+                    .add(row.age61_90()).add(row.age91_120())
+                    .add(row.age120Plus());
+            if (row.totalDebt().compareTo(BigDecimal.ZERO) > 0
+                    && row.availableCredit()
+                            .compareTo(BigDecimal.ZERO) <= 0) {
+                exceededCredit++;
+            }
             reportRows.add(new String[]{row.supplierName(),
-                    row.supplierRif() != null ? row.supplierRif() : "",
+                    row.rif() != null ? row.rif() : "-",
                     money(row.creditLimit()), money(row.totalDebt()),
-                    money(row.availableCredit()),
+                    money(row.availableCredit()), money(row.age0_30()),
+                    money(row.age31_60()), money(row.age61_90()),
+                    money(row.age91_120()), money(row.age120Plus()),
                     row.oldestDueDate() != null
                             ? row.oldestDueDate().format(DATE)
                             : "-"});
         }
+        BigDecimal notYetDue = total.subtract(overdue).max(BigDecimal.ZERO);
+        List<String> trailingLines = List.of(
+                "Total por pagar: " + money(total),
+                "Por vencer: " + money(notYetDue),
+                "Vencidas: " + money(overdue),
+                "Proveedores con crédito excedido: " + exceededCredit);
         return FastTablePdfRenderer.render(branding, PageSize.A4.rotate(),
                 "Cuentas por Pagar",
                 "Fecha: " + LocalDate.now().format(DATE), columns, reportRows,
-                List.of("Total por pagar: " + money(total)),
-                "Página ", " de ");
-    }
-
-    private List<SupplierDebtListResponse> loadRows(UUID supplierId,
-            boolean overdueOnly) {
-        if (supplierId != null) {
-            SupplierDebtSummaryResponse detail = gateway
-                    .findSupplierDebt(supplierId);
-            SupplierDebtListResponse row = new SupplierDebtListResponse(
-                    detail.supplierId(), detail.supplierName(),
-                    detail.supplierRif(), detail.totalDebt(),
-                    detail.pendingPaymentsAmount(), detail.pendingPaymentsCount(),
-                    detail.purchasesWithDebt().stream()
-                            .map(p -> p.dueDate()).filter(d -> d != null)
-                            .min(LocalDate::compareTo).orElse(null),
-                    detail.creditDays(), detail.creditLimit(),
-                    detail.availableCredit(), detail.supplierBalance());
-            return matches(row, overdueOnly) ? List.of(row) : List.of();
-        }
-        List<SupplierDebtListResponse> content = gateway
-                .findSuppliersWithDebt(null, 0, 1000, null, null).content();
-        List<SupplierDebtListResponse> filtered = new ArrayList<>();
-        for (SupplierDebtListResponse row : content) {
-            if (matches(row, overdueOnly)) {
-                filtered.add(row);
-            }
-        }
-        return filtered;
-    }
-
-    private boolean matches(SupplierDebtListResponse row, boolean overdueOnly) {
-        return !overdueOnly || (row.oldestDueDate() != null
-                && row.oldestDueDate().isBefore(LocalDate.now()));
+                trailingLines, "Página ", " de ");
     }
 
     private String money(BigDecimal value) {
         return "$" + (value != null ? value : BigDecimal.ZERO)
-                .setScale(2, java.math.RoundingMode.HALF_UP).toPlainString();
+                .setScale(2, RoundingMode.HALF_UP).toPlainString();
     }
 }

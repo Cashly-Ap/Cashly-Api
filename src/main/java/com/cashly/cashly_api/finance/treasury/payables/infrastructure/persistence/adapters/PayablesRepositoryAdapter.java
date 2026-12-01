@@ -7,6 +7,7 @@ import com.cashly.cashly_api.finance.treasury.payables.application.dto.response.
 import com.cashly.cashly_api.finance.treasury.payables.application.dto.response.SupplierDebtSummaryResponse;
 import com.cashly.cashly_api.finance.treasury.payables.application.dto.response.SupplierPurchaseDebtResponse;
 import com.cashly.cashly_api.finance.treasury.payables.application.ports.out.PayablesQueryGateway;
+import com.cashly.cashly_api.finance.treasury.payables.application.ports.out.model.AccountsPayableRow;
 import com.cashly.cashly_api.shared.dto.PageResponse;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.Query;
@@ -101,6 +102,72 @@ public class PayablesRepositoryAdapter implements PayablesQueryGateway {
                 pending, balances, LocalDateTime.now(), overdueDebt,
                 overduePurchases, overdueSuppliers, currentDebt,
                 currentPurchases, currentSuppliers);
+    }
+
+    @Override
+    public List<AccountsPayableRow> findAccountsPayableForReport(UUID supplierId,
+            boolean overdueOnly) {
+        StringBuilder sql = new StringBuilder("""
+                SELECT BIN_TO_UUID(s.id) AS supplier_id, s.legal_name, s.rif,
+                       s.credit_limit,
+                       COALESCE(d.total_debt, 0) AS total_debt,
+                       GREATEST(s.credit_limit - COALESCE(d.total_debt, 0)
+                           + COALESCE(sb.total_balance, 0), 0) AS available_credit,
+                       COALESCE(d.age0_30, 0), COALESCE(d.age31_60, 0),
+                       COALESCE(d.age61_90, 0), COALESCE(d.age91_120, 0),
+                       COALESCE(d.age120_plus, 0), d.oldest_due
+                FROM suppliers s
+                LEFT JOIN supplier_balances sb ON sb.supplier_id = s.id
+                JOIN (
+                    SELECT p.supplier_id,
+                           SUM(p.balance) AS total_debt,
+                           SUM(CASE WHEN DATEDIFF(CURRENT_DATE, p.due_date)
+                               BETWEEN 0 AND 30 THEN p.balance ELSE 0 END) AS age0_30,
+                           SUM(CASE WHEN DATEDIFF(CURRENT_DATE, p.due_date)
+                               BETWEEN 31 AND 60 THEN p.balance ELSE 0 END) AS age31_60,
+                           SUM(CASE WHEN DATEDIFF(CURRENT_DATE, p.due_date)
+                               BETWEEN 61 AND 90 THEN p.balance ELSE 0 END) AS age61_90,
+                           SUM(CASE WHEN DATEDIFF(CURRENT_DATE, p.due_date)
+                               BETWEEN 91 AND 120 THEN p.balance ELSE 0 END) AS age91_120,
+                           SUM(CASE WHEN DATEDIFF(CURRENT_DATE, p.due_date)
+                               >= 121 THEN p.balance ELSE 0 END) AS age120_plus,
+                           MIN(p.due_date) AS oldest_due
+                    FROM (
+                        SELECT p.id, p.supplier_id, p.due_date,
+                               (p.subtotal - COALESCE(p.returned_total, 0)
+                                   - COALESCE(pa.paid, 0)) AS balance
+                        FROM purchases p
+                        LEFT JOIN (
+                            SELECT purchase_id, SUM(allocated_amount) AS paid
+                            FROM supplier_payment_allocations
+                            GROUP BY purchase_id
+                        ) pa ON pa.purchase_id = p.id
+                        WHERE p.status NOT IN ('DRAFT', 'CANCELLED', 'PAID',
+                                               'FULLY_RETURNED')
+                    ) p
+                    GROUP BY p.supplier_id
+                    HAVING total_debt > 0
+                ) d ON d.supplier_id = s.id
+                WHERE 1 = 1
+                """);
+        if (supplierId != null) {
+            sql.append(" AND s.id = :supplierId ");
+        }
+        if (overdueOnly) {
+            sql.append(" AND d.oldest_due < CURRENT_DATE ");
+        }
+        sql.append(" ORDER BY d.total_debt DESC ");
+        Query query = entityManager.createNativeQuery(sql.toString());
+        if (supplierId != null) {
+            query.setParameter("supplierId", supplierId);
+        }
+        @SuppressWarnings("unchecked")
+        List<Object[]> rows = query.getResultList();
+        return rows.stream().map(row -> new AccountsPayableRow(toUuid(row[0]),
+                (String) row[1], (String) row[2], number(row[3]),
+                number(row[4]), number(row[5]), number(row[6]), number(row[7]),
+                number(row[8]), number(row[9]), number(row[10]),
+                toLocalDate(row[11]))).toList();
     }
 
     @Override

@@ -6,9 +6,11 @@ import com.cashly.cashly_api.finance.treasury.payables.application.dto.response.
 import com.cashly.cashly_api.finance.treasury.payables.application.dto.response.SupplierDebtListResponse;
 import com.cashly.cashly_api.finance.treasury.payables.application.dto.response.SupplierDebtSummaryResponse;
 import com.cashly.cashly_api.finance.treasury.payables.application.dto.response.SupplierPurchaseDebtResponse;
+import com.cashly.cashly_api.finance.treasury.payables.application.ports.out.model.AccountsPayableRow;
 import com.cashly.cashly_api.shared.dto.PageResponse;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.UUID;
 
 public interface PayablesQueryGateway {
@@ -24,4 +26,6 @@ public interface PayablesQueryGateway {
     PageResponse<PayablePaymentHistoryResponse> findSupplierPaymentHistory(
             UUID supplierId, UUID purchaseId, int page, int size);
     BigDecimal findSupplierBalance(UUID supplierId);
+    List<AccountsPayableRow> findAccountsPayableForReport(UUID supplierId,
+            boolean overdueOnly);
 }
