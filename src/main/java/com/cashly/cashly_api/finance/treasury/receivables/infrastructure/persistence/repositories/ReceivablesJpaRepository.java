@@ -96,6 +96,41 @@ public interface ReceivablesJpaRepository
     java.math.BigDecimal findTotalPendingValidationAmount();
 
     @Query(value = """
+            SELECT
+                COALESCE(SUM(CASE WHEN t.due_date < CURRENT_DATE THEN t.balance ELSE 0 END), 0) AS overdue_debt,
+                COUNT(CASE WHEN t.due_date < CURRENT_DATE THEN 1 END) AS overdue_invoices,
+                COUNT(DISTINCT CASE WHEN t.due_date < CURRENT_DATE THEN t.customer_id END) AS overdue_customers,
+                COALESCE(SUM(CASE WHEN t.due_date >= CURRENT_DATE THEN t.balance ELSE 0 END), 0) AS current_debt,
+                COUNT(CASE WHEN t.due_date >= CURRENT_DATE THEN 1 END) AS current_invoices,
+                COUNT(DISTINCT CASE WHEN t.due_date >= CURRENT_DATE THEN t.customer_id END) AS current_customers
+            FROM (
+                SELECT i.id, i.customer_id, i.due_date,
+                       (i.subtotal - COALESCE(i.returned_total, 0) - COALESCE(pa.total_paid, 0)
+                        - COALESCE(cn.total_credit, 0) + COALESCE(dn.total_debit, 0)) AS balance
+                FROM invoices i
+                LEFT JOIN (
+                    SELECT invoice_id, SUM(allocated_amount) AS total_paid
+                    FROM payment_allocations
+                    GROUP BY invoice_id
+                ) pa ON i.id = pa.invoice_id
+                LEFT JOIN (
+                    SELECT invoice_id, SUM(amount) AS total_credit
+                    FROM credit_notes
+                    GROUP BY invoice_id
+                ) cn ON i.id = cn.invoice_id
+                LEFT JOIN (
+                    SELECT invoice_id, SUM(amount) AS total_debit
+                    FROM debit_notes
+                    GROUP BY invoice_id
+                ) dn ON i.id = dn.invoice_id
+                WHERE i.status NOT IN ('CANCELLED', 'DRAFT', 'PAID')
+                  AND i.status <> 'FULLY_RETURNED'
+            ) t
+            WHERE t.balance > 0
+            """, nativeQuery = true)
+    java.util.List<Object[]> findDebtAgingSummary();
+
+    @Query(value = """
             SELECT COUNT(*)
             FROM customers
             """, nativeQuery = true)

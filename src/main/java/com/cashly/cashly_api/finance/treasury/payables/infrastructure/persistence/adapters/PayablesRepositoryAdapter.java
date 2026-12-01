@@ -40,6 +40,20 @@ public class PayablesRepositoryAdapter implements PayablesQueryGateway {
             HAVING total_debt > 0
             """;
 
+    private static final String PURCHASE_BALANCE_SUBQUERY = """
+            SELECT p.id, p.supplier_id, p.due_date,
+                   (p.subtotal - COALESCE(p.returned_total, 0)
+                       - COALESCE(pa.paid, 0)) AS balance
+            FROM purchases p
+            LEFT JOIN (
+                SELECT purchase_id, SUM(allocated_amount) AS paid
+                FROM supplier_payment_allocations
+                GROUP BY purchase_id
+            ) pa ON pa.purchase_id = p.id
+            WHERE p.status NOT IN ('DRAFT', 'CANCELLED', 'PAID',
+                                   'FULLY_RETURNED')
+            """;
+
     private final EntityManager entityManager;
 
     public PayablesRepositoryAdapter(EntityManager entityManager) {
@@ -66,8 +80,27 @@ public class PayablesRepositoryAdapter implements PayablesQueryGateway {
         BigDecimal balances = number(entityManager.createNativeQuery(
                 "SELECT COALESCE(SUM(total_balance), 0) FROM supplier_balances")
                 .getSingleResult());
+        Object[] aging = (Object[]) entityManager.createNativeQuery(
+                "SELECT "
+                        + "COALESCE(SUM(CASE WHEN due_date < CURRENT_DATE THEN balance ELSE 0 END), 0), "
+                        + "COUNT(CASE WHEN due_date < CURRENT_DATE THEN 1 END), "
+                        + "COUNT(DISTINCT CASE WHEN due_date < CURRENT_DATE THEN supplier_id END), "
+                        + "COALESCE(SUM(CASE WHEN due_date >= CURRENT_DATE THEN balance ELSE 0 END), 0), "
+                        + "COUNT(CASE WHEN due_date >= CURRENT_DATE THEN 1 END), "
+                        + "COUNT(DISTINCT CASE WHEN due_date >= CURRENT_DATE THEN supplier_id END) "
+                        + "FROM (" + PURCHASE_BALANCE_SUBQUERY + ") t "
+                        + "WHERE t.balance > 0")
+                .getSingleResult();
+        BigDecimal overdueDebt = number(aging[0]);
+        long overduePurchases = ((Number) aging[1]).longValue();
+        long overdueSuppliers = ((Number) aging[2]).longValue();
+        BigDecimal currentDebt = number(aging[3]);
+        long currentPurchases = ((Number) aging[4]).longValue();
+        long currentSuppliers = ((Number) aging[5]).longValue();
         return new PayablesSummaryResponse(totalDebt, suppliers, purchases,
-                pending, balances, LocalDateTime.now());
+                pending, balances, LocalDateTime.now(), overdueDebt,
+                overduePurchases, overdueSuppliers, currentDebt,
+                currentPurchases, currentSuppliers);
     }
 
     @Override
@@ -217,7 +250,7 @@ public class PayablesRepositoryAdapter implements PayablesQueryGateway {
                 ) pa ON pa.purchase_id = p.id
                 """;
         Query query = entityManager.createNativeQuery(select + where
-                + " ORDER BY p.issue_date DESC, p.created_at DESC");
+                + " ORDER BY CASE WHEN p.due_date < CURRENT_DATE THEN 0 ELSE 1 END ASC, p.due_date ASC, p.created_at DESC");
         query.setParameter("supplierId", supplierId);
         if (search != null && !search.isBlank()) {
             query.setParameter("search", "%" + search + "%");
@@ -341,20 +374,30 @@ public class PayablesRepositoryAdapter implements PayablesQueryGateway {
     }
 
     private String orderBy(String sort) {
-        String field = sort == null || sort.isBlank() ? "totalDebt" : sort;
+        String overdueFirst = "CASE WHEN d.oldest_due < CURRENT_DATE THEN 0 ELSE 1 END ASC";
+        if (sort == null || sort.isBlank()) {
+            return " ORDER BY " + overdueFirst
+                    + ", d.oldest_due ASC, d.total_debt DESC ";
+        }
+        String field = sort;
         int comma = field.indexOf(',');
         if (comma > 0) {
             field = field.substring(0, comma);
+        }
+        if ("overdue".equals(field)) {
+            return " ORDER BY " + overdueFirst + " ";
         }
         String column = switch (field) {
             case "supplierName" -> "s.legal_name";
             case "creditLimit" -> "s.credit_limit";
             case "availableCredit" -> "available_credit";
             case "pendingPurchasesCount" -> "d.purchase_count";
+            case "oldestDueDate" -> "d.oldest_due";
             default -> "d.total_debt";
         };
-        boolean desc = sort == null || sort.isBlank() || !sort.contains("asc");
-        return " ORDER BY " + column + (desc ? " DESC " : " ASC ");
+        boolean desc = !sort.contains("asc");
+        return " ORDER BY " + overdueFirst + ", " + column
+                + (desc ? " DESC " : " ASC ");
     }
 
     private long count(String sql) {

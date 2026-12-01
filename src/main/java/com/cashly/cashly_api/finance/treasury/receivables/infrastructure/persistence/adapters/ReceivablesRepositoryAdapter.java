@@ -63,9 +63,31 @@ public class ReceivablesRepositoryAdapter implements ReceivablesQueryGateway {
             totalCustomerBalance = (BigDecimal) sumResult;
         }
 
+        List<Object[]> agingRows = receivablesJpaRepository
+                .findDebtAgingSummary();
+        Object[] aging = agingRows.isEmpty() ? new Object[6] : agingRows.get(0);
+        BigDecimal overdueDebt = aging[0] != null ? (BigDecimal) aging[0]
+                : BigDecimal.ZERO;
+        long overdueInvoices = aging[1] != null
+                ? ((Number) aging[1]).longValue()
+                : 0L;
+        long overdueCustomers = aging[2] != null
+                ? ((Number) aging[2]).longValue()
+                : 0L;
+        BigDecimal currentDebt = aging[3] != null ? (BigDecimal) aging[3]
+                : BigDecimal.ZERO;
+        long currentInvoices = aging[4] != null
+                ? ((Number) aging[4]).longValue()
+                : 0L;
+        long currentCustomers = aging[5] != null
+                ? ((Number) aging[5]).longValue()
+                : 0L;
+
         return new ReceivablesSummaryResponse(totalDebt, customersWithDebt,
                 invoicesWithDebt, pendingValidation, totalCustomerBalance,
-                LocalDateTime.now());
+                LocalDateTime.now(), overdueDebt, overdueInvoices,
+                overdueCustomers, currentDebt, currentInvoices,
+                currentCustomers);
     }
 
     @Override
@@ -258,12 +280,17 @@ public class ReceivablesRepositoryAdapter implements ReceivablesQueryGateway {
     }
 
     private String buildOrderBy(String sort) {
+        String overdueFirst = "CASE WHEN d.oldest_invoice_date < CURRENT_DATE THEN 0 ELSE 1 END ASC";
         if (sort == null || sort.isBlank()) {
-            return "totalDebt DESC";
+            return overdueFirst + ", d.oldest_invoice_date ASC, totalDebt DESC";
         }
         String[] parts = sort.split(",");
         String field = parts[0];
         String direction = parts.length > 1 ? parts[1] : "asc";
+
+        if ("overdue".equals(field)) {
+            return overdueFirst;
+        }
 
         String column = switch (field) {
             case "customerName" -> "c.legal_name";
@@ -271,10 +298,11 @@ public class ReceivablesRepositoryAdapter implements ReceivablesQueryGateway {
             case "creditLimit" -> "c.credit_limit";
             case "availableCredit" -> "availableCredit";
             case "pendingInvoicesCount" -> "pendingInvoicesCount";
+            case "oldestInvoiceDate" -> "d.oldest_invoice_date";
             default -> "totalDebt";
         };
 
-        return column + " " + direction.toUpperCase();
+        return overdueFirst + ", " + column + " " + direction.toUpperCase();
     }
 
     @Override
@@ -361,7 +389,7 @@ public class ReceivablesRepositoryAdapter implements ReceivablesQueryGateway {
                           AND i.status <> 'FULLY_RETURNED'
                           AND (i.subtotal - COALESCE(i.returned_total, 0) - COALESCE(pa.total_paid, 0)
                             - COALESCE(cn.total_credit, 0) + COALESCE(dn.total_debit, 0)) > 0
-                        ORDER BY i.created_at DESC
+                        ORDER BY CASE WHEN i.due_date < CURRENT_DATE THEN 0 ELSE 1 END ASC, i.due_date ASC, i.created_at DESC
                         """);
         invoicesQuery.setParameter("customerId", customerId);
         @SuppressWarnings("unchecked")
@@ -494,7 +522,7 @@ public class ReceivablesRepositoryAdapter implements ReceivablesQueryGateway {
                 + "                GROUP BY pa2.invoice_id\n"
                 + "            ) p_all ON p_all.invoice_id = i.id\n"
                 + "            WHERE " + whereClauseCond + "\n"
-                + "            ORDER BY i.created_at DESC";
+                + "            ORDER BY CASE WHEN i.due_date < CURRENT_DATE THEN 0 ELSE 1 END ASC, i.due_date ASC, i.created_at DESC";
         Query dataQ = entityManager.createNativeQuery(dataSql);
         dataQ.setParameter("customerId", customerId);
         if (search != null && !search.isBlank()) {
