@@ -7,5 +7,5 @@ import java.util.UUID;
 public record MovementReportResponse(UUID movementId, String warehouseName,
         String productName, String sku, String movementType,
         BigDecimal quantity, BigDecimal previousStock, BigDecimal newStock,
-        String notes, LocalDateTime createdAt) {
+        BigDecimal minimumStock, String notes, LocalDateTime createdAt) {
 }

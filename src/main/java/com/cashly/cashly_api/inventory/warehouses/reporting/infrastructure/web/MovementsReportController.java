@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -33,12 +34,12 @@ public class MovementsReportController {
     @GetMapping("/pdf")
     @PreAuthorize("hasAuthority('INVENTORY_WAREHOUSES_REPORT_MOVEMENTS')")
     public ResponseEntity<byte[]> getMovementsPdf(
-            @RequestParam(required = false) UUID warehouseId,
+            @RequestParam(required = false) List<UUID> warehouseIds,
             @RequestParam(required = false) UUID productId,
             @RequestParam(required = false) String movementType,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFrom,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateTo) {
-        MovementsPdfQuery query = new MovementsPdfQuery(warehouseId, productId,
+        MovementsPdfQuery query = new MovementsPdfQuery(warehouseIds, productId,
                 movementType, dateFrom, dateTo);
         byte[] pdf = generateMovementsPdfUseCase.execute(query);
         return ResponseEntity.ok().contentType(MediaType.APPLICATION_PDF)
@@ -50,12 +51,12 @@ public class MovementsReportController {
     @GetMapping("/excel")
     @PreAuthorize("hasAuthority('INVENTORY_WAREHOUSES_REPORT_MOVEMENTS')")
     public ResponseEntity<byte[]> getMovementsExcel(
-            @RequestParam(required = false) UUID warehouseId,
+            @RequestParam(required = false) List<UUID> warehouseIds,
             @RequestParam(required = false) UUID productId,
             @RequestParam(required = false) String movementType,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFrom,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateTo) {
-        MovementsPdfQuery query = new MovementsPdfQuery(warehouseId, productId,
+        MovementsPdfQuery query = new MovementsPdfQuery(warehouseIds, productId,
                 movementType, dateFrom, dateTo);
         byte[] excel = generateMovementsExcelUseCase.execute(query);
         return ResponseEntity.ok()

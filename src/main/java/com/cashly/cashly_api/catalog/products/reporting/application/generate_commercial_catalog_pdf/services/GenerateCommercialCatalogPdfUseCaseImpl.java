@@ -28,6 +28,6 @@ public class GenerateCommercialCatalogPdfUseCaseImpl
     public byte[] execute(CommercialCatalogQuery query) {
         List<CommercialCatalogResponse> items = repositoryPort
                 .findCatalog(query);
-        return pdfPort.generatePdf(items);
+        return pdfPort.generatePdf(items, query.showStock());
     }
 }

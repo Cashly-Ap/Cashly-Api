@@ -25,6 +25,7 @@ public class MovementsExcelGenerator implements MovementsExcelPort {
                 ReportMessages
                         .text("inventory.warehouses.reports.previousStock"),
                 ReportMessages.text("inventory.warehouses.reports.newStock"),
+                ReportMessages.text("inventory.warehouses.reports.minimumStock"),
                 ReportMessages.text("inventory.warehouses.reports.notes")};
     }
 
@@ -83,7 +84,12 @@ public class MovementsExcelGenerator implements MovementsExcelPort {
                 createNumericCell(row, 5, item.quantity().doubleValue(), cellStyle);
                 createNumericCell(row, 6, item.previousStock().doubleValue(), cellStyle);
                 createNumericCell(row, 7, item.newStock().doubleValue(), cellStyle);
-                createStringCell(row, 8,
+                createNumericCell(row, 8,
+                        item.minimumStock() != null
+                                ? item.minimumStock().doubleValue()
+                                : 0,
+                        cellStyle);
+                createStringCell(row, 9,
                         item.notes() != null ? item.notes() : "-", cellStyle);
             }
 
@@ -95,7 +101,8 @@ public class MovementsExcelGenerator implements MovementsExcelPort {
             sheet.setColumnWidth(5, 3500);
             sheet.setColumnWidth(6, 4000);
             sheet.setColumnWidth(7, 4000);
-            sheet.setColumnWidth(8, 8000);
+            sheet.setColumnWidth(8, 5000);
+            sheet.setColumnWidth(9, 8000);
 
             workbook.write(baos);
         } catch (IOException e) {

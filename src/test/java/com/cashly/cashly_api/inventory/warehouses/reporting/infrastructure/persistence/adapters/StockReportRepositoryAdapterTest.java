@@ -32,7 +32,7 @@ class StockReportRepositoryAdapterTest {
     @Test
     @DisplayName("should find stock and map to response with status")
     void should_find_stock() {
-        StockPdfQuery query = new StockPdfQuery(UUID.randomUUID(),
+        StockPdfQuery query = new StockPdfQuery(List.of(UUID.randomUUID()),
                 UUID.randomUUID(), true, false);
 
         StockReportProjection projection = mock(StockReportProjection.class);
@@ -41,8 +41,9 @@ class StockReportRepositoryAdapterTest {
         when(projection.getSku()).thenReturn("SKU001");
         when(projection.getCategoryName()).thenReturn("Electronics");
         when(projection.getQuantity()).thenReturn(new BigDecimal("50"));
+        when(projection.getMinimumStock()).thenReturn(new BigDecimal("10"));
 
-        when(jpaRepository.findAllForPdf(any(), any(), any(), any()))
+        when(jpaRepository.findAllForPdf(anyBoolean(), any(), any(), any(), any()))
                 .thenReturn(List.of(projection));
 
         List<StockReportResponse> result = adapter.findAllForPdf(query);
@@ -52,7 +53,7 @@ class StockReportRepositoryAdapterTest {
         assertEquals("Main Warehouse", result.get(0).warehouseName());
         assertEquals("Product A", result.get(0).productName());
         assertEquals("IN_STOCK", result.get(0).status());
-        verify(jpaRepository).findAllForPdf(any(), any(), any(), any());
+        verify(jpaRepository).findAllForPdf(anyBoolean(), any(), any(), any(), any());
     }
 
     @Test
@@ -67,7 +68,7 @@ class StockReportRepositoryAdapterTest {
         when(projection.getCategoryName()).thenReturn("Category");
         when(projection.getQuantity()).thenReturn(BigDecimal.ZERO);
 
-        when(jpaRepository.findAllForPdf(any(), any(), any(), any()))
+        when(jpaRepository.findAllForPdf(anyBoolean(), any(), any(), any(), any()))
                 .thenReturn(List.of(projection));
 
         List<StockReportResponse> result = adapter.findAllForPdf(query);
@@ -80,7 +81,7 @@ class StockReportRepositoryAdapterTest {
     void should_return_empty_list_for_no_results() {
         StockPdfQuery query = new StockPdfQuery(null, null, null, null);
 
-        when(jpaRepository.findAllForPdf(any(), any(), any(), any()))
+        when(jpaRepository.findAllForPdf(anyBoolean(), any(), any(), any(), any()))
                 .thenReturn(List.of());
 
         List<StockReportResponse> result = adapter.findAllForPdf(query);

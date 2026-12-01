@@ -53,6 +53,9 @@ public class MovementsPdfGenerator implements MovementsPdfPort {
                         .text("inventory.warehouses.reports.newStock"), 1.5f,
                         TextAlignment.RIGHT),
                 new Column(ReportMessages
+                        .text("inventory.warehouses.reports.minimumStock"), 1.2f,
+                        TextAlignment.RIGHT),
+                new Column(ReportMessages
                         .text("inventory.warehouses.reports.notes"), 3f,
                         TextAlignment.LEFT));
         List<String[]> rows = items.stream()
@@ -65,6 +68,7 @@ public class MovementsPdfGenerator implements MovementsPdfPort {
                         formatQuantity(item.quantity()),
                         formatQuantity(item.previousStock()),
                         formatQuantity(item.newStock()),
+                        formatQuantity(item.minimumStock()),
                         item.notes() != null ? item.notes() : "-"})
                 .toList();
         String subtitle = ReportMessages

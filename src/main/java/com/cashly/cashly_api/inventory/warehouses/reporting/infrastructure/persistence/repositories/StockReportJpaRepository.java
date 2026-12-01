@@ -20,18 +20,21 @@ public interface StockReportJpaRepository
               p.name as productName,
               p.code as sku,
               c.name as categoryName,
-              ws.quantity as quantity
+              ws.quantity as quantity,
+              ws.minimum_stock as minimumStock
             FROM warehouse_stock ws
             JOIN products p ON p.id = ws.product_id
             JOIN categories c ON c.id = p.category_id
             JOIN warehouses w ON w.id = ws.warehouse_id
-            WHERE (:warehouseId IS NULL OR ws.warehouse_id = UNHEX(REPLACE(:warehouseId, '-', '')))
-              AND (:categoryId IS NULL OR p.category_id = UNHEX(REPLACE(:categoryId, '-', '')))
+            WHERE (:allWarehouses = TRUE OR BIN_TO_UUID(ws.warehouse_id) IN (:warehouseIds))
+              AND (:categoryId IS NULL OR BIN_TO_UUID(p.category_id) = :categoryId)
               AND (:withStock IS NULL OR (:withStock = TRUE AND ws.quantity > 0) OR (:withStock = FALSE AND ws.quantity = 0))
+              AND (:lowStock IS NULL OR :lowStock = FALSE OR (:lowStock = TRUE AND ws.minimum_stock > 0 AND ws.quantity <= ws.minimum_stock))
             ORDER BY w.name, p.name
             """, nativeQuery = true)
     List<StockReportProjection> findAllForPdf(
-            @Param("warehouseId") String warehouseId,
+            @Param("allWarehouses") boolean allWarehouses,
+            @Param("warehouseIds") List<String> warehouseIds,
             @Param("categoryId") String categoryId,
             @Param("withStock") Boolean withStock,
             @Param("lowStock") Boolean lowStock);

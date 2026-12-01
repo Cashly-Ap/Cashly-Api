@@ -5,5 +5,6 @@ import java.util.UUID;
 
 public record CommercialCatalogResponse(UUID productId, String productName,
         String sku, String description, String photo, UUID categoryId,
-        String categoryName, BigDecimal price, String priceTypeName) {
+        String categoryName, BigDecimal price, BigDecimal taxRate,
+        BigDecimal pvp, BigDecimal stock, String priceTypeName) {
 }

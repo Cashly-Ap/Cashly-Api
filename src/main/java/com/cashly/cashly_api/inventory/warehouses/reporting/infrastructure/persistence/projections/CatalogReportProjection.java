@@ -9,8 +9,7 @@ public interface CatalogReportProjection {
     String getCategoryId();
     String getCategoryName();
     Boolean getComposite();
-    String getWarehouseId();
-    String getWarehouseName();
     BigDecimal getQuantity();
+    BigDecimal getMinimumStock();
     Boolean getActive();
 }

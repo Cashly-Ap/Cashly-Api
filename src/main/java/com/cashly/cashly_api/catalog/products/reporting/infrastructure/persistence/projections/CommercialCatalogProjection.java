@@ -12,4 +12,6 @@ public interface CommercialCatalogProjection {
     String getCategoryName();
     BigDecimal getPrice();
     String getPriceTypeName();
+    BigDecimal getTaxRate();
+    BigDecimal getStock();
 }

@@ -12,6 +12,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
+import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -37,7 +38,8 @@ class CommercialCatalogControllerTest {
                 .thenReturn(pdfContent);
 
         ResponseEntity<byte[]> result = controller.getCatalogPdf("search",
-                UUID.randomUUID(), UUID.randomUUID(), true);
+                List.of(UUID.randomUUID()), List.of(UUID.randomUUID()),
+                UUID.randomUUID(), true, true);
 
         assertEquals(MediaType.APPLICATION_PDF,
                 result.getHeaders().getContentType());
@@ -59,7 +61,7 @@ class CommercialCatalogControllerTest {
                 .thenReturn(pdfContent);
 
         ResponseEntity<byte[]> result = controller.getCatalogPdf(null, null,
-                null, null);
+                null, null, null, true);
 
         assertArrayEquals(pdfContent, result.getBody());
         verify(generateCommercialCatalogPdfUseCase)

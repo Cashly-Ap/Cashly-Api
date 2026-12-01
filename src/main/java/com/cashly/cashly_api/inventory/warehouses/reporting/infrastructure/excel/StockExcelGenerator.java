@@ -22,6 +22,7 @@ public class StockExcelGenerator implements StockExcelPort {
                 ReportMessages.text("inventory.warehouses.reports.category"),
                 ReportMessages
                         .text("inventory.warehouses.reports.currentStock"),
+                ReportMessages.text("inventory.warehouses.reports.minimumStock"),
                 ReportMessages.text("inventory.warehouses.reports.status")};
     }
 
@@ -70,7 +71,12 @@ public class StockExcelGenerator implements StockExcelPort {
                 createStringCell(row, 2, item.sku(), cellStyle);
                 createStringCell(row, 3, item.categoryName(), cellStyle);
                 createNumericCell(row, 4, item.quantity().doubleValue(), cellStyle);
-                createStringCell(row, 5, ReportMessages.code(item.status()),
+                createNumericCell(row, 5,
+                        item.minimumStock() != null
+                                ? item.minimumStock().doubleValue()
+                                : 0,
+                        cellStyle);
+                createStringCell(row, 6, ReportMessages.code(item.status()),
                         cellStyle);
             }
 
@@ -79,7 +85,8 @@ public class StockExcelGenerator implements StockExcelPort {
             sheet.setColumnWidth(2, 4000);
             sheet.setColumnWidth(3, 6000);
             sheet.setColumnWidth(4, 4000);
-            sheet.setColumnWidth(5, 4000);
+            sheet.setColumnWidth(5, 5000);
+            sheet.setColumnWidth(6, 4000);
 
             workbook.write(baos);
         } catch (IOException e) {

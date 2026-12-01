@@ -5,6 +5,5 @@ import java.util.UUID;
 
 public record CatalogReportResponse(UUID productId, String productName,
         String sku, UUID categoryId, String categoryName, Boolean composite,
-        UUID warehouseId, String warehouseName, BigDecimal quantity,
-        Boolean active) {
+        BigDecimal quantity, BigDecimal minimumStock, Boolean active) {
 }

@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -31,11 +32,11 @@ public class StockReportController {
     @GetMapping("/pdf")
     @PreAuthorize("hasAuthority('INVENTORY_WAREHOUSES_REPORT_STOCK')")
     public ResponseEntity<byte[]> getStockPdf(
-            @RequestParam(required = false) UUID warehouseId,
+            @RequestParam(required = false) List<UUID> warehouseIds,
             @RequestParam(required = false) UUID categoryId,
             @RequestParam(required = false) Boolean withStock,
             @RequestParam(required = false) Boolean lowStock) {
-        StockPdfQuery query = new StockPdfQuery(warehouseId, categoryId,
+        StockPdfQuery query = new StockPdfQuery(warehouseIds, categoryId,
                 withStock, lowStock);
         byte[] pdf = generateStockPdfUseCase.execute(query);
         return ResponseEntity.ok().contentType(MediaType.APPLICATION_PDF)
@@ -47,11 +48,11 @@ public class StockReportController {
     @GetMapping("/excel")
     @PreAuthorize("hasAuthority('INVENTORY_WAREHOUSES_REPORT_STOCK')")
     public ResponseEntity<byte[]> getStockExcel(
-            @RequestParam(required = false) UUID warehouseId,
+            @RequestParam(required = false) List<UUID> warehouseIds,
             @RequestParam(required = false) UUID categoryId,
             @RequestParam(required = false) Boolean withStock,
             @RequestParam(required = false) Boolean lowStock) {
-        StockPdfQuery query = new StockPdfQuery(warehouseId, categoryId,
+        StockPdfQuery query = new StockPdfQuery(warehouseIds, categoryId,
                 withStock, lowStock);
         byte[] excel = generateStockExcelUseCase.execute(query);
         return ResponseEntity.ok()

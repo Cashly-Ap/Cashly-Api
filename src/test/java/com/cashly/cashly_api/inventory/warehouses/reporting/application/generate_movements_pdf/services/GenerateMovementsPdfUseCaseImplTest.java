@@ -36,13 +36,13 @@ class GenerateMovementsPdfUseCaseImplTest {
     @Test
     @DisplayName("should generate movements PDF from query")
     void should_generate_movements_pdf() {
-        MovementsPdfQuery query = new MovementsPdfQuery(UUID.randomUUID(),
+        MovementsPdfQuery query = new MovementsPdfQuery(List.of(UUID.randomUUID()),
                 UUID.randomUUID(), "EXIT", java.time.LocalDate.of(2026, 1, 1),
                 java.time.LocalDate.of(2026, 12, 31));
         List<MovementReportResponse> items = List.of(new MovementReportResponse(
                 UUID.randomUUID(), "Warehouse", "Product", "SKU001", "Salida",
                 new BigDecimal("5"), new BigDecimal("10"),
-                new BigDecimal("5"), "exit notes", LocalDateTime.now()));
+                new BigDecimal("5"), BigDecimal.ZERO, "exit notes", LocalDateTime.now()));
         byte[] expectedPdf = "Movements PDF".getBytes();
 
         when(repository.findAllForPdf(query)).thenReturn(items);

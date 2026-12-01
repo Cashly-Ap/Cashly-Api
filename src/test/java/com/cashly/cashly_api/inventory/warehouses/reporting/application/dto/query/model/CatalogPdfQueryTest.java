@@ -3,6 +3,7 @@ package com.cashly.cashly_api.inventory.warehouses.reporting.application.dto.que
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -15,13 +16,15 @@ class CatalogPdfQueryTest {
     void should_create_query_with_all_fields() {
         UUID categoryId = UUID.randomUUID();
         UUID warehouseId = UUID.randomUUID();
+        List<UUID> categoryIds = List.of(categoryId);
+        List<UUID> warehouseIds = List.of(warehouseId);
 
-        var query = new CatalogPdfQuery("search term", categoryId, warehouseId,
+        var query = new CatalogPdfQuery("search term", categoryIds, warehouseIds,
                 true, true, false);
 
         assertEquals("search term", query.search());
-        assertEquals(categoryId, query.categoryId());
-        assertEquals(warehouseId, query.warehouseId());
+        assertEquals(categoryIds, query.categoryIds());
+        assertEquals(warehouseIds, query.warehouseIds());
         assertTrue(query.composite());
         assertTrue(query.withStock());
         assertFalse(query.lowStock());
@@ -33,8 +36,8 @@ class CatalogPdfQueryTest {
         var query = new CatalogPdfQuery(null, null, null, null, null, null);
 
         assertNull(query.search());
-        assertNull(query.categoryId());
-        assertNull(query.warehouseId());
+        assertNull(query.categoryIds());
+        assertNull(query.warehouseIds());
         assertNull(query.composite());
         assertNull(query.withStock());
         assertNull(query.lowStock());

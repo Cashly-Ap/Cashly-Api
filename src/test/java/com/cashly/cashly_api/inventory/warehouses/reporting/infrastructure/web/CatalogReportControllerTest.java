@@ -35,6 +35,9 @@ class CatalogReportControllerTest {
     @Mock
     private GenerateCatalogPdfUseCase generateCatalogPdfUseCase;
 
+    @Mock
+    private com.cashly.cashly_api.inventory.warehouses.reporting.application.generate_catalog_excel.use_case.GenerateCatalogExcelUseCase generateCatalogExcelUseCase;
+
     @InjectMocks
     private CatalogReportController controller;
 
@@ -43,16 +46,15 @@ class CatalogReportControllerTest {
     void should_get_catalog_report() {
         CatalogReportResponse item = new CatalogReportResponse(
                 UUID.randomUUID(), "Product A", "SKU001", UUID.randomUUID(),
-                "Category", false, UUID.randomUUID(), "Warehouse",
-                BigDecimal.TEN, true);
+                "Category", false, BigDecimal.TEN, BigDecimal.ONE, true);
 
         List<CatalogReportResponse> items = List.of(item);
         when(getCatalogReportUseCase.execute(any()))
                 .thenReturn(PageResponseMapper.from(new PageImpl<>(items)));
 
         PageResponse<CatalogReportResponse> result = controller.getCatalog(
-                "search", UUID.randomUUID(), UUID.randomUUID(), true, true,
-                false, 0, 20);
+                "search", List.of(UUID.randomUUID()), List.of(UUID.randomUUID()),
+                true, true, false, 0, 20);
 
         assertNotNull(result);
         assertEquals(1, result.content().size());
@@ -84,7 +86,8 @@ class CatalogReportControllerTest {
                 .thenReturn(pdfContent);
 
         ResponseEntity<byte[]> result = controller.getCatalogPdf("search",
-                UUID.randomUUID(), UUID.randomUUID(), true, true, false);
+                List.of(UUID.randomUUID()), List.of(UUID.randomUUID()), true,
+                true, false);
 
         assertEquals(MediaType.APPLICATION_PDF,
                 result.getHeaders().getContentType());

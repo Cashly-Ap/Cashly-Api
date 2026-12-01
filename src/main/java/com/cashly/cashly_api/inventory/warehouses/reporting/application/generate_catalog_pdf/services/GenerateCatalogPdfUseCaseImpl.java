@@ -24,7 +24,7 @@ public class GenerateCatalogPdfUseCaseImpl
     @Override
     public byte[] execute(CatalogPdfQuery query) {
         CatalogReportQuery reportQuery = new CatalogReportQuery(query.search(),
-                query.categoryId(), query.warehouseId(), query.composite(),
+                query.categoryIds(), query.warehouseIds(), query.composite(),
                 query.withStock(), query.lowStock(), 0, 10000);
         var items = catalogReportRepositoryPort.findCatalog(reportQuery)
                 .content();

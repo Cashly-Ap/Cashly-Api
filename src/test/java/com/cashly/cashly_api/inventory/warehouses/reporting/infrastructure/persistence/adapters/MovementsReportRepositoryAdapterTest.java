@@ -34,7 +34,7 @@ class MovementsReportRepositoryAdapterTest {
     @Test
     @DisplayName("should find movements and map to response with type labels")
     void should_find_movements() {
-        MovementsPdfQuery query = new MovementsPdfQuery(UUID.randomUUID(),
+        MovementsPdfQuery query = new MovementsPdfQuery(List.of(UUID.randomUUID()),
                 UUID.randomUUID(), "ENTRY", LocalDate.of(2026, 1, 1),
                 LocalDate.of(2026, 12, 31));
 
@@ -49,10 +49,11 @@ class MovementsReportRepositoryAdapterTest {
         when(projection.getQuantity()).thenReturn(new BigDecimal("10"));
         when(projection.getPreviousStock()).thenReturn(new BigDecimal("5"));
         when(projection.getNewStock()).thenReturn(new BigDecimal("15"));
+        when(projection.getMinimumStock()).thenReturn(new BigDecimal("3"));
         when(projection.getNotes()).thenReturn("Initial stock");
         when(projection.getCreatedAt()).thenReturn(LocalDateTime.now());
 
-        when(jpaRepository.findAllForPdf(any(), any(), any(), any(), any()))
+        when(jpaRepository.findAllForPdf(anyBoolean(), any(), any(), any(), any(), any()))
                 .thenReturn(List.of(projection));
 
         List<MovementReportResponse> result = adapter.findAllForPdf(query);
@@ -64,7 +65,7 @@ class MovementsReportRepositoryAdapterTest {
         assertEquals("ENTRY", result.get(0).movementType());
         assertEquals(0, new BigDecimal("10").compareTo(result.get(0).quantity()));
         assertEquals(0, new BigDecimal("15").compareTo(result.get(0).newStock()));
-        verify(jpaRepository).findAllForPdf(any(), any(), any(), any(), any());
+        verify(jpaRepository).findAllForPdf(anyBoolean(), any(), any(), any(), any(), any());
     }
 
     @Test
@@ -99,7 +100,7 @@ class MovementsReportRepositoryAdapterTest {
         when(transferIn.getProductName()).thenReturn("P");
         when(transferIn.getSku()).thenReturn("SKU");
 
-        when(jpaRepository.findAllForPdf(any(), any(), any(), any(), any()))
+        when(jpaRepository.findAllForPdf(anyBoolean(), any(), any(), any(), any(), any()))
                 .thenReturn(List.of(entry, exit, transferIn));
 
         List<MovementReportResponse> result = adapter.findAllForPdf(query);

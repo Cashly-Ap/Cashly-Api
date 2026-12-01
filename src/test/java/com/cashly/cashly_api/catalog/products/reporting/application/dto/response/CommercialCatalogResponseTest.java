@@ -20,7 +20,8 @@ class CommercialCatalogResponseTest {
 
         var response = new CommercialCatalogResponse(productId, "Product Name",
                 "SKU-001", "A description", "products/photo.jpg", categoryId,
-                "Audio", price, "Minorista");
+                "Audio", price, new BigDecimal("19.00"), new BigDecimal("1785.60"),
+                BigDecimal.TEN, "Minorista");
 
         assertEquals(productId, response.productId());
         assertEquals("Product Name", response.productName());
@@ -30,6 +31,9 @@ class CommercialCatalogResponseTest {
         assertEquals(categoryId, response.categoryId());
         assertEquals("Audio", response.categoryName());
         assertEquals(price, response.price());
+        assertEquals(new BigDecimal("19.00"), response.taxRate());
+        assertEquals(new BigDecimal("1785.60"), response.pvp());
+        assertEquals(BigDecimal.TEN, response.stock());
         assertEquals("Minorista", response.priceTypeName());
     }
 
@@ -40,10 +44,12 @@ class CommercialCatalogResponseTest {
         UUID categoryId = UUID.randomUUID();
 
         var response = new CommercialCatalogResponse(productId, "Product",
-                "SKU", "Desc", null, categoryId, "Category", null, null);
+                "SKU", "Desc", null, categoryId, "Category", null, null, null,
+                null, null);
 
         assertNull(response.photo());
         assertNull(response.price());
+        assertNull(response.pvp());
         assertNull(response.priceTypeName());
     }
 }

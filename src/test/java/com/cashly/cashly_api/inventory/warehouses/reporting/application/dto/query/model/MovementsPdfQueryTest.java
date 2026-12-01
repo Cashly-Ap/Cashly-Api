@@ -4,6 +4,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -15,14 +16,15 @@ class MovementsPdfQueryTest {
     @DisplayName("should create query with all fields")
     void should_create_query_with_all_fields() {
         UUID warehouseId = UUID.randomUUID();
+        List<UUID> warehouseIds = List.of(warehouseId);
         UUID productId = UUID.randomUUID();
         LocalDate dateFrom = LocalDate.of(2026, 1, 1);
         LocalDate dateTo = LocalDate.of(2026, 12, 31);
 
-        var query = new MovementsPdfQuery(warehouseId, productId, "ENTRY",
+        var query = new MovementsPdfQuery(warehouseIds, productId, "ENTRY",
                 dateFrom, dateTo);
 
-        assertEquals(warehouseId, query.warehouseId());
+        assertEquals(warehouseIds, query.warehouseIds());
         assertEquals(productId, query.productId());
         assertEquals("ENTRY", query.movementType());
         assertEquals(dateFrom, query.dateFrom());
@@ -34,7 +36,7 @@ class MovementsPdfQueryTest {
     void should_create_query_with_null_values() {
         var query = new MovementsPdfQuery(null, null, null, null, null);
 
-        assertNull(query.warehouseId());
+        assertNull(query.warehouseIds());
         assertNull(query.productId());
         assertNull(query.movementType());
         assertNull(query.dateFrom());

@@ -12,6 +12,8 @@ import com.cashly.cashly_api.shared.dto.PageResponse;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 
+import java.math.BigDecimal;
+import java.util.List;
 import java.util.UUID;
 
 public class CatalogReportRepositoryAdapter
@@ -29,15 +31,15 @@ public class CatalogReportRepositoryAdapter
     public PageResponse<CatalogReportResponse> findCatalog(
             CatalogReportQuery query) {
         PageRequest pageable = PageRequest.of(query.page(), query.size());
+        boolean allCategories = query.categoryIds() == null
+                || query.categoryIds().isEmpty();
+        boolean allWarehouses = query.warehouseIds() == null
+                || query.warehouseIds().isEmpty();
         Page<CatalogReportProjection> page = catalogReportJpaRepository
-                .findCatalog(query.search(),
-                        query.categoryId() != null
-                                ? query.categoryId().toString()
-                                : null,
-                        query.warehouseId() != null
-                                ? query.warehouseId().toString()
-                                : null,
-                        query.composite(), query.withStock(), pageable);
+                .findCatalog(query.search(), allCategories,
+                        ids(query.categoryIds()), allWarehouses,
+                        ids(query.warehouseIds()), query.composite(),
+                        query.withStock(), query.lowStock(), pageable);
         Page<CatalogReportResponse> mapped = page.map(this::toResponse);
         return PageResponseMapper.from(mapped);
     }
@@ -46,7 +48,16 @@ public class CatalogReportRepositoryAdapter
         return new CatalogReportResponse(UUID.fromString(p.getProductId()),
                 p.getProductName(), p.getSku(),
                 UUID.fromString(p.getCategoryId()), p.getCategoryName(),
-                p.getComposite(), UUID.fromString(p.getWarehouseId()),
-                p.getWarehouseName(), p.getQuantity(), p.getActive());
+                p.getComposite(),
+                p.getQuantity() != null ? p.getQuantity() : BigDecimal.ZERO,
+                p.getMinimumStock() != null ? p.getMinimumStock()
+                        : BigDecimal.ZERO,
+                p.getActive());
+    }
+
+    private List<String> ids(List<UUID> values) {
+        return values == null || values.isEmpty()
+                ? List.of("00000000-0000-0000-0000-000000000000")
+                : values.stream().map(UUID::toString).toList();
     }
 }

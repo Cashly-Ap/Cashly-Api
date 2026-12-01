@@ -35,11 +35,11 @@ class GenerateStockPdfUseCaseImplTest {
     @Test
     @DisplayName("should generate stock PDF from query")
     void should_generate_stock_pdf() {
-        StockPdfQuery query = new StockPdfQuery(UUID.randomUUID(),
+        StockPdfQuery query = new StockPdfQuery(List.of(UUID.randomUUID()),
                 UUID.randomUUID(), true, true);
         List<StockReportResponse> items = List.of(new StockReportResponse(
                 "Warehouse", "Product", "SKU001", "Category",
-                new BigDecimal("0"), "Sin Stock"));
+                new BigDecimal("0"), BigDecimal.ZERO, "Sin Stock"));
         byte[] expectedPdf = "Stock PDF".getBytes();
 
         when(repository.findAllForPdf(query)).thenReturn(items);

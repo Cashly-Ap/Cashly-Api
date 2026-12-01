@@ -1,8 +1,9 @@
 package com.cashly.cashly_api.inventory.warehouses.reporting.application.dto.query.model;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 
-public record MovementsPdfQuery(UUID warehouseId, UUID productId,
+public record MovementsPdfQuery(List<UUID> warehouseIds, UUID productId,
         String movementType, LocalDate dateFrom, LocalDate dateTo) {
 }

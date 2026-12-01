@@ -39,12 +39,13 @@ class GenerateCatalogPdfUseCaseImplTest {
     @Test
     @DisplayName("should generate catalog PDF from query")
     void should_generate_catalog_pdf() {
-        CatalogPdfQuery query = new CatalogPdfQuery("search", UUID.randomUUID(),
-                UUID.randomUUID(), true, true, false);
+        CatalogPdfQuery query = new CatalogPdfQuery("search",
+                List.of(UUID.randomUUID()), List.of(UUID.randomUUID()), true,
+                true, false);
         List<CatalogReportResponse> items = List
                 .of(new CatalogReportResponse(UUID.randomUUID(), "Product A",
                         "SKU001", UUID.randomUUID(), "Category", false,
-                        UUID.randomUUID(), "Warehouse", BigDecimal.TEN, true));
+                        BigDecimal.TEN, BigDecimal.ONE, true));
         byte[] expectedPdf = "Catalog PDF".getBytes();
 
         when(catalogReportRepositoryPort

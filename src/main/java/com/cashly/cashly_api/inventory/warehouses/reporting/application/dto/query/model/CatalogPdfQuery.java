@@ -1,7 +1,9 @@
 package com.cashly.cashly_api.inventory.warehouses.reporting.application.dto.query.model;
 
+import java.util.List;
 import java.util.UUID;
 
-public record CatalogPdfQuery(String search, UUID categoryId, UUID warehouseId,
-        Boolean composite, Boolean withStock, Boolean lowStock) {
+public record CatalogPdfQuery(String search, List<UUID> categoryIds,
+        List<UUID> warehouseIds, Boolean composite, Boolean withStock,
+        Boolean lowStock) {
 }

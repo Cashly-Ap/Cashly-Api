@@ -23,11 +23,15 @@ public class MovementsReportRepositoryAdapter
 
     @Override
     public List<MovementReportResponse> findAllForPdf(MovementsPdfQuery query) {
+        boolean allWarehouses = query.warehouseIds() == null
+                || query.warehouseIds().isEmpty();
+        List<String> warehouseIds = allWarehouses
+                ? List.of("00000000-0000-0000-0000-000000000000")
+                : query.warehouseIds().stream()
+                        .map(java.util.UUID::toString).toList();
         List<MovementsReportProjection> projections = jpaRepository
                 .findAllForPdf(
-                        query.warehouseId() != null
-                                ? query.warehouseId().toString()
-                                : null,
+                        allWarehouses, warehouseIds,
                         query.productId() != null
                                 ? query.productId().toString()
                                 : null,
@@ -39,6 +43,7 @@ public class MovementsReportRepositoryAdapter
         return new MovementReportResponse(UUID.fromString(p.getMovementId()),
                 p.getWarehouseName(), p.getProductName(), p.getSku(),
                 p.getMovementType(), p.getQuantity(), p.getPreviousStock(),
-                p.getNewStock(), p.getNotes(), p.getCreatedAt());
+                p.getNewStock(), p.getMinimumStock(), p.getNotes(),
+                p.getCreatedAt());
     }
 }

@@ -35,11 +35,12 @@ class GetCatalogReportUseCaseImplTest {
     @DisplayName("should return catalog report page")
     void should_get_catalog_report() {
         CatalogReportQuery query = new CatalogReportQuery("search",
-                UUID.randomUUID(), UUID.randomUUID(), true, true, false, 0, 20);
+                List.of(UUID.randomUUID()), List.of(UUID.randomUUID()), true,
+                true, false, 0, 20);
         List<CatalogReportResponse> items = List
                 .of(new CatalogReportResponse(UUID.randomUUID(), "Product A",
                         "SKU001", UUID.randomUUID(), "Category", false,
-                        UUID.randomUUID(), "Warehouse", BigDecimal.TEN, true));
+                        BigDecimal.TEN, BigDecimal.ONE, true));
 
         when(catalogReportRepositoryPort.findCatalog(query))
                 .thenReturn(PageResponseMapper.from(new PageImpl<>(items)));

@@ -14,6 +14,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -45,8 +46,9 @@ class MovementsReportControllerTest {
         when(generateMovementsPdfUseCase.execute(any(MovementsPdfQuery.class)))
                 .thenReturn(pdfContent);
 
-        ResponseEntity<byte[]> result = controller.getMovementsPdf(warehouseId,
-                productId, movementType, dateFrom, dateTo);
+        ResponseEntity<byte[]> result = controller.getMovementsPdf(
+                List.of(warehouseId), productId, movementType, dateFrom,
+                dateTo);
 
         assertEquals(MediaType.APPLICATION_PDF,
                 result.getHeaders().getContentType());
@@ -86,7 +88,7 @@ class MovementsReportControllerTest {
                 .thenReturn(excelContent);
 
         ResponseEntity<byte[]> result = controller.getMovementsExcel(
-                warehouseId, productId, "EXIT", LocalDate.of(2026, 1, 1),
+                List.of(warehouseId), productId, "EXIT", LocalDate.of(2026, 1, 1),
                 LocalDate.of(2026, 12, 31));
 
         assertEquals(MediaType.APPLICATION_OCTET_STREAM,

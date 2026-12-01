@@ -34,38 +34,39 @@ class GenerateCommercialCatalogPdfUseCaseImplTest {
     @DisplayName("should generate commercial catalog PDF from query")
     void should_generate_commercial_catalog_pdf() {
         CommercialCatalogQuery query = new CommercialCatalogQuery("test",
-                UUID.randomUUID(), UUID.randomUUID(), true);
+                List.of(UUID.randomUUID()), List.of(UUID.randomUUID()),
+                UUID.randomUUID(), true, true);
         CommercialCatalogResponse item = new CommercialCatalogResponse(
                 UUID.randomUUID(), "Product", "SKU", "Desc", "photo.jpg",
-                UUID.randomUUID(), "Category", null, null);
+                UUID.randomUUID(), "Category", null, null, null, null, null);
         List<CommercialCatalogResponse> items = List.of(item);
         byte[] expectedPdf = "PDF".getBytes();
 
         when(repositoryPort.findCatalog(query)).thenReturn(items);
-        when(pdfPort.generatePdf(items)).thenReturn(expectedPdf);
+        when(pdfPort.generatePdf(items, true)).thenReturn(expectedPdf);
 
         byte[] result = useCase.execute(query);
 
         assertArrayEquals(expectedPdf, result);
         verify(repositoryPort).findCatalog(query);
-        verify(pdfPort).generatePdf(items);
+        verify(pdfPort).generatePdf(items, true);
     }
 
     @Test
     @DisplayName("should generate commercial catalog PDF with empty result")
     void should_generate_commercial_catalog_pdf_with_empty_result() {
         CommercialCatalogQuery query = new CommercialCatalogQuery(null, null,
-                null, null);
+                null, null, null, true);
         List<CommercialCatalogResponse> items = List.of();
         byte[] expectedPdf = "Empty PDF".getBytes();
 
         when(repositoryPort.findCatalog(query)).thenReturn(items);
-        when(pdfPort.generatePdf(items)).thenReturn(expectedPdf);
+        when(pdfPort.generatePdf(items, true)).thenReturn(expectedPdf);
 
         byte[] result = useCase.execute(query);
 
         assertArrayEquals(expectedPdf, result);
         verify(repositoryPort).findCatalog(query);
-        verify(pdfPort).generatePdf(items);
+        verify(pdfPort).generatePdf(items, true);
     }
 }

@@ -3,5 +3,6 @@ package com.cashly.cashly_api.inventory.warehouses.reporting.application.dto.res
 import java.math.BigDecimal;
 
 public record StockReportResponse(String warehouseName, String productName,
-        String sku, String categoryName, BigDecimal quantity, String status) {
+        String sku, String categoryName, BigDecimal quantity,
+        BigDecimal minimumStock, String status) {
 }

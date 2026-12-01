@@ -1,7 +1,6 @@
 package com.cashly.cashly_api.inventory.warehouses.reporting.infrastructure.persistence.repositories;
 
 import com.cashly.cashly_api.inventory.warehouses.reporting.infrastructure.persistence.projections.CatalogReportProjection;
-
 import com.cashly.cashly_api.inventory.warehouses.stock.infrastructure.persistence.entities.WarehouseStockEntity;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -9,6 +8,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.List;
 import java.util.UUID;
 
 public interface CatalogReportJpaRepository
@@ -17,40 +17,55 @@ public interface CatalogReportJpaRepository
 
     @Query(value = """
             SELECT
-              BIN_TO_UUID(p.id) as productId,
-              p.name as productName,
-              p.code as sku,
-              BIN_TO_UUID(c.id) as categoryId,
-              c.name as categoryName,
-              p.composite as composite,
-              BIN_TO_UUID(w.id) as warehouseId,
-              w.name as warehouseName,
-              ws.quantity as quantity,
-              p.active as active
-            FROM warehouse_stock ws
-            JOIN products p ON p.id = ws.product_id
+              BIN_TO_UUID(p.id) AS productId,
+              p.name AS productName,
+              p.code AS sku,
+              BIN_TO_UUID(c.id) AS categoryId,
+              c.name AS categoryName,
+              p.composite AS composite,
+              COALESCE(SUM(ws.quantity), 0) AS quantity,
+              COALESCE(SUM(ws.minimum_stock), 0) AS minimumStock,
+              p.active AS active
+            FROM products p
             JOIN categories c ON c.id = p.category_id
-            JOIN warehouses w ON w.id = ws.warehouse_id
-            WHERE (:search IS NULL OR p.name LIKE %:search%)
-              AND (:categoryId IS NULL OR p.category_id = UNHEX(REPLACE(:categoryId, '-', '')))
-              AND (:warehouseId IS NULL OR ws.warehouse_id = UNHEX(REPLACE(:warehouseId, '-', '')))
+            LEFT JOIN warehouse_stock ws ON ws.product_id = p.id
+              AND (:allWarehouses = TRUE OR BIN_TO_UUID(ws.warehouse_id) IN (:warehouseIds))
+            WHERE (:search IS NULL OR p.name LIKE CONCAT('%', :search, '%'))
+              AND (:allCategories = TRUE OR BIN_TO_UUID(p.category_id) IN (:categoryIds))
               AND (:composite IS NULL OR p.composite = :composite)
-              AND (:withStock IS NULL OR (:withStock = TRUE AND ws.quantity > 0) OR (:withStock = FALSE))
+            GROUP BY p.id, p.name, p.code, c.id, c.name, p.composite, p.active
+            HAVING (:withStock IS NULL
+                OR (:withStock = TRUE AND COALESCE(SUM(ws.quantity), 0) > 0)
+                OR (:withStock = FALSE AND COALESCE(SUM(ws.quantity), 0) = 0))
+              AND (:lowStock IS NULL OR :lowStock = FALSE
+                OR (:lowStock = TRUE AND COALESCE(SUM(ws.minimum_stock), 0) > 0
+                    AND COALESCE(SUM(ws.quantity), 0) <= COALESCE(SUM(ws.minimum_stock), 0)))
+            ORDER BY c.name ASC, p.name ASC
             """, countQuery = """
-            SELECT COUNT(*)
-            FROM warehouse_stock ws
-            JOIN products p ON p.id = ws.product_id
-            JOIN categories c ON c.id = p.category_id
-            JOIN warehouses w ON w.id = ws.warehouse_id
-            WHERE (:search IS NULL OR p.name LIKE %:search%)
-              AND (:categoryId IS NULL OR p.category_id = UNHEX(REPLACE(:categoryId, '-', '')))
-              AND (:warehouseId IS NULL OR ws.warehouse_id = UNHEX(REPLACE(:warehouseId, '-', '')))
-              AND (:composite IS NULL OR p.composite = :composite)
-              AND (:withStock IS NULL OR (:withStock = TRUE AND ws.quantity > 0) OR (:withStock = FALSE))
+            SELECT COUNT(*) FROM (
+              SELECT p.id
+              FROM products p
+              JOIN categories c ON c.id = p.category_id
+              LEFT JOIN warehouse_stock ws ON ws.product_id = p.id
+                AND (:allWarehouses = TRUE OR BIN_TO_UUID(ws.warehouse_id) IN (:warehouseIds))
+              WHERE (:search IS NULL OR p.name LIKE CONCAT('%', :search, '%'))
+                AND (:allCategories = TRUE OR BIN_TO_UUID(p.category_id) IN (:categoryIds))
+                AND (:composite IS NULL OR p.composite = :composite)
+              GROUP BY p.id, p.name, p.code, c.id, c.name, p.composite, p.active
+              HAVING (:withStock IS NULL
+                  OR (:withStock = TRUE AND COALESCE(SUM(ws.quantity), 0) > 0)
+                  OR (:withStock = FALSE AND COALESCE(SUM(ws.quantity), 0) = 0))
+                AND (:lowStock IS NULL OR :lowStock = FALSE
+                  OR (:lowStock = TRUE AND COALESCE(SUM(ws.minimum_stock), 0) > 0
+                      AND COALESCE(SUM(ws.quantity), 0) <= COALESCE(SUM(ws.minimum_stock), 0)))
+            ) t
             """, nativeQuery = true)
     Page<CatalogReportProjection> findCatalog(@Param("search") String search,
-            @Param("categoryId") String categoryId,
-            @Param("warehouseId") String warehouseId,
+            @Param("allCategories") boolean allCategories,
+            @Param("categoryIds") List<String> categoryIds,
+            @Param("allWarehouses") boolean allWarehouses,
+            @Param("warehouseIds") List<String> warehouseIds,
             @Param("composite") Boolean composite,
-            @Param("withStock") Boolean withStock, Pageable pageable);
+            @Param("withStock") Boolean withStock,
+            @Param("lowStock") Boolean lowStock, Pageable pageable);
 }

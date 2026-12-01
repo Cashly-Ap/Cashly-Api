@@ -20,7 +20,7 @@ class MovementReportResponseTest {
 
         var response = new MovementReportResponse(movementId, "Main Warehouse",
                 "Product A", "SKU001", "Entrada", new BigDecimal("10"), new BigDecimal("5"),
-                new BigDecimal("15"), "Initial stock",
+                new BigDecimal("15"), new BigDecimal("3"), "Initial stock",
                 now);
 
         assertEquals(movementId, response.movementId());
@@ -31,6 +31,7 @@ class MovementReportResponseTest {
         assertEquals(0, new BigDecimal("10").compareTo(response.quantity()));
         assertEquals(0, new BigDecimal("5").compareTo(response.previousStock()));
         assertEquals(0, new BigDecimal("15").compareTo(response.newStock()));
+        assertEquals(0, new BigDecimal("3").compareTo(response.minimumStock()));
         assertEquals("Initial stock", response.notes());
         assertEquals(now, response.createdAt());
     }
@@ -40,7 +41,7 @@ class MovementReportResponseTest {
     void should_create_movement_report_response_with_null_notes() {
         var response = new MovementReportResponse(UUID.randomUUID(),
                 "Warehouse", "Product", "SKU", "Salida", new BigDecimal("-5"),
-                new BigDecimal("10"), new BigDecimal("5"), null,
+                new BigDecimal("10"), new BigDecimal("5"), BigDecimal.ZERO, null,
                 LocalDateTime.now());
 
         assertNull(response.notes());

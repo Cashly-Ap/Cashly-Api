@@ -12,7 +12,7 @@ class CommercialCatalogBoundaryTest {
                 .forEach(field -> assertFalse(
                         field.getType().getName().contains("shared.storage"),
                         field.toString()));
-        assertEquals(1, CommercialCatalogPdfPort.class.getDeclaredMethods()[0]
+        assertEquals(2, CommercialCatalogPdfPort.class.getDeclaredMethods()[0]
                 .getParameterCount());
     }
 }

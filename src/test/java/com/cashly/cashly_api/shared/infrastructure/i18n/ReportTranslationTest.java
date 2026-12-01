@@ -31,7 +31,7 @@ class ReportTranslationTest {
         var generator = new StockPdfGenerator();
         var items = List.of(new StockReportResponse("Almacén del usuario",
                 "Producto del usuario", "SKU-ES", "Categoría del usuario",
-                new BigDecimal("12"),
+                new BigDecimal("12"), BigDecimal.ZERO,
                 "Con Stock"));
         for (var language : List.of("es", "en", "es")) {
             LocaleContextHolder.setLocale(Locale.forLanguageTag(language));
@@ -54,7 +54,7 @@ class ReportTranslationTest {
             throws Exception {
         var generator = new StockExcelGenerator();
         var items = List.of(new StockReportResponse("Mi almacén", "Mi producto",
-                "SKU", "Mi categoría", new BigDecimal("3"),
+                "SKU", "Mi categoría", new BigDecimal("3"), BigDecimal.ZERO,
                 "Sin Stock"));
         for (var language : List.of("en", "es")) {
             LocaleContextHolder.setLocale(Locale.forLanguageTag(language));
@@ -68,7 +68,7 @@ class ReportTranslationTest {
                         .isEqualTo(language.equals("en")
                                 ? "Warehouse"
                                 : "Almacén");
-                assertThat(sheet.getRow(4).getCell(5).getStringCellValue())
+                assertThat(sheet.getRow(4).getCell(6).getStringCellValue())
                         .isEqualTo(language.equals("en")
                                 ? "Out of stock"
                                 : "Sin stock");

@@ -36,13 +36,13 @@ public class CatalogPdfGenerator implements CatalogPdfPort {
                         .text("inventory.warehouses.reports.category"), 2f,
                         TextAlignment.LEFT),
                 new Column(ReportMessages
-                        .text("inventory.warehouses.reports.warehouse"), 2f,
-                        TextAlignment.LEFT),
-                new Column(ReportMessages
                         .text("inventory.warehouses.reports.type"), 1.5f,
                         TextAlignment.CENTER),
                 new Column(ReportMessages
                         .text("inventory.warehouses.reports.stock"), 1.5f,
+                        TextAlignment.RIGHT),
+                new Column(ReportMessages
+                        .text("inventory.warehouses.reports.minimumStock"), 1.5f,
                         TextAlignment.RIGHT),
                 new Column(ReportMessages
                         .text("inventory.warehouses.reports.status"), 1.5f,
@@ -50,8 +50,6 @@ public class CatalogPdfGenerator implements CatalogPdfPort {
         List<String[]> rows = items.stream()
                 .map(item -> new String[]{item.productName(), item.sku(),
                         item.categoryName(),
-                        item.warehouseName() != null ? item.warehouseName()
-                                : "-",
                         Boolean.TRUE.equals(item.composite())
                                 ? ReportMessages.text(
                                         "inventory.warehouses.reports.composite")
@@ -59,6 +57,9 @@ public class CatalogPdfGenerator implements CatalogPdfPort {
                                         "inventory.warehouses.reports.simple"),
                         item.quantity() != null
                                 ? item.quantity().toPlainString()
+                                : "0",
+                        item.minimumStock() != null
+                                ? item.minimumStock().toPlainString()
                                 : "0",
                         Boolean.TRUE.equals(item.active())
                                 ? ReportMessages.text(

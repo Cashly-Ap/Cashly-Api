@@ -12,6 +12,7 @@ public interface MovementsReportProjection {
     BigDecimal getQuantity();
     BigDecimal getPreviousStock();
     BigDecimal getNewStock();
+    BigDecimal getMinimumStock();
     String getNotes();
     LocalDateTime getCreatedAt();
 }

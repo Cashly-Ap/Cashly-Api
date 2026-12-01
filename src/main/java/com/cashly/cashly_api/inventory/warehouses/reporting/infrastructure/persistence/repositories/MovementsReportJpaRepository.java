@@ -25,12 +25,14 @@ public interface MovementsReportJpaRepository
               sm.quantity as quantity,
               sm.previous_stock as previousStock,
               sm.new_stock as newStock,
+              ws.minimum_stock as minimumStock,
               sm.notes as notes,
               sm.created_at as createdAt
             FROM stock_movements sm
             JOIN warehouses w ON w.id = sm.warehouse_id
             JOIN products p ON p.id = sm.product_id
-            WHERE (:warehouseId IS NULL OR sm.warehouse_id = UNHEX(REPLACE(:warehouseId, '-', '')))
+            LEFT JOIN warehouse_stock ws ON ws.warehouse_id = sm.warehouse_id AND ws.product_id = sm.product_id
+            WHERE (:allWarehouses = TRUE OR BIN_TO_UUID(sm.warehouse_id) IN (:warehouseIds))
               AND (:productId IS NULL OR sm.product_id = UNHEX(REPLACE(:productId, '-', '')))
               AND (:movementType IS NULL OR sm.movement_type = :movementType)
               AND (:dateFrom IS NULL OR DATE(sm.created_at) >= :dateFrom)
@@ -38,7 +40,8 @@ public interface MovementsReportJpaRepository
             ORDER BY sm.created_at DESC
             """, nativeQuery = true)
     List<MovementsReportProjection> findAllForPdf(
-            @Param("warehouseId") String warehouseId,
+            @Param("allWarehouses") boolean allWarehouses,
+            @Param("warehouseIds") List<String> warehouseIds,
             @Param("productId") String productId,
             @Param("movementType") String movementType,
             @Param("dateFrom") LocalDate dateFrom,

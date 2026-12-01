@@ -13,6 +13,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
+import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -41,8 +42,8 @@ class StockReportControllerTest {
         when(generateStockPdfUseCase.execute(any(StockPdfQuery.class)))
                 .thenReturn(pdfContent);
 
-        ResponseEntity<byte[]> result = controller.getStockPdf(warehouseId,
-                categoryId, true, false);
+        ResponseEntity<byte[]> result = controller.getStockPdf(
+                List.of(warehouseId), categoryId, true, false);
 
         assertEquals(MediaType.APPLICATION_PDF,
                 result.getHeaders().getContentType());
@@ -78,8 +79,8 @@ class StockReportControllerTest {
         when(generateStockExcelUseCase.execute(any(StockPdfQuery.class)))
                 .thenReturn(excelContent);
 
-        ResponseEntity<byte[]> result = controller.getStockExcel(warehouseId,
-                categoryId, true, false);
+        ResponseEntity<byte[]> result = controller.getStockExcel(
+                List.of(warehouseId), categoryId, true, false);
 
         assertEquals(MediaType.APPLICATION_OCTET_STREAM,
                 result.getHeaders().getContentType());

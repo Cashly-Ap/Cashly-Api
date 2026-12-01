@@ -3,6 +3,7 @@ package com.cashly.cashly_api.inventory.warehouses.reporting.application.dto.que
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -15,13 +16,15 @@ class CatalogReportQueryTest {
     void should_create_query_with_all_fields() {
         UUID categoryId = UUID.randomUUID();
         UUID warehouseId = UUID.randomUUID();
+        List<UUID> categoryIds = List.of(categoryId);
+        List<UUID> warehouseIds = List.of(warehouseId);
 
-        var query = new CatalogReportQuery("search", categoryId, warehouseId,
+        var query = new CatalogReportQuery("search", categoryIds, warehouseIds,
                 true, false, true, 0, 50);
 
         assertEquals("search", query.search());
-        assertEquals(categoryId, query.categoryId());
-        assertEquals(warehouseId, query.warehouseId());
+        assertEquals(categoryIds, query.categoryIds());
+        assertEquals(warehouseIds, query.warehouseIds());
         assertTrue(query.composite());
         assertFalse(query.withStock());
         assertTrue(query.lowStock());

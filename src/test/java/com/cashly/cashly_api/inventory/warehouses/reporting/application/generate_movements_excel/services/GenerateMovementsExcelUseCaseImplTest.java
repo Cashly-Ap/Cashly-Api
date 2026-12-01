@@ -36,12 +36,12 @@ class GenerateMovementsExcelUseCaseImplTest {
     @Test
     @DisplayName("should generate movements Excel from query")
     void should_generate_movements_excel() {
-        MovementsPdfQuery query = new MovementsPdfQuery(UUID.randomUUID(),
+        MovementsPdfQuery query = new MovementsPdfQuery(List.of(UUID.randomUUID()),
                 UUID.randomUUID(), "ENTRY", java.time.LocalDate.of(2026, 1, 1),
                 java.time.LocalDate.of(2026, 12, 31));
         List<MovementReportResponse> items = List.of(new MovementReportResponse(
                 UUID.randomUUID(), "Warehouse", "Product", "SKU001", "Entrada",
-                new BigDecimal("10"), new BigDecimal("5"), new BigDecimal("15"), "notes", LocalDateTime.now()));
+                new BigDecimal("10"), new BigDecimal("5"), new BigDecimal("15"), BigDecimal.ZERO, "notes", LocalDateTime.now()));
         byte[] expectedExcel = "Excel content".getBytes();
 
         when(repository.findAllForPdf(query)).thenReturn(items);

@@ -35,11 +35,11 @@ class GenerateStockExcelUseCaseImplTest {
     @Test
     @DisplayName("should generate stock Excel from query")
     void should_generate_stock_excel() {
-        StockPdfQuery query = new StockPdfQuery(UUID.randomUUID(),
+        StockPdfQuery query = new StockPdfQuery(List.of(UUID.randomUUID()),
                 UUID.randomUUID(), true, false);
         List<StockReportResponse> items = List.of(new StockReportResponse(
                 "Warehouse", "Product", "SKU001", "Category",
-                new BigDecimal("10"), "Con Stock"));
+                new BigDecimal("10"), BigDecimal.ZERO, "Con Stock"));
         byte[] expectedExcel = "Excel content".getBytes();
 
         when(repository.findAllForPdf(query)).thenReturn(items);

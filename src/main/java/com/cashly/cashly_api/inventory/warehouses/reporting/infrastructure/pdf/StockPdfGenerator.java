@@ -42,12 +42,16 @@ public class StockPdfGenerator implements StockPdfPort {
                         .text("inventory.warehouses.reports.currentStock"), 1.5f,
                         TextAlignment.RIGHT),
                 new Column(ReportMessages
+                        .text("inventory.warehouses.reports.minimumStock"), 1.5f,
+                        TextAlignment.RIGHT),
+                new Column(ReportMessages
                         .text("inventory.warehouses.reports.status"), 1.5f,
                         TextAlignment.CENTER));
         List<String[]> rows = items.stream()
                 .map(item -> new String[]{item.warehouseName(),
                         item.productName(), item.sku(), item.categoryName(),
                         formatQuantity(item.quantity()),
+                        formatQuantity(item.minimumStock()),
                         ReportMessages.code(item.status())})
                 .toList();
         String subtitle = ReportMessages

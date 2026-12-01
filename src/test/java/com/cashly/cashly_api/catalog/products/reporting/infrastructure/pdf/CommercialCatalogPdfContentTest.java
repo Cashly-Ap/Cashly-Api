@@ -20,6 +20,7 @@ class CommercialCatalogPdfContentTest {
         return new CommercialCatalogResponse(UUID.randomUUID(),
                 "Product Example", "SKU-123", "Description", photo,
                 UUID.randomUUID(), "Category", new BigDecimal("12.40"),
+                BigDecimal.ZERO, new BigDecimal("12.40"), BigDecimal.TEN,
                 "Retail");
     }
     private String text(byte[] bytes) throws Exception {
@@ -36,7 +37,7 @@ class CommercialCatalogPdfContentTest {
         when(media.load("photo.png")).thenReturn(Base64.getDecoder().decode(
                 "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jX1sAAAAASUVORK5CYII="));
         var bytes = new CommercialCatalogPdfGenerator(media)
-                .generatePdf(List.of(item("photo.png")));
+                .generatePdf(List.of(item("photo.png")), true);
         var content = text(bytes);
         for (var expected : List.of("Product Example", "SKU-123", "Description",
                 "Category", "Retail"))
@@ -53,7 +54,7 @@ class CommercialCatalogPdfContentTest {
     void missingPhotoPreservesPlaceholderWithoutStorageAccess()
             throws Exception {
         assertTrue(text(new CommercialCatalogPdfGenerator(media)
-                .generatePdf(List.of(item(null)))).contains("Sin imagen"));
+                .generatePdf(List.of(item(null)), true)).contains("Sin imagen"));
         verifyNoInteractions(media);
     }
     @Test
@@ -63,7 +64,7 @@ class CommercialCatalogPdfContentTest {
             throw new IOException("Storage unavailable");
         });
         var content = text(new CommercialCatalogPdfGenerator(media)
-                .generatePdf(List.of(item("broken.png"))));
+                .generatePdf(List.of(item("broken.png")), true));
         assertTrue(content.contains("Sin imagen"));
         assertTrue(content.contains("Product Example"));
         verify(media).load("broken.png");
@@ -72,13 +73,13 @@ class CommercialCatalogPdfContentTest {
     void invalidImagePreservesPlaceholder() throws Exception {
         when(media.load("invalid.png")).thenReturn(new byte[]{1, 2, 3});
         assertTrue(text(new CommercialCatalogPdfGenerator(media)
-                .generatePdf(List.of(item("invalid.png"))))
+                .generatePdf(List.of(item("invalid.png")), true))
                 .contains("Sin imagen"));
     }
     @Test
     void emptyCatalogPreservesTitleWithoutLoadingMedia() throws Exception {
         assertTrue(text(
-                new CommercialCatalogPdfGenerator(media).generatePdf(List.of()))
+                new CommercialCatalogPdfGenerator(media).generatePdf(List.of(), true))
                 .contains("Comercial"));
         verifyNoInteractions(media);
     }
