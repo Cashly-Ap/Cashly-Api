@@ -8,6 +8,7 @@ import com.cashly.cashly_api.platform.auth.token.application.logout.use_case.Log
 import com.cashly.cashly_api.platform.auth.token.application.refresh.use_case.RefreshTokenUseCase;
 import com.cashly.cashly_api.platform.auth.user.application.password.use_case.UpdateUserPasswordUseCase;
 import com.cashly.cashly_api.platform.auth.user.application.queries.use_case.GetUserByIdUseCase;
+import com.cashly.cashly_api.platform.auth.user.application.ports.in.ActorIdentityQuery;
 import com.cashly.cashly_api.platform.auth.user.application.register.use_case.RegisterUserUseCase;
 import com.cashly.cashly_api.platform.auth.user.application.dto.response.UserResponse;
 import com.cashly.cashly_api.platform.auth.user.domain.valueobjects.UserRole;
@@ -48,6 +49,8 @@ class OwnProfileControllerTest {
     com.cashly.cashly_api.platform.auth.user.application.email.use_case.UpdateUserEmailUseCase updateEmail;
     @MockitoBean
     GetUserByIdUseCase query;
+    @MockitoBean
+    ActorIdentityQuery actorIdentityQuery;
     @MockitoBean
     com.cashly.cashly_api.platform.auth.preferences.domain.repository.UserPreferencesRepository preferences;
     @MockitoBean

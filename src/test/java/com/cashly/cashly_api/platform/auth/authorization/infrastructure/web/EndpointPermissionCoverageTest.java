@@ -22,6 +22,7 @@ class EndpointPermissionCoverageTest {
     private static final Set<String> SELF_SERVICE = Set.of(
             "AuthController#login", "AuthController#refresh",
             "AuthController#logout", "AuthController#changePassword",
+            "AuthController#verifyPassword",
             "AuthController#profile", "AuthController#updateProfile",
             "CurrentAccessController#current", "NotificationController#list",
             "NotificationController#unreadCount",
