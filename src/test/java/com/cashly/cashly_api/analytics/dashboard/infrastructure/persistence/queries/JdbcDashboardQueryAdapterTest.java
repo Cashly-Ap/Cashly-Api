@@ -19,6 +19,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.mock;
@@ -32,10 +33,13 @@ class JdbcDashboardQueryAdapterTest {
 
     @Test
     void should_preserve_zero_amounts_for_empty_summary() {
-        when(jdbc.queryForObject(any(String.class),
+        lenient().when(jdbc.queryForObject(any(String.class),
                 org.mockito.ArgumentMatchers.eq(BigDecimal.class),
                 any(), any(), any(), any(), any(), any(), any(), any()))
                 .thenReturn(null);
+        lenient().when(jdbc.queryForObject(any(String.class),
+                org.mockito.ArgumentMatchers.eq(BigDecimal.class), any(),
+                any())).thenReturn(null);
         when(jdbc.queryForObject(any(String.class),
                 org.mockito.ArgumentMatchers.eq(Long.class))).thenReturn(0L);
 

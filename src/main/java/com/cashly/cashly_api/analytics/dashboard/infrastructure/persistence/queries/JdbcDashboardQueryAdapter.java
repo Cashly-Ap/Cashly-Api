@@ -4,6 +4,7 @@ import com.cashly.cashly_api.analytics.dashboard.application.dto.response.Dashbo
 import com.cashly.cashly_api.analytics.dashboard.application.dto.response.InvoiceDueResponse;
 import com.cashly.cashly_api.analytics.dashboard.application.dto.response.MonthlySalesResponse;
 import com.cashly.cashly_api.analytics.dashboard.application.dto.response.ProfitSummaryResponse;
+import com.cashly.cashly_api.analytics.dashboard.application.dto.response.PurchaseDueResponse;
 import com.cashly.cashly_api.analytics.dashboard.application.dto.response.TopItemResponse;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
@@ -35,7 +36,8 @@ public class JdbcDashboardQueryAdapter implements DashboardQueryGateway {
         LocalDate start = currentMonth.atDay(1);
         LocalDate end = currentMonth.plusMonths(1).atDay(1);
         BigDecimal monthlySales = sumBilling(start, end);
-        BigDecimal monthlyExpenses = sumExpenses(start, end);
+        BigDecimal monthlyCollected = sumCollected(start, end);
+        BigDecimal monthlyExpenses = sumPaidExpenses(start, end);
 
         long pendingOrders = jdbc.queryForObject(
                 "SELECT COUNT(*) FROM orders WHERE status IN ('PENDING', 'CONFIRMED')",
@@ -64,7 +66,7 @@ public class JdbcDashboardQueryAdapter implements DashboardQueryGateway {
         return new DashboardSummaryResponse(
                 monthlySales != null ? monthlySales : BigDecimal.ZERO,
                 monthlyExpenses != null ? monthlyExpenses : BigDecimal.ZERO,
-                (monthlySales != null ? monthlySales : BigDecimal.ZERO)
+                (monthlyCollected != null ? monthlyCollected : BigDecimal.ZERO)
                         .subtract(monthlyExpenses != null ? monthlyExpenses
                                 : BigDecimal.ZERO),
                 pendingOrders,
@@ -73,7 +75,8 @@ public class JdbcDashboardQueryAdapter implements DashboardQueryGateway {
                 overdueReceivables != null
                         ? overdueReceivables
                         : BigDecimal.ZERO,
-                lowStockProducts);
+                lowStockProducts,
+                monthlyCollected != null ? monthlyCollected : BigDecimal.ZERO);
     }
 
     public ProfitSummaryResponse getProfitSummary(String period) {
@@ -99,8 +102,8 @@ public class JdbcDashboardQueryAdapter implements DashboardQueryGateway {
                 end = start.plusMonths(1);
             }
         }
-        BigDecimal billing = sumBilling(start, end);
-        BigDecimal expenses = sumExpenses(start, end);
+        BigDecimal billing = sumCollected(start, end);
+        BigDecimal expenses = sumPaidExpenses(start, end);
         return new ProfitSummaryResponse(billing, expenses,
                 billing.subtract(expenses));
     }
@@ -136,27 +139,31 @@ public class JdbcDashboardQueryAdapter implements DashboardQueryGateway {
         return total != null ? total : BigDecimal.ZERO;
     }
 
-    private BigDecimal sumExpenses(LocalDate start, LocalDate end) {
+    private BigDecimal sumCollected(LocalDate start, LocalDate end) {
         BigDecimal total = jdbc.queryForObject(
-                "SELECT COALESCE(SUM(delta), 0) FROM ("
-                        + "  SELECT p.subtotal AS delta FROM purchases p"
-                        + "   WHERE p.status NOT IN ('CANCELLED', 'DRAFT')"
-                        + "     AND p.created_at >= ? AND p.created_at < ?"
-                        + "  UNION ALL"
-                        + "  SELECT -pr.total FROM purchase_returns pr"
-                        + "   WHERE pr.created_at >= ? AND pr.created_at < ?"
-                        + "  UNION ALL"
-                        + "  SELECT -pcn.amount FROM purchase_credit_notes pcn"
-                        + "   WHERE pcn.created_at >= ? AND pcn.created_at < ?"
-                        + "  UNION ALL"
-                        + "  SELECT pdn.amount FROM purchase_debit_notes pdn"
-                        + "   WHERE pdn.created_at >= ? AND pdn.created_at < ?"
-                        + ") t",
-                BigDecimal.class, start.atStartOfDay(), end.atStartOfDay(),
-                start.atStartOfDay(), end.atStartOfDay(),
-                start.atStartOfDay(), end.atStartOfDay(),
-                start.atStartOfDay(), end.atStartOfDay());
+                "SELECT COALESCE(SUM(CASE WHEN status = 'REFUND' THEN -amount ELSE amount END), 0) "
+                        + "FROM payments "
+                        + "WHERE status IN ('APPLIED', 'REFUND') "
+                        + "AND payment_date >= ? AND payment_date < ?",
+                BigDecimal.class, start, end);
         return total != null ? total : BigDecimal.ZERO;
+    }
+
+    private BigDecimal sumPaidExpenses(LocalDate start, LocalDate end) {
+        BigDecimal supplierPayments = jdbc.queryForObject(
+                "SELECT COALESCE(SUM(amount), 0) FROM supplier_payments "
+                        + "WHERE status = 'APPLIED' "
+                        + "AND payment_date >= ? AND payment_date < ?",
+                BigDecimal.class, start, end);
+        BigDecimal cashPurchases = jdbc.queryForObject(
+                "SELECT COALESCE(SUM(subtotal - COALESCE(returned_total, 0)), 0) "
+                        + "FROM purchases "
+                        + "WHERE payment_type = 'CASH' "
+                        + "AND status NOT IN ('CANCELLED', 'DRAFT') "
+                        + "AND created_at >= ? AND created_at < ?",
+                BigDecimal.class, start.atStartOfDay(), end.atStartOfDay());
+        return (supplierPayments != null ? supplierPayments : BigDecimal.ZERO)
+                .add(cashPurchases != null ? cashPurchases : BigDecimal.ZERO);
     }
 
     public List<MonthlySalesResponse> getMonthlySales() {
@@ -343,6 +350,41 @@ public class JdbcDashboardQueryAdapter implements DashboardQueryGateway {
                         UUID.fromString(rs.getString("invoice_id")),
                         rs.getString("invoice_number"),
                         UUID.fromString(rs.getString("customer_id")),
+                        rs.getString("legal_name"),
+                        rs.getDate("due_date").toLocalDate(),
+                        rs.getBigDecimal("balance")));
+    }
+
+    @Override
+    public List<PurchaseDueResponse> getPurchaseDueSchedule(String scope) {
+        String normalized = scope == null ? "ALL"
+                : scope.trim().toUpperCase(Locale.ROOT);
+        String dueFilter = switch (normalized) {
+            case "UPCOMING" -> " AND p.due_date >= CURDATE() ";
+            case "OVERDUE" -> " AND p.due_date < CURDATE() ";
+            default -> "";
+        };
+        String balanceExpression = "(p.subtotal - COALESCE(p.returned_total, 0) "
+                + "- COALESCE(pa.paid, 0))";
+
+        return jdbc.query(
+                "SELECT BIN_TO_UUID(p.id) AS purchase_id, p.purchase_number, "
+                        + "BIN_TO_UUID(s.id) AS supplier_id, s.legal_name, "
+                        + "p.due_date, " + balanceExpression + " AS balance "
+                        + "FROM purchases p "
+                        + "JOIN suppliers s ON s.id = p.supplier_id "
+                        + "LEFT JOIN (SELECT purchase_id, SUM(allocated_amount) AS paid "
+                        + "FROM supplier_payment_allocations GROUP BY purchase_id) pa "
+                        + "ON pa.purchase_id = p.id "
+                        + "WHERE p.status NOT IN ('DRAFT', 'CANCELLED', 'PAID', 'FULLY_RETURNED') "
+                        + "AND " + balanceExpression + " > 0 "
+                        + dueFilter
+                        + "ORDER BY p.due_date ASC, s.legal_name ASC, p.purchase_number ASC "
+                        + "LIMIT 10",
+                (rs, rowNum) -> new PurchaseDueResponse(
+                        UUID.fromString(rs.getString("purchase_id")),
+                        rs.getString("purchase_number"),
+                        UUID.fromString(rs.getString("supplier_id")),
                         rs.getString("legal_name"),
                         rs.getDate("due_date").toLocalDate(),
                         rs.getBigDecimal("balance")));

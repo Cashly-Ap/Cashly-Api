@@ -27,7 +27,7 @@ class DashboardQueryGatewayTest {
     void should_preserve_summary_from_query_gateway() {
         var summary = new DashboardSummaryResponse(BigDecimal.TEN,
                 BigDecimal.ONE, BigDecimal.valueOf(9), 2L, 5L, 4L,
-                BigDecimal.ONE, 3L);
+                BigDecimal.ONE, 3L, BigDecimal.valueOf(9));
         when(gateway.getSummary()).thenReturn(summary);
 
         assertThat(useCase.getSummary()).isSameAs(summary);

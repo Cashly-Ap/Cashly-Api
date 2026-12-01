@@ -3,6 +3,7 @@ package com.cashly.cashly_api.analytics.dashboard.application.summary.use_case;
 import com.cashly.cashly_api.analytics.dashboard.application.ports.out.DashboardQueryGateway;
 import com.cashly.cashly_api.analytics.dashboard.application.dto.response.DashboardSummaryResponse;
 import com.cashly.cashly_api.analytics.dashboard.application.dto.response.InvoiceDueResponse;
+import com.cashly.cashly_api.analytics.dashboard.application.dto.response.PurchaseDueResponse;
 import com.cashly.cashly_api.analytics.dashboard.application.dto.response.MonthlySalesResponse;
 import com.cashly.cashly_api.analytics.dashboard.application.dto.response.ProfitSummaryResponse;
 import com.cashly.cashly_api.analytics.dashboard.application.dto.response.TopItemResponse;
@@ -49,5 +50,9 @@ public class GetDashboardUseCase {
 
     public List<InvoiceDueResponse> getInvoiceDueSchedule(String scope) {
         return queryGateway.getInvoiceDueSchedule(scope);
+    }
+
+    public List<PurchaseDueResponse> getPurchaseDueSchedule(String scope) {
+        return queryGateway.getPurchaseDueSchedule(scope);
     }
 }

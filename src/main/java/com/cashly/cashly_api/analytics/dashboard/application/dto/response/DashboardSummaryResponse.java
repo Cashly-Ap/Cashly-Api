@@ -5,5 +5,6 @@ import java.math.BigDecimal;
 public record DashboardSummaryResponse(BigDecimal monthlySales,
         BigDecimal monthlyExpenses, BigDecimal monthlyProfit,
         long pendingOrders, long pendingInvoices, long overdueInvoices,
-        BigDecimal overdueReceivables, long lowStockProducts) {
+        BigDecimal overdueReceivables, long lowStockProducts,
+        BigDecimal monthlyCollected) {
 }

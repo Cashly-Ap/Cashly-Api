@@ -2,6 +2,7 @@ package com.cashly.cashly_api.analytics.dashboard.infrastructure.web;
 
 import com.cashly.cashly_api.analytics.dashboard.application.dto.response.DashboardSummaryResponse;
 import com.cashly.cashly_api.analytics.dashboard.application.dto.response.InvoiceDueResponse;
+import com.cashly.cashly_api.analytics.dashboard.application.dto.response.PurchaseDueResponse;
 import com.cashly.cashly_api.analytics.dashboard.application.dto.response.MonthlySalesResponse;
 import com.cashly.cashly_api.analytics.dashboard.application.dto.response.ProfitSummaryResponse;
 import com.cashly.cashly_api.analytics.dashboard.application.dto.response.TopItemResponse;
@@ -68,5 +69,12 @@ public class DashboardController {
     public ResponseEntity<List<InvoiceDueResponse>> getInvoiceDueSchedule(
             @RequestParam(defaultValue = "ALL") String scope) {
         return ResponseEntity.ok(getDashboardUseCase.getInvoiceDueSchedule(scope));
+    }
+
+    @GetMapping("/purchase-due-schedule")
+    @PreAuthorize("hasAuthority('DASHBOARD_VIEW')")
+    public ResponseEntity<List<PurchaseDueResponse>> getPurchaseDueSchedule(
+            @RequestParam(defaultValue = "ALL") String scope) {
+        return ResponseEntity.ok(getDashboardUseCase.getPurchaseDueSchedule(scope));
     }
 }

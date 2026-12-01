@@ -3,6 +3,7 @@ package com.cashly.cashly_api.analytics.dashboard.application.ports.out;
 import com.cashly.cashly_api.analytics.dashboard.application.dto.response.DashboardSummaryResponse;
 import com.cashly.cashly_api.analytics.dashboard.application.dto.response.InvoiceDueResponse;
 import com.cashly.cashly_api.analytics.dashboard.application.dto.response.MonthlySalesResponse;
+import com.cashly.cashly_api.analytics.dashboard.application.dto.response.PurchaseDueResponse;
 import com.cashly.cashly_api.analytics.dashboard.application.dto.response.ProfitSummaryResponse;
 import com.cashly.cashly_api.analytics.dashboard.application.dto.response.TopItemResponse;
 
@@ -18,4 +19,5 @@ public interface DashboardQueryGateway {
     List<TopItemResponse> getTopCustomers(int limit);
     List<Map<String, Object>> getRecentActivity();
     List<InvoiceDueResponse> getInvoiceDueSchedule(String scope);
+    List<PurchaseDueResponse> getPurchaseDueSchedule(String scope);
 }
