@@ -15,6 +15,7 @@ import org.springframework.stereotype.Component;
 public class V08ProductsSeed implements SeedStep {
     private static final LocalDateTime CREATED_AT = LocalDateTime.of(2026, 1, 5,
             8, 0);
+    private static final BigDecimal IVA_RATE = new BigDecimal("16.00");
     private final EntityManager entityManager;
     public V08ProductsSeed(EntityManager entityManager) {
         this.entityManager = entityManager;
@@ -58,6 +59,7 @@ public class V08ProductsSeed implements SeedStep {
         product.setComposite(composite);
         product.setActive(true);
         product.setPurchasePrice(new BigDecimal(price));
+        product.setTaxRate(IVA_RATE);
         product.setCreatedAt(CREATED_AT);
         product.setUpdatedAt(CREATED_AT);
         return product;

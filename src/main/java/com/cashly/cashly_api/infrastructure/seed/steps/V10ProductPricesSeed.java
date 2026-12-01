@@ -23,14 +23,28 @@ public class V10ProductPricesSeed implements SeedStep {
     }
     @Override
     public void seed() {
-        price("coffee-base", PRODUCT_COFFEE, "6.50", "44.44");
-        price("water-base", PRODUCT_WATER, "1.00", "66.67");
-        price("bundle-base", id("product.breakfast-bundle"), "8.00", "56.86");
+        UUID bundleId = id("product.breakfast-bundle");
+        prices("coffee", PRODUCT_COFFEE, "6.50", "5.85", "6.00", "44.44",
+                "38.00", "42.00");
+        prices("water", PRODUCT_WATER, "1.00", "0.90", "0.95", "66.67",
+                "60.00", "64.00");
+        prices("bundle", bundleId, "8.00", "7.20", "7.50", "56.86", "52.00",
+                "54.00");
     }
-    private void price(String key, UUID productId, String amount,
-            String margin) {
+
+    private void prices(String key, UUID productId, String base,
+            String wholesale, String special, String baseMargin,
+            String wholesaleMargin, String specialMargin) {
+        price(key + "-base", productId, id("price-type.base"), base, baseMargin);
+        price(key + "-wholesale", productId, id("price-type.wholesale"),
+                wholesale, wholesaleMargin);
+        price(key + "-special", productId, id("price-type.special"), special,
+                specialMargin);
+    }
+
+    private void price(String key, UUID productId, UUID priceTypeId,
+            String amount, String margin) {
         UUID id = id("product-price." + key);
-        UUID priceTypeId = id("price-type.base");
         if (entityManager.find(ProductPriceEntity.class, id) != null)
             return;
         Long existing = entityManager.createQuery("""

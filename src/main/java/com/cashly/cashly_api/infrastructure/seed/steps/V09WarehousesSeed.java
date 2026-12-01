@@ -31,11 +31,23 @@ public class V09WarehousesSeed implements SeedStep {
     public void seed() {
         warehouse(WAREHOUSE_MAIN, "MAIN", "Main warehouse");
         warehouse(WAREHOUSE_RESERVE, "RESERVE", "Reserve warehouse");
-        stock("main-coffee", WAREHOUSE_MAIN, PRODUCT_COFFEE, 100);
-        stock("main-water", WAREHOUSE_MAIN, PRODUCT_WATER, 150);
-        stock("reserve-coffee", WAREHOUSE_RESERVE, PRODUCT_COFFEE, 40);
-        movement("coffee-entry", WAREHOUSE_MAIN, PRODUCT_COFFEE, 100);
-        movement("water-entry", WAREHOUSE_MAIN, PRODUCT_WATER, 150);
+        stock("main-coffee", WAREHOUSE_MAIN, PRODUCT_COFFEE, 120, 20);
+        stock("main-water", WAREHOUSE_MAIN, PRODUCT_WATER, 200, 30);
+        stock("main-bundle", WAREHOUSE_MAIN, id("product.breakfast-bundle"),
+                25, 5);
+        stock("reserve-coffee", WAREHOUSE_RESERVE, PRODUCT_COFFEE, 10, 10);
+        stock("reserve-water", WAREHOUSE_RESERVE, PRODUCT_WATER, 80, 15);
+        stock("reserve-bundle", WAREHOUSE_RESERVE,
+                id("product.breakfast-bundle"), 15, 5);
+        movement("coffee-entry", WAREHOUSE_MAIN, PRODUCT_COFFEE, 120);
+        movement("water-entry", WAREHOUSE_MAIN, PRODUCT_WATER, 200);
+        movement("bundle-entry", WAREHOUSE_MAIN, id("product.breakfast-bundle"),
+                25);
+        movement("reserve-coffee-entry", WAREHOUSE_RESERVE, PRODUCT_COFFEE,
+                10);
+        movement("reserve-water-entry", WAREHOUSE_RESERVE, PRODUCT_WATER, 80);
+        movement("reserve-bundle-entry", WAREHOUSE_RESERVE,
+                id("product.breakfast-bundle"), 15);
         access("customer-one-main", CUSTOMER_ONE, WAREHOUSE_MAIN);
         access("customer-two-main", CUSTOMER_TWO, WAREHOUSE_MAIN);
     }
@@ -58,7 +70,7 @@ public class V09WarehousesSeed implements SeedStep {
     }
 
     private void stock(String key, UUID warehouseId, UUID productId,
-            int quantity) {
+            int quantity, int minimumStock) {
         UUID id = id("warehouse-stock." + key);
         if (entityManager.find(WarehouseStockEntity.class, id) != null)
             return;
@@ -68,6 +80,7 @@ public class V09WarehousesSeed implements SeedStep {
         entity.setProductId(productId);
         entity.setQuantity(java.math.BigDecimal.valueOf(quantity));
         entity.setReserved(java.math.BigDecimal.ZERO);
+        entity.setMinimumStock(java.math.BigDecimal.valueOf(minimumStock));
         entity.setLastMovementAt(CREATED_AT);
         entity.setUpdatedAt(CREATED_AT);
         entityManager.persist(entity);
