@@ -174,24 +174,25 @@ public class CommercialCatalogPdfGenerator implements CommercialCatalogPdfPort {
                     ColorConstants.DARK_GRAY, infoX, top - 62f, infoWidth, 2);
         }
 
-        if (item.pvp() != null) {
+        boolean hasPrice = item.pvp() != null;
+        if (hasPrice) {
             drawText(cursor.canvas,
                     "$ " + PRICE_FORMAT.format(item.pvp()), bold, 14f,
                     PRICE_COLOR, infoX, top - 104f, infoWidth);
-            if (showStock) {
-                drawText(cursor.canvas, ReportMessages.text(
-                        "inventory.warehouses.reports.stock")
-                        + " " + formatQuantity(item.stock()), regular, 8f,
-                        ColorConstants.GRAY, infoX, top - 120f, infoWidth);
-            }
             String priceTypeLabel = item.priceTypeName() != null
                     ? ReportMessages.text("catalog.products.reports.price")
                             + item.priceTypeName()
                     : ReportMessages
                             .text("catalog.products.reports.priceLabel");
             drawText(cursor.canvas, priceTypeLabel, regular, 8f,
-                    ColorConstants.GRAY, infoX,
-                    showStock ? top - 133f : top - 120f, infoWidth);
+                    ColorConstants.GRAY, infoX, top - 120f, infoWidth);
+        }
+        if (showStock) {
+            drawText(cursor.canvas, ReportMessages.text(
+                    "inventory.warehouses.reports.stock")
+                    + " " + formatQuantity(item.stock()), regular, 9f,
+                    ColorConstants.BLACK, infoX,
+                    hasPrice ? top - 134f : top - 96f, infoWidth);
         }
         cursor.y -= CARD_HEIGHT + CARD_GAP;
     }
