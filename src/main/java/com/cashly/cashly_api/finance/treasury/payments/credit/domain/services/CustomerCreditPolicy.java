@@ -7,7 +7,7 @@ public class CustomerCreditPolicy {
             BigDecimal pendingBalance, boolean hasOverdue) {
         BigDecimal availableCredit = creditLimit.add(customerBalance)
                 .subtract(pendingBalance).max(BigDecimal.ZERO);
-        return new Decision(availableCredit, !hasOverdue);
+        return new Decision(availableCredit, true);
     }
 
     public record Decision(BigDecimal availableCredit,

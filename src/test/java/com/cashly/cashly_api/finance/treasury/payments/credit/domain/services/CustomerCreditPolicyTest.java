@@ -36,11 +36,11 @@ class CustomerCreditPolicyTest {
     }
 
     @Test
-    void should_block_credit_invoices_when_overdue_even_with_available_credit() {
+    void should_allow_credit_invoices_when_overdue_but_with_available_credit() {
         var decision = policy.evaluate(new BigDecimal("1000"), BigDecimal.ZERO,
                 BigDecimal.ZERO, true);
 
         assertThat(decision.availableCredit()).isEqualByComparingTo("1000");
-        assertThat(decision.canCreateCreditInvoice()).isFalse();
+        assertThat(decision.canCreateCreditInvoice()).isTrue();
     }
 }

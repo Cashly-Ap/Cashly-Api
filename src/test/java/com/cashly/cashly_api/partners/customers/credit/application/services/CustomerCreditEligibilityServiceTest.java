@@ -68,7 +68,7 @@ class CustomerCreditEligibilityServiceTest {
     }
 
     @Test
-    void should_ReturnFalse_When_CustomerHasOverdueInvoices() {
+    void should_ReturnTrue_When_CustomerHasOverdueButCreditIsAvailable() {
         CreditStatusResponse status = new CreditStatusResponse(customerId,
                 "Cliente Test", "J-12345678-9", new BigDecimal("10000.00"),
                 new BigDecimal("3000.00"), BigDecimal.ZERO,
@@ -80,7 +80,7 @@ class CustomerCreditEligibilityServiceTest {
         boolean result = creditGuard.isCreditAvailable(customerId,
                 new BigDecimal("5000.00"));
 
-        assertFalse(result);
+        assertTrue(result);
     }
 
     @Test
@@ -116,7 +116,7 @@ class CustomerCreditEligibilityServiceTest {
     }
 
     @Test
-    void should_ThrowException_When_HasOverdueInvoices() {
+    void should_NotThrow_When_HasOverdueButCreditIsAvailable() {
         CreditStatusResponse status = new CreditStatusResponse(customerId,
                 "Cliente Test", "J-12345678-9", new BigDecimal("10000.00"),
                 new BigDecimal("3000.00"), BigDecimal.ZERO,
@@ -125,12 +125,8 @@ class CustomerCreditEligibilityServiceTest {
         when(creditValidationGateway.getCreditStatus(customerId))
                 .thenReturn(status);
 
-        CreditLimitExceededException exception = assertThrows(
-                CreditLimitExceededException.class,
-                () -> creditGuard.ensureCreditAvailable(customerId,
-                        new BigDecimal("5000.00")));
-
-        assertTrue(exception.getMessage().contains("tiene facturas vencidas"));
+        assertDoesNotThrow(() -> creditGuard.ensureCreditAvailable(customerId,
+                new BigDecimal("5000.00")));
         verify(creditValidationGateway).getCreditStatus(customerId);
     }
 

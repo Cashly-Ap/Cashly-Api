@@ -106,7 +106,7 @@ class CustomerCreditQueryServiceTest {
     }
 
     @Test
-    void should_block_credit_for_overdue_and_report_effective_total_without_subtracting_payments() {
+    void should_allow_credit_for_overdue_and_report_effective_total_without_subtracting_payments() {
         var overdue = invoice(true, "100", "10", LocalDate.now().minusDays(3));
         var dueToday = invoice(true, "20", "0", LocalDate.now());
         when(invoices.findByCustomerId(customerId))
@@ -117,7 +117,7 @@ class CustomerCreditQueryServiceTest {
         var result = service.getCreditStatus(customerId);
         assertThat(result.pendingBalance()).isEqualByComparingTo("70");
         assertThat(result.hasOverdue()).isTrue();
-        assertThat(result.canCreateCreditInvoice()).isFalse();
+        assertThat(result.canCreateCreditInvoice()).isTrue();
         assertThat(result.overdueInvoices()).hasSize(1);
         assertThat(result.overdueInvoices().getFirst().invoiceNumber())
                 .isEqualTo(overdue.number());

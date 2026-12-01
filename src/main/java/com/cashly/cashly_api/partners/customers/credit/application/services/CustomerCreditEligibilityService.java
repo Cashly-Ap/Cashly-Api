@@ -37,7 +37,7 @@ public class CustomerCreditEligibilityService
     public boolean isCreditAvailable(UUID customerId, BigDecimal invoiceTotal) {
         CreditStatusResponse status = creditValidationGateway
                 .getCreditStatus(customerId);
-        return !status.hasOverdue() && status.canCreateCreditInvoice()
+        return status.canCreateCreditInvoice()
                 && status.availableCredit().compareTo(invoiceTotal) >= 0;
     }
 
@@ -45,12 +45,6 @@ public class CustomerCreditEligibilityService
             BigDecimal invoiceTotal) {
         CreditStatusResponse status = creditValidationGateway
                 .getCreditStatus(customerId);
-
-        if (status.hasOverdue()) {
-            throw new CreditLimitExceededException("El cliente "
-                    + status.customerName() + " tiene facturas vencidas. "
-                    + "No puede crear nuevas facturas a crédito.");
-        }
 
         if (!status.canCreateCreditInvoice()) {
             throw new CreditLimitExceededException(
