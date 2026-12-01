@@ -6,6 +6,7 @@ CREATE TABLE `products` (
   `category_id` binary(16) NOT NULL,
   `composite` tinyint(1) NOT NULL DEFAULT '0',
   `purchase_price` decimal(15,2) DEFAULT NULL,
+  `tax_rate` decimal(5,2) NOT NULL DEFAULT '0.00',
   `active` tinyint(1) NOT NULL DEFAULT '1',
   `photo` varchar(500) DEFAULT NULL,
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,

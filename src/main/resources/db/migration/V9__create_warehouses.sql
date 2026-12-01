@@ -25,6 +25,7 @@ CREATE TABLE `warehouse_stock` (
   `product_id` binary(16) NOT NULL,
   `quantity` decimal(15,4) NOT NULL DEFAULT '0.0000',
   `reserved` decimal(15,4) NOT NULL DEFAULT '0.0000',
+  `minimum_stock` decimal(15,4) NOT NULL DEFAULT '0.0000',
   `last_movement_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   `company_id` binary(16) NOT NULL DEFAULT 0x92000000000000000000000000000001,
