@@ -34,7 +34,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
-import com.cashly.cashly_api.platform.auth.mfa.application.ports.out.MfaStore;
 @ExtendWith(MockitoExtension.class)
 @DisplayName("RefreshTokenUseCase Unit Tests")
 class RefreshTokenUseCaseUnitTest {
@@ -48,9 +47,6 @@ class RefreshTokenUseCaseUnitTest {
     @Mock
     private TokenService tokenService;
 
-    @Mock
-    private com.cashly.cashly_api.platform.auth.mfa.application.ports.out.MfaStore mfaStore;
-
     private RefreshTokenUseCase refreshTokenUseCase;
 
     private RefreshTokenRequest validRequest;
@@ -61,7 +57,7 @@ class RefreshTokenUseCaseUnitTest {
     @BeforeEach
     void setUp() {
         refreshTokenUseCase = new RefreshTokenUseCase(refreshTokenRepository,
-                subjectGateway, tokenService, mfaStore);
+                subjectGateway, tokenService);
 
         String tokenString = UUID.randomUUID().toString();
         validRequest = new RefreshTokenRequest(tokenString);
@@ -70,9 +66,6 @@ class RefreshTokenUseCaseUnitTest {
         validRefreshToken = new RefreshToken(RefreshTokenId.generate(),
                 userId.getValue().toString(), AuthenticableType.USER,
                 tokenString, LocalDateTime.now().plusDays(7));
-
-        lenient().when(refreshTokenRepository.findSubjectIdByToken(anyString()))
-                .thenReturn(Optional.of(userId.getValue().toString()));
 
         Email email = new Email("test@example.com");
         Password password = Password.fromHash("$2a$10$hashedPassword");

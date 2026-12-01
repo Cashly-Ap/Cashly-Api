@@ -32,9 +32,11 @@ public class AuthenticationConfig {
             AuthenticableResolver authenticableResolver,
             RefreshTokenRepository refreshTokenRepository,
             TokenService tokenService, PasswordEncoder passwordEncoder,
-            com.cashly.cashly_api.platform.auth.mfa.application.services.MfaService mfa) {
+            com.cashly.cashly_api.platform.auth.mfa.application.services.MfaService mfa,
+            com.cashly.cashly_api.platform.auth.authentication.application.services.LoginAttemptGuard loginAttempts) {
         return new LoginUserUseCase(authenticableResolver,
-                refreshTokenRepository, tokenService, passwordEncoder, mfa);
+                refreshTokenRepository, tokenService, passwordEncoder, mfa,
+                loginAttempts);
     }
 
     @Bean
@@ -53,9 +55,8 @@ public class AuthenticationConfig {
     public RefreshTokenUseCase refreshTokenUseCase(
             RefreshTokenRepository refreshTokenRepository,
             AuthenticableSubjectGateway subjectGateway,
-            TokenService tokenService,
-            com.cashly.cashly_api.platform.auth.mfa.application.ports.out.MfaStore mfaStore) {
+            TokenService tokenService) {
         return new RefreshTokenUseCase(refreshTokenRepository, subjectGateway,
-                tokenService, mfaStore);
+                tokenService);
     }
 }

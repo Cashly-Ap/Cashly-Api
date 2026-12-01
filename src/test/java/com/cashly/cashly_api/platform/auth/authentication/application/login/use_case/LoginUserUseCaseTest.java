@@ -48,6 +48,9 @@ class LoginUserUseCaseTest {
     @Mock
     private com.cashly.cashly_api.platform.auth.mfa.application.services.MfaService mfa;
 
+    @Mock
+    private com.cashly.cashly_api.platform.auth.authentication.application.services.LoginAttemptGuard loginAttempts;
+
     @InjectMocks
     private LoginUserUseCase useCase;
 

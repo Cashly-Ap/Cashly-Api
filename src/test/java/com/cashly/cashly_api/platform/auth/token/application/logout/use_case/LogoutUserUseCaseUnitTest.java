@@ -61,16 +61,13 @@ class LogoutUserUseCaseUnitTest {
     }
 
     @Test
-    @DisplayName("should_ThrowException_When_RefreshTokenNotFound")
-    void should_ThrowException_When_RefreshTokenNotFound() {
+    @DisplayName("should_BeIdempotent_When_RefreshTokenNotFound")
+    void should_BeIdempotent_When_RefreshTokenNotFound() {
         when(refreshTokenRepository.findByToken(validRequest.refreshToken()))
                 .thenReturn(Optional.empty());
 
-        InvalidTokenException exception = assertThrows(
-                InvalidTokenException.class,
-                () -> logoutUserUseCase.execute(validRequest));
+        assertDoesNotThrow(() -> logoutUserUseCase.execute(validRequest));
 
-        assertEquals("Invalid refresh token", exception.getMessage());
         verify(refreshTokenRepository, times(1))
                 .findByToken(validRequest.refreshToken());
         verify(refreshTokenRepository, never()).save(any());

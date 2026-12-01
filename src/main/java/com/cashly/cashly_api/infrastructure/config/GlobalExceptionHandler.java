@@ -284,6 +284,19 @@ public class GlobalExceptionHandler {
                         "Invalid credentials", ex.getMessage()));
     }
 
+    @ExceptionHandler(com.cashly.cashly_api.platform.auth.authentication.application.exceptions.TooManyLoginAttemptsException.class)
+    public ResponseEntity<Map<String, Object>> handleTooManyLoginAttempts(
+            RuntimeException ex) {
+        Map<String, Object> body = new HashMap<>();
+        body.put("timestamp", LocalDateTime.now().toString());
+        body.put("status", HttpStatus.TOO_MANY_REQUESTS.value());
+        body.put("code", "TOO_MANY_LOGIN_ATTEMPTS");
+        body.put("error", translator.text("auth.too_many_attempts"));
+        body.put("message", translator.text("auth.too_many_attempts"));
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header("Retry-After", "900").body(body);
+    }
+
     @ExceptionHandler(InvalidTokenException.class)
     public ResponseEntity<Map<String, Object>> handleInvalidToken(
             InvalidTokenException ex) {
@@ -755,19 +768,16 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, Object>> handleTypeMismatch(
             MethodArgumentTypeMismatchException ex) {
         String name = ex.getName();
-        String value = ex.getValue() != null
-                ? ex.getValue().toString()
-                : "null";
         String requiredType = ex.getRequiredType() != null
                 ? ex.getRequiredType().getSimpleName()
                 : "unknown";
         log.warn(
                 "Type mismatch for parameter '{}': value '{}' cannot be converted to {}",
-                name, value, requiredType);
+                name, ex.getValue(), requiredType);
         return ResponseEntity.badRequest()
                 .body(createErrorResponse(HttpStatus.BAD_REQUEST,
                         "Invalid parameter",
-                        "Invalid value '" + value + "' for parameter '" + name
+                        "Invalid value for parameter '" + name
                                 + "'. Expected a valid " + requiredType + "."));
     }
 

@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.cashly.cashly_api.platform.auth.token.domain.repository.RefreshTokenRepository;
 import com.cashly.cashly_api.platform.auth.token.domain.entity.RefreshToken;
+import com.cashly.cashly_api.platform.auth.token.domain.services.RefreshTokenHashing;
 import com.cashly.cashly_api.platform.auth.user.domain.valueobjects.UserId;
 import com.cashly.cashly_api.platform.auth.token.infrastructure.persistence.entities.RefreshTokenEntity;
 
@@ -24,6 +25,10 @@ public class JpaRefreshTokenRepository implements RefreshTokenRepository {
     public JpaRefreshTokenRepository(
             SpringDataRefreshTokenRepository springDataRefreshTokenRepository) {
         this.springDataRefreshTokenRepository = springDataRefreshTokenRepository;
+    }
+
+    private static String hashed(String rawToken) {
+        return RefreshTokenHashing.hash(rawToken);
     }
 
     @Override
@@ -52,8 +57,11 @@ public class JpaRefreshTokenRepository implements RefreshTokenRepository {
 
     @Override
     public Optional<String> findSubjectIdByToken(String token) {
-        return springDataRefreshTokenRepository.findSubjectIdByToken(token)
-                .map(UUID::toString);
+        if (token == null || token.trim().isEmpty()) {
+            throw new IllegalArgumentException("Token cannot be null or empty");
+        }
+        return springDataRefreshTokenRepository
+                .findSubjectIdByToken(hashed(token)).map(UUID::toString);
     }
 
     @Override
@@ -62,7 +70,7 @@ public class JpaRefreshTokenRepository implements RefreshTokenRepository {
             throw new IllegalArgumentException("Token cannot be null or empty");
         }
 
-        return springDataRefreshTokenRepository.findByToken(token)
+        return springDataRefreshTokenRepository.findByToken(hashed(token))
                 .map(RefreshTokenEntity::toDomain);
     }
 
@@ -99,15 +107,8 @@ public class JpaRefreshTokenRepository implements RefreshTokenRepository {
                     "Subject ID cannot be null or empty");
         }
 
-        UUID subjectUuid = UUID.fromString(subjectId);
-        List<RefreshTokenEntity> tokens = springDataRefreshTokenRepository
-                .findBySubjectIdAndRevoked(subjectUuid, false);
-        for (RefreshTokenEntity tokenEntity : tokens) {
-            RefreshToken token = tokenEntity.toDomain();
-            token.revoke();
-            tokenEntity.updateFromDomain(token);
-            springDataRefreshTokenRepository.save(tokenEntity);
-        }
+        springDataRefreshTokenRepository
+                .revokeAllBySubjectId(UUID.fromString(subjectId));
     }
 
     @Override
@@ -117,28 +118,13 @@ public class JpaRefreshTokenRepository implements RefreshTokenRepository {
             throw new IllegalArgumentException("User ID cannot be null");
         }
 
-        UUID userUuid = UUID.fromString(userId.getValue().toString());
-        List<RefreshTokenEntity> tokens = springDataRefreshTokenRepository
-                .findBySubjectIdAndRevoked(userUuid, false);
-        for (RefreshTokenEntity tokenEntity : tokens) {
-            RefreshToken token = tokenEntity.toDomain();
-            token.revoke();
-            tokenEntity.updateFromDomain(token);
-            springDataRefreshTokenRepository.save(tokenEntity);
-        }
+        springDataRefreshTokenRepository
+                .revokeAllBySubjectId(UUID.fromString(userId.getValue().toString()));
     }
 
     @Override
     @Transactional
     public void deleteExpiredTokens() {
-        List<RefreshTokenEntity> allTokens = springDataRefreshTokenRepository
-                .findAll();
-        LocalDateTime now = LocalDateTime.now();
-        for (RefreshTokenEntity tokenEntity : allTokens) {
-            RefreshToken token = tokenEntity.toDomain();
-            if (token.isExpired()) {
-                springDataRefreshTokenRepository.delete(tokenEntity);
-            }
-        }
+        springDataRefreshTokenRepository.deleteExpiredBefore(LocalDateTime.now());
     }
 }

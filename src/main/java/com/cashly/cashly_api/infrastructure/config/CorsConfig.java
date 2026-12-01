@@ -3,6 +3,7 @@ package com.cashly.cashly_api.infrastructure.config;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.env.Environment;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -12,6 +13,17 @@ import java.util.List;
 
 @Configuration
 public class CorsConfig {
+
+    private final Environment environment;
+
+    public CorsConfig(Environment environment) {
+        this.environment = environment;
+    }
+
+    private boolean localDevelopmentOriginsAllowed() {
+        return !Arrays.asList(environment.getActiveProfiles())
+                .contains("production");
+    }
 
     @Value("${cors.allowed-origins:}")
     private String allowedOrigins;
@@ -32,10 +44,12 @@ public class CorsConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
 
-        configuration.addAllowedOriginPattern("http://localhost:*");
-        configuration.addAllowedOriginPattern("http://127.0.0.1:*");
-        configuration.addAllowedOriginPattern("http://[::1]:*");
-        configuration.addAllowedOriginPattern("http://localhost:4000");
+        if (localDevelopmentOriginsAllowed()) {
+            configuration.addAllowedOriginPattern("http://localhost:*");
+            configuration.addAllowedOriginPattern("http://127.0.0.1:*");
+            configuration.addAllowedOriginPattern("http://[::1]:*");
+            configuration.addAllowedOriginPattern("http://localhost:4000");
+        }
         if (allowedOrigins != null && !allowedOrigins.isBlank()) {
             List<String> origins = Arrays.asList(allowedOrigins.split(","));
             for (String origin : origins) {

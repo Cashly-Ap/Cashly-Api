@@ -15,7 +15,7 @@ class BcryptPasswordEncoderUnitTest {
 
     @BeforeEach
     void setUp() {
-        passwordEncoder = new BcryptPasswordEncoder();
+        passwordEncoder = new BcryptPasswordEncoder(4);
     }
 
     @Test
@@ -157,7 +157,7 @@ class BcryptPasswordEncoderUnitTest {
 
         String encoded = passwordEncoder.encode(rawPassword);
 
-        assertTrue(encoded.startsWith("$2a$10$"));
+        assertTrue(encoded.startsWith("$2a$04$"));
         assertTrue(encoded.length() >= 60);
     }
 }

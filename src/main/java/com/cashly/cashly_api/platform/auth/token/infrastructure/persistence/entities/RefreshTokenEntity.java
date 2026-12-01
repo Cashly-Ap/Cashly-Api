@@ -63,7 +63,11 @@ public class RefreshTokenEntity {
         entity.id = refreshToken.getId().getValue();
         entity.subjectId = UUID.fromString(refreshToken.getSubjectId());
         entity.subjectType = refreshToken.getSubjectType();
-        entity.token = refreshToken.getToken();
+        entity.token = com.cashly.cashly_api.platform.auth.token.domain.services.RefreshTokenHashing
+                .isHash(refreshToken.getToken())
+                        ? refreshToken.getToken()
+                        : com.cashly.cashly_api.platform.auth.token.domain.services.RefreshTokenHashing
+                                .hash(refreshToken.getToken());
         entity.expiresAt = refreshToken.getExpiresAt();
         entity.revoked = refreshToken.isRevoked();
         entity.createdAt = refreshToken.getCreatedAt();

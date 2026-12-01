@@ -28,12 +28,12 @@ public class FileController {
     @GetMapping("/**")
     @PreAuthorize("hasAuthority('CATALOG_PRODUCTS_VIEW_DETAIL')")
     public ResponseEntity<byte[]> serveFile(HttpServletRequest request) {
-        String filePath = request.getRequestURI().replaceFirst("/api/files/",
-                "");
-        String normalizedPath = java.nio.file.Path.of(filePath).normalize()
-                .toString().replace('\\', '/');
+        String filePath = resolveSafePath(request);
+        if (filePath == null) {
+            return ResponseEntity.notFound().build();
+        }
         if (IDENTITY_MEDIA_PREFIXES.stream()
-                .anyMatch(normalizedPath::startsWith)) {
+                .anyMatch(filePath::startsWith)) {
             return ResponseEntity.notFound().build();
         }
 
@@ -55,6 +55,29 @@ public class FileController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .build();
         }
+    }
+
+    private String resolveSafePath(HttpServletRequest request) {
+        String raw = request.getRequestURI().replaceFirst("/api/files/", "");
+        if (raw.isBlank()) {
+            return null;
+        }
+        String decoded = java.net.URLDecoder.decode(raw,
+                java.nio.charset.StandardCharsets.UTF_8);
+        if (decoded.indexOf('\0') >= 0) {
+            return null;
+        }
+        String normalized = java.nio.file.Path.of(decoded).normalize()
+                .toString().replace('\\', '/');
+        while (normalized.startsWith("/")) {
+            normalized = normalized.substring(1);
+        }
+        if (normalized.isBlank() || normalized.equals("..")
+                || normalized.startsWith("../") || normalized.contains("/../")
+                || normalized.contains(":/")) {
+            return null;
+        }
+        return normalized;
     }
 
     private String detectContentType(String filename) {

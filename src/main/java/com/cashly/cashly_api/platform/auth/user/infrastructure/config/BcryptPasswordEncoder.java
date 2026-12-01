@@ -1,6 +1,7 @@
 package com.cashly.cashly_api.platform.auth.user.infrastructure.config;
 
 import com.cashly.cashly_api.platform.auth.user.domain.services.PasswordEncoder;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Component;
 
@@ -9,8 +10,9 @@ public class BcryptPasswordEncoder implements PasswordEncoder {
 
     private final BCryptPasswordEncoder bCryptPasswordEncoder;
 
-    public BcryptPasswordEncoder() {
-        this.bCryptPasswordEncoder = new BCryptPasswordEncoder();
+    public BcryptPasswordEncoder(
+            @Value("${cashly.security.bcrypt-strength:12}") int strength) {
+        this.bCryptPasswordEncoder = new BCryptPasswordEncoder(strength);
     }
 
     @Override

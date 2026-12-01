@@ -74,7 +74,10 @@ class JpaRefreshTokenRepositoryUnitTest {
 
         assertNotNull(savedToken);
         assertEquals(testRefreshToken.getId(), savedToken.getId());
-        assertEquals(testRefreshToken.getToken(), savedToken.getToken());
+        assertEquals(
+                com.cashly.cashly_api.platform.auth.token.domain.services.RefreshTokenHashing
+                        .hash(testRefreshToken.getToken()),
+                savedToken.getToken());
         verify(springDataRefreshTokenRepository, times(1))
                 .findById(any(UUID.class));
         verify(springDataRefreshTokenRepository, times(1))
@@ -115,14 +118,16 @@ class JpaRefreshTokenRepositoryUnitTest {
     @DisplayName("should_FindTokenByString_When_TokenExists")
     void should_FindTokenByString_When_TokenExists() {
         String tokenString = testRefreshToken.getToken();
-        when(springDataRefreshTokenRepository.findByToken(tokenString))
+        String hashed = com.cashly.cashly_api.platform.auth.token.domain.services.RefreshTokenHashing
+                .hash(tokenString);
+        when(springDataRefreshTokenRepository.findByToken(hashed))
                 .thenReturn(Optional.of(testRefreshTokenEntity));
 
         Optional<RefreshToken> foundToken = jpaRefreshTokenRepository
                 .findByToken(tokenString);
 
         assertTrue(foundToken.isPresent());
-        assertEquals(testRefreshToken.getToken(), foundToken.get().getToken());
+        assertEquals(hashed, foundToken.get().getToken());
         verify(springDataRefreshTokenRepository, times(1))
                 .findByToken(anyString());
     }
@@ -131,7 +136,9 @@ class JpaRefreshTokenRepositoryUnitTest {
     @DisplayName("should_ReturnEmpty_When_TokenNotFound")
     void should_ReturnEmpty_When_TokenNotFound() {
         String tokenString = "nonexistent-token";
-        when(springDataRefreshTokenRepository.findByToken(tokenString))
+        String hashed = com.cashly.cashly_api.platform.auth.token.domain.services.RefreshTokenHashing
+                .hash(tokenString);
+        when(springDataRefreshTokenRepository.findByToken(hashed))
                 .thenReturn(Optional.empty());
 
         Optional<RefreshToken> foundToken = jpaRefreshTokenRepository
@@ -216,47 +223,32 @@ class JpaRefreshTokenRepositoryUnitTest {
     }
 
     @Test
-    @DisplayName("should_RevokeAllTokensByUserId_When_TokensExist")
-    void should_RevokeAllTokensByUserId_When_TokensExist() {
+    @DisplayName("should_RevokeAllTokensByUserIdInBulk_When_Requested")
+    void should_RevokeAllTokensByUserIdInBulk_When_Requested() {
         UserId userId = UserId.from(testSubjectId);
         UUID userUuid = UUID.fromString(testSubjectId);
-
-        RefreshTokenEntity token1 = testRefreshTokenEntity;
-        RefreshTokenEntity token2 = RefreshTokenEntity.fromDomain(
-                new RefreshToken(RefreshTokenId.generate(), testSubjectId,
-                        AuthenticableType.USER, UUID.randomUUID().toString(),
-                        LocalDateTime.now().plusDays(7)));
-
-        when(springDataRefreshTokenRepository
-                .findBySubjectIdAndRevoked(userUuid, false))
-                .thenReturn(Arrays.asList(token1, token2));
 
         jpaRefreshTokenRepository.revokeAllByUserId(userId);
 
         verify(springDataRefreshTokenRepository, times(1))
-                .findBySubjectIdAndRevoked(userUuid, false);
-        verify(springDataRefreshTokenRepository, times(2))
+                .revokeAllBySubjectId(userUuid);
+        verify(springDataRefreshTokenRepository, never())
+                .findBySubjectIdAndRevoked(any(UUID.class), anyBoolean());
+        verify(springDataRefreshTokenRepository, never())
                 .save(any(RefreshTokenEntity.class));
-        assertTrue(token1.isRevoked());
-        assertTrue(token2.isRevoked());
     }
 
     @Test
-    @DisplayName("should_NotRevokeAnyTokens_When_NoTokensForUser")
-    void should_NotRevokeAnyTokens_When_NoTokensForUser() {
-        UserId userId = UserId.from(testSubjectId);
+    @DisplayName("should_RevokeAllTokensBySubjectIdInBulk_When_Requested")
+    void should_RevokeAllTokensBySubjectIdInBulk_When_Requested() {
         UUID userUuid = UUID.fromString(testSubjectId);
 
-        when(springDataRefreshTokenRepository
-                .findBySubjectIdAndRevoked(userUuid, false))
-                .thenReturn(List.of());
-
-        jpaRefreshTokenRepository.revokeAllByUserId(userId);
+        jpaRefreshTokenRepository.revokeAllBySubjectId(testSubjectId);
 
         verify(springDataRefreshTokenRepository, times(1))
-                .findBySubjectIdAndRevoked(userUuid, false);
+                .revokeAllBySubjectId(userUuid);
         verify(springDataRefreshTokenRepository, never())
-                .save(any(RefreshTokenEntity.class));
+                .findBySubjectIdAndRevoked(any(UUID.class), anyBoolean());
     }
 
     @Test
@@ -268,64 +260,35 @@ class JpaRefreshTokenRepositoryUnitTest {
 
         assertEquals("User ID cannot be null", exception.getMessage());
         verify(springDataRefreshTokenRepository, never())
-                .findBySubjectIdAndRevoked(any(UUID.class), anyBoolean());
+                .revokeAllBySubjectId(any(UUID.class));
     }
 
     @Test
-    @DisplayName("should_DeleteOnlyExpiredTokens_When_MixedTokensExist")
-    void should_DeleteOnlyExpiredTokens_When_MixedTokensExist() {
-        RefreshTokenEntity expiredToken1 = createExpiredTokenEntity();
-        RefreshTokenEntity expiredToken2 = createExpiredTokenEntity();
-        RefreshTokenEntity validToken = testRefreshTokenEntity;
-
-        when(springDataRefreshTokenRepository.findAll()).thenReturn(
-                Arrays.asList(expiredToken1, validToken, expiredToken2));
+    @DisplayName("should_DeleteExpiredTokensInBulk_When_Called")
+    void should_DeleteExpiredTokensInBulk_When_Called() {
+        when(springDataRefreshTokenRepository
+                .deleteExpiredBefore(ArgumentMatchers.any(LocalDateTime.class)))
+                .thenReturn(2);
 
         jpaRefreshTokenRepository.deleteExpiredTokens();
 
-        verify(springDataRefreshTokenRepository, times(1)).findAll();
         verify(springDataRefreshTokenRepository, times(1))
-                .delete(expiredToken1);
-        verify(springDataRefreshTokenRepository, times(1))
-                .delete(expiredToken2);
-        verify(springDataRefreshTokenRepository, never()).delete(validToken);
-    }
-
-    @Test
-    @DisplayName("should_NotDeleteAnyTokens_When_AllTokensAreValid")
-    void should_NotDeleteAnyTokens_When_AllTokensAreValid() {
-        RefreshTokenEntity validToken1 = testRefreshTokenEntity;
-        RefreshTokenEntity validToken2 = RefreshTokenEntity.fromDomain(
-                new RefreshToken(RefreshTokenId.generate(), testSubjectId,
-                        AuthenticableType.USER, UUID.randomUUID().toString(),
-                        LocalDateTime.now().plusDays(7)));
-
-        when(springDataRefreshTokenRepository.findAll())
-                .thenReturn(Arrays.asList(validToken1, validToken2));
-
-        jpaRefreshTokenRepository.deleteExpiredTokens();
-
-        verify(springDataRefreshTokenRepository, times(1)).findAll();
+                .deleteExpiredBefore(ArgumentMatchers.any(LocalDateTime.class));
+        verify(springDataRefreshTokenRepository, never()).findAll();
         verify(springDataRefreshTokenRepository, never())
                 .delete(any(RefreshTokenEntity.class));
     }
 
     @Test
-    @DisplayName("should_DeleteAllTokens_When_AllTokensAreExpired")
-    void should_DeleteAllTokens_When_AllTokensAreExpired() {
-        RefreshTokenEntity expiredToken1 = createExpiredTokenEntity();
-        RefreshTokenEntity expiredToken2 = createExpiredTokenEntity();
-
-        when(springDataRefreshTokenRepository.findAll())
-                .thenReturn(Arrays.asList(expiredToken1, expiredToken2));
+    @DisplayName("should_NotLoadAllTokens_When_DeletingExpired")
+    void should_NotLoadAllTokens_When_DeletingExpired() {
+        when(springDataRefreshTokenRepository
+                .deleteExpiredBefore(ArgumentMatchers.any(LocalDateTime.class)))
+                .thenReturn(0);
 
         jpaRefreshTokenRepository.deleteExpiredTokens();
 
-        verify(springDataRefreshTokenRepository, times(1)).findAll();
-        verify(springDataRefreshTokenRepository, times(1))
-                .delete(expiredToken1);
-        verify(springDataRefreshTokenRepository, times(1))
-                .delete(expiredToken2);
+        verify(springDataRefreshTokenRepository, never()).findAll();
     }
 
     private RefreshTokenEntity createExpiredTokenEntity() {

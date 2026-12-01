@@ -16,10 +16,6 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import com.cashly.cashly_api.platform.auth.authentication.domain.valueobjects.AuthenticableType;
 import com.cashly.cashly_api.platform.auth.token.domain.services.TokenService;
-import com.cashly.cashly_api.platform.auth.user.domain.entity.User;
-import com.cashly.cashly_api.platform.auth.user.domain.repository.UserRepository;
-import com.cashly.cashly_api.platform.auth.user.domain.valueobjects.UserId;
-import com.cashly.cashly_api.platform.auth.user.domain.valueobjects.UserRole;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -33,13 +29,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private static final String BEARER_PREFIX = "Bearer ";
 
     private final TokenService tokenService;
-    private final UserRepository userRepository;
     private final com.cashly.cashly_api.platform.auth.authorization.application.services.AccessService accessService;
+
     public JwtAuthenticationFilter(TokenService tokenService,
-            UserRepository userRepository,
             com.cashly.cashly_api.platform.auth.authorization.application.services.AccessService accessService) {
         this.tokenService = tokenService;
-        this.userRepository = userRepository;
         this.accessService = accessService;
     }
 
@@ -64,9 +58,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     }
 
     private void authenticateSubject(HttpServletRequest request, String jwt) {
-        AuthenticableType subjectType = tokenService.extractSubjectType(jwt);
+        if (tokenService.extractSubjectType(jwt) != AuthenticableType.USER) {
+            return;
+        }
         String subjectId = tokenService.extractSubjectId(jwt);
-
         authenticateUser(request, subjectId);
     }
 

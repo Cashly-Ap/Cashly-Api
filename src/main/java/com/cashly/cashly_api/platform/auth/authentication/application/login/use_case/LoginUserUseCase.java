@@ -13,6 +13,7 @@ import com.cashly.cashly_api.platform.auth.authentication.application.exceptions
 import org.springframework.transaction.annotation.Transactional;
 
 import com.cashly.cashly_api.platform.auth.mfa.application.services.MfaService;
+import com.cashly.cashly_api.platform.auth.authentication.application.services.LoginAttemptGuard;
 public class LoginUserUseCase {
 
     private final com.cashly.cashly_api.platform.auth.mfa.application.services.MfaService mfa;
@@ -21,35 +22,46 @@ public class LoginUserUseCase {
     private final RefreshTokenRepository refreshTokenRepository;
     private final TokenService tokenService;
     private final PasswordEncoder passwordEncoder;
+    private final LoginAttemptGuard loginAttempts;
 
     public LoginUserUseCase(AuthenticableResolver authenticableResolver,
             RefreshTokenRepository refreshTokenRepository,
             TokenService tokenService, PasswordEncoder passwordEncoder,
-            com.cashly.cashly_api.platform.auth.mfa.application.services.MfaService mfa) {
+            com.cashly.cashly_api.platform.auth.mfa.application.services.MfaService mfa,
+            LoginAttemptGuard loginAttempts) {
         this.mfa = mfa;
         this.authenticableResolver = authenticableResolver;
         this.refreshTokenRepository = refreshTokenRepository;
         this.tokenService = tokenService;
         this.passwordEncoder = passwordEncoder;
+        this.loginAttempts = loginAttempts;
     }
 
     @Transactional(noRollbackFor = InvalidCredentialsException.class)
     public AuthenticationResponse execute(LoginRequest request) {
         String email = normalizeEmail(request.email());
 
+        loginAttempts.checkAllowed(email);
+
         Authenticable authenticable = authenticableResolver
-                .resolveByEmail(email)
-                .orElseThrow(() -> new InvalidCredentialsException(
-                        "Invalid email or password"));
+                .resolveByEmail(email).orElseThrow(() -> {
+                    loginAttempts.recordFailure(email);
+                    return new InvalidCredentialsException(
+                            "Invalid email or password");
+                });
 
         if (!authenticable.canAuthenticate()) {
+            loginAttempts.recordFailure(email);
             throw new InvalidCredentialsException("Account is not active");
         }
 
         if (!passwordEncoder.matches(request.password(),
                 authenticable.getHashedPassword())) {
+            loginAttempts.recordFailure(email);
             throw new InvalidCredentialsException("Invalid email or password");
         }
+
+        loginAttempts.recordSuccess(email);
 
         var challenge = mfa.challengeIfEnabled(authenticable);
         if (challenge != null)

@@ -3,12 +3,16 @@ package com.cashly.cashly_api.platform.auth.token.infrastructure.config;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.Arrays;
 import java.util.Date;
+import java.util.Set;
 import java.util.UUID;
 
 import javax.crypto.SecretKey;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 
 import com.cashly.cashly_api.platform.auth.authentication.domain.entity.Authenticable;
@@ -23,22 +27,53 @@ import com.cashly.cashly_api.platform.auth.user.domain.valueobjects.UserId;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
+import jakarta.annotation.PostConstruct;
 
 @Service
 public class JwtTokenService implements TokenService {
 
+    private static final Set<String> INSECURE_DEFAULT_SECRETS = Set.of(
+            "defaultSecretKeyThatIsAtLeast256BitsLongForHS256AlgorithmSecurity",
+            "productionSecretKeyThatIsAtLeast256BitsLongForHS256AlgorithmSecurity");
+
     private final SecretKey secretKey;
     private final long accessTokenExpiration;
     private final long refreshTokenExpiration;
+    private final String configuredSecret;
+
+    @Autowired(required = false)
+    private Environment environment;
 
     public JwtTokenService(
             @Value("${jwt.secret:defaultSecretKeyThatIsAtLeast256BitsLongForHS256Algorithm}") String secret,
             @Value("${jwt.access-token-expiration:900000}") long accessTokenExpiration,
             @Value("${jwt.refresh-token-expiration:604800000}") long refreshTokenExpiration) {
+        if (secret == null || secret.isBlank()) {
+            throw new IllegalStateException(
+                    "jwt.secret must be configured and cannot be blank");
+        }
+        this.configuredSecret = secret;
         this.secretKey = Keys
                 .hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
         this.accessTokenExpiration = accessTokenExpiration;
         this.refreshTokenExpiration = refreshTokenExpiration;
+    }
+
+    @PostConstruct
+    void rejectInsecureSecretInProduction() {
+        if (environment == null) {
+            return;
+        }
+        boolean production = Arrays.asList(environment.getActiveProfiles())
+                .contains("production");
+        if (production && INSECURE_DEFAULT_SECRETS.contains(configuredSecret)) {
+            throw new IllegalStateException(
+                    "Refusing to start in production with a default JWT secret; set JWT_SECRET");
+        }
+        if (production && configuredSecret.getBytes(StandardCharsets.UTF_8).length < 32) {
+            throw new IllegalStateException(
+                    "jwt.secret must be at least 256 bits (32 bytes) for HS256");
+        }
     }
 
     @Override

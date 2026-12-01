@@ -3,7 +3,6 @@ package com.cashly.cashly_api.platform.auth.authentication.infrastructure.securi
 import com.cashly.cashly_api.platform.auth.authentication.domain.valueobjects.AuthenticableType;
 import com.cashly.cashly_api.platform.auth.authorization.application.services.AccessService;
 import com.cashly.cashly_api.platform.auth.token.domain.services.TokenService;
-import com.cashly.cashly_api.platform.auth.user.domain.repository.UserRepository;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -36,8 +35,6 @@ class JwtAuthenticationFilterUnitTest {
     @Mock
     private TokenService tokens;
     @Mock
-    private UserRepository users;
-    @Mock
     private AccessService access;
     @Mock
     private HttpServletRequest request;
@@ -50,7 +47,7 @@ class JwtAuthenticationFilterUnitTest {
     @BeforeEach
     void setUp() {
         SecurityContextHolder.clearContext();
-        filter = new JwtAuthenticationFilter(tokens, users, access);
+        filter = new JwtAuthenticationFilter(tokens, access);
     }
 
     @AfterEach

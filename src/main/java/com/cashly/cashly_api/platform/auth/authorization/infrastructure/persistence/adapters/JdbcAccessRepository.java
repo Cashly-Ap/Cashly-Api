@@ -72,17 +72,31 @@ public class JdbcAccessRepository implements AccessRepository {
 
     @Override
     public Optional<Role> role(UUID id) {
-        var role = jdbc.query("select * from auth_roles where id=?",
-                this::mapRole, bytes(id)).stream().findFirst();
-        if (role.isEmpty()) {
-            return Optional.empty();
-        }
+        Role[] holder = new Role[1];
         Map<PermissionModule, Set<PermissionAction>> grants = new EnumMap<>(
                 PermissionModule.class);
-        jdbc.query(
-                "select module, action from auth_role_permissions where role_id=?",
-                (RowCallbackHandler) row -> addGrant(row, grants), bytes(id));
-        return Optional.of(withPermissions(role.get(), grants));
+        jdbc.query("""
+                select r.id, r.name, r.description, r.active, r.version, r.system_key,
+                       p.module as module, p.action as action
+                from auth_roles r
+                left join auth_role_permissions p on p.role_id = r.id
+                where r.id = ?
+                """, (RowCallbackHandler) row -> {
+                    if (holder[0] == null) {
+                        holder[0] = new Role(uuid(row.getBytes("id")),
+                                row.getString("name"),
+                                row.getString("description"),
+                                row.getBoolean("active"),
+                                row.getLong("version"),
+                                row.getString("system_key"), Map.of());
+                    }
+                    if (row.getString("module") != null) {
+                        addGrant(row, grants);
+                    }
+                }, bytes(id));
+        return holder[0] == null
+                ? Optional.empty()
+                : Optional.of(withPermissions(holder[0], grants));
     }
 
     @Override

@@ -3,7 +3,6 @@ package com.cashly.cashly_api.platform.auth.token.application.logout.use_case;
 import com.cashly.cashly_api.platform.auth.token.application.logout.request.LogoutRequest;
 import com.cashly.cashly_api.platform.auth.token.domain.repository.RefreshTokenRepository;
 import com.cashly.cashly_api.platform.auth.token.domain.entity.RefreshToken;
-import com.cashly.cashly_api.platform.auth.token.application.exceptions.InvalidTokenException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,11 +17,11 @@ public class LogoutUserUseCase {
 
     @Transactional
     public void execute(LogoutRequest request) {
-        RefreshToken refreshToken = refreshTokenRepository
-                .findByToken(request.refreshToken())
-                .orElseThrow(() -> new InvalidTokenException(
-                        "Invalid refresh token"));
+        refreshTokenRepository.findByToken(request.refreshToken())
+                .ifPresent(this::revoke);
+    }
 
+    private void revoke(RefreshToken refreshToken) {
         refreshToken.revoke();
         refreshTokenRepository.save(refreshToken);
     }

@@ -12,32 +12,22 @@ import com.cashly.cashly_api.platform.auth.token.application.exceptions.InvalidT
 
 import org.springframework.transaction.annotation.Transactional;
 
-import com.cashly.cashly_api.platform.auth.mfa.application.ports.out.MfaStore;
 public class RefreshTokenUseCase {
 
     private final RefreshTokenRepository refreshTokenRepository;
     private final AuthenticableSubjectGateway subjectGateway;
     private final TokenService tokenService;
-    private final com.cashly.cashly_api.platform.auth.mfa.application.ports.out.MfaStore mfaStore;
 
     public RefreshTokenUseCase(RefreshTokenRepository refreshTokenRepository,
             AuthenticableSubjectGateway subjectGateway,
-            TokenService tokenService,
-            com.cashly.cashly_api.platform.auth.mfa.application.ports.out.MfaStore mfaStore) {
+            TokenService tokenService) {
         this.refreshTokenRepository = refreshTokenRepository;
         this.subjectGateway = subjectGateway;
         this.tokenService = tokenService;
-        this.mfaStore = mfaStore;
     }
 
     @Transactional
     public AuthenticationResponse execute(RefreshTokenRequest request) {
-        String subjectId = refreshTokenRepository
-                .findSubjectIdByToken(request.refreshToken())
-                .orElseThrow(() -> new InvalidTokenException(
-                        "Invalid refresh token"));
-        mfaStore.lock(subjectId);
-
         RefreshToken refreshToken = refreshTokenRepository
                 .findByToken(request.refreshToken())
                 .orElseThrow(() -> new InvalidTokenException(

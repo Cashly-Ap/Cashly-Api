@@ -39,7 +39,10 @@ class RefreshTokenEntityUnitTest {
                 entity.getSubjectId());
         assertEquals(testRefreshToken.getSubjectType(),
                 entity.getSubjectType());
-        assertEquals(testRefreshToken.getToken(), entity.getToken());
+        assertEquals(
+                com.cashly.cashly_api.platform.auth.token.domain.services.RefreshTokenHashing
+                        .hash(testRefreshToken.getToken()),
+                entity.getToken());
         assertEquals(testRefreshToken.getExpiresAt(), entity.getExpiresAt());
         assertEquals(testRefreshToken.isRevoked(), entity.isRevoked());
         assertNotNull(entity.getCreatedAt());
@@ -69,7 +72,10 @@ class RefreshTokenEntityUnitTest {
                 domainToken.getSubjectId());
         assertEquals(testRefreshToken.getSubjectType(),
                 domainToken.getSubjectType());
-        assertEquals(testRefreshToken.getToken(), domainToken.getToken());
+        assertEquals(
+                com.cashly.cashly_api.platform.auth.token.domain.services.RefreshTokenHashing
+                        .hash(testRefreshToken.getToken()),
+                domainToken.getToken());
         assertEquals(testRefreshToken.getExpiresAt(),
                 domainToken.getExpiresAt());
         assertEquals(testRefreshToken.isRevoked(), domainToken.isRevoked());

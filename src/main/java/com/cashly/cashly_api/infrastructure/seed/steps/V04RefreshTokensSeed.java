@@ -37,7 +37,8 @@ public class V04RefreshTokensSeed implements SeedStep {
         entity.setId(id);
         entity.setSubjectId(subjectId);
         entity.setSubjectType(AuthenticableType.USER);
-        entity.setToken(token);
+        entity.setToken(com.cashly.cashly_api.platform.auth.token.domain.services.RefreshTokenHashing
+                .hash(token));
         entity.setExpiresAt(LocalDateTime.of(2035, 1, 1, 0, 0));
         entity.setRevoked(false);
         entity.setCreatedAt(CREATED_AT);
