@@ -1,4 +1,6 @@
 package com.cashly.cashly_api.procurement.purchases.reporting.application.generate_purchase_pdf.services;
+
+import org.junit.jupiter.api.Tag;
 import com.cashly.cashly_api.procurement.purchases.reporting.application.ports.out.PurchaseReportQueryGateway;
 import com.cashly.cashly_api.procurement.purchases.reporting.application.dto.model.PurchaseReportData;
 import com.cashly.cashly_api.procurement.purchases.reporting.application.ports.out.PurchasePdfPort;
@@ -6,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
+@Tag("slow")
 class GeneratePurchasePdfUseCaseImplTest {
     @Test
     void returnsPdfForTheRequestedPurchaseWithoutChangingProjection() {

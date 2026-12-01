@@ -1,5 +1,7 @@
 package com.cashly.cashly_api.sales.orders.reporting.application.generate_order_pdf.services;
 
+import org.junit.jupiter.api.Tag;
+
 import com.cashly.cashly_api.sales.orders.reporting.application.dto.model.OrderReportData;
 import com.cashly.cashly_api.sales.orders.application.mappers.OrderMapper;
 import com.cashly.cashly_api.sales.orders.domain.entity.Order;
@@ -39,6 +41,7 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("GenerateOrderPdfUseCaseImpl Unit Tests")
+@Tag("slow")
 class GenerateOrderPdfUseCaseImplTest {
 
     @Mock

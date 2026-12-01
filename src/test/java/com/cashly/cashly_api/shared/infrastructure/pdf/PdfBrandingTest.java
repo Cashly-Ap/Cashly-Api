@@ -1,5 +1,7 @@
 package com.cashly.cashly_api.shared.infrastructure.pdf;
 
+import org.junit.jupiter.api.Tag;
+
 import org.junit.jupiter.api.Test;
 import java.awt.Color;
 import java.awt.image.BufferedImage;
@@ -7,6 +9,7 @@ import java.io.ByteArrayOutputStream;
 import javax.imageio.ImageIO;
 import static org.assertj.core.api.Assertions.assertThat;
 
+@Tag("slow")
 class PdfBrandingTest {
     @Test
     void extremeRatiosAndMaximumDimensionsFitWithoutCroppingArtwork()

@@ -1,5 +1,7 @@
 package com.cashly.cashly_api.platform.company.infrastructure.services;
 
+import org.junit.jupiter.api.Tag;
+
 import com.cashly.cashly_api.platform.company.application.services.CompanyService;
 import com.itextpdf.kernel.pdf.*;
 import com.itextpdf.kernel.pdf.canvas.parser.PdfTextExtractor;
@@ -12,6 +14,7 @@ import javax.imageio.ImageIO;
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+@Tag("slow")
 class CompanyPdfPreviewTest {
     @Test
     void previewUsesRealInvoiceAndSharedTrimWithoutSavingAnything()

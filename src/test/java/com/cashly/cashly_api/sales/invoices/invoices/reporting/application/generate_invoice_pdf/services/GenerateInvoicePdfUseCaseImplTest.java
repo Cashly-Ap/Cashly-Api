@@ -1,5 +1,7 @@
 package com.cashly.cashly_api.sales.invoices.invoices.reporting.application.generate_invoice_pdf.services;
 
+import org.junit.jupiter.api.Tag;
+
 import com.cashly.cashly_api.sales.invoices.invoices.reporting.application.dto.model.InvoiceReportData;
 import com.cashly.cashly_api.sales.invoices.invoices.reporting.application.ports.out.InvoiceReportQueryGateway;
 import com.cashly.cashly_api.sales.invoices.invoices.reporting.application.ports.out.InvoicePdfPort;
@@ -17,6 +19,7 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("GenerateInvoicePdfUseCaseImpl Unit Tests")
+@Tag("slow")
 class GenerateInvoicePdfUseCaseImplTest {
 
     @Mock

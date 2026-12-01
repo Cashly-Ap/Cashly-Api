@@ -1,5 +1,7 @@
 package com.cashly.cashly_api.sales.quotes.reporting.application.generate_quotes_report_pdf.services;
 
+import org.junit.jupiter.api.Tag;
+
 import com.cashly.cashly_api.sales.quotes.reporting.application.dto.model.QuoteReportRow;
 import com.cashly.cashly_api.sales.quotes.reporting.application.ports.out.QuotesReportPdfPort;
 import org.junit.jupiter.api.DisplayName;
@@ -18,6 +20,7 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("GenerateQuotesReportPdfUseCaseImpl Unit Tests")
+@Tag("slow")
 class GenerateQuotesReportPdfUseCaseImplTest {
 
     @Mock

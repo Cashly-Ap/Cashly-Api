@@ -1,5 +1,7 @@
 package com.cashly.cashly_api.finance.treasury.receivables.reporting.application.generate_accounts_receivable_report_pdf.services;
 
+import org.junit.jupiter.api.Tag;
+
 import com.cashly.cashly_api.finance.treasury.receivables.reporting.application.ports.out.AccountsReceivableQueryGateway;
 import com.cashly.cashly_api.finance.treasury.receivables.reporting.application.dto.model.AccountsReceivableReportData.AccountReceivableRow;
 import com.cashly.cashly_api.finance.treasury.receivables.reporting.application.ports.out.AccountsReceivableReportPdfPort;
@@ -18,6 +20,7 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("GenerateAccountsReceivableReportPdfUseCaseImpl Unit Tests")
+@Tag("slow")
 class GenerateAccountsReceivableReportPdfUseCaseImplTest {
 
     @Mock

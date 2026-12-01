@@ -1,4 +1,6 @@
 package com.cashly.cashly_api.sales.orders.reporting.infrastructure.pdf;
+
+import org.junit.jupiter.api.Tag;
 import com.cashly.cashly_api.sales.orders.reporting.application.dto.model.OrderReportData;
 import com.cashly.cashly_api.sales.orders.reporting.application.dto.model.OrderReportRow;
 import com.itextpdf.kernel.pdf.PdfDocument;
@@ -11,6 +13,7 @@ import java.time.*;
 import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
+@Tag("slow")
 class OrderPdfContentTest {
     private String text(byte[] bytes) throws Exception {
         try (var pdf = new PdfDocument(

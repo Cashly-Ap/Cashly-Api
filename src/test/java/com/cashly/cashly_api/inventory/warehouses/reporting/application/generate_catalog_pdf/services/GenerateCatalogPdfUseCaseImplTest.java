@@ -1,5 +1,7 @@
 package com.cashly.cashly_api.inventory.warehouses.reporting.application.generate_catalog_pdf.services;
 
+import org.junit.jupiter.api.Tag;
+
 import com.cashly.cashly_api.shared.infrastructure.pagination.PageResponseMapper;
 
 import com.cashly.cashly_api.inventory.warehouses.reporting.application.dto.response.CatalogReportResponse;
@@ -25,6 +27,7 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("GenerateCatalogPdfUseCaseImpl Unit Tests")
+@Tag("slow")
 class GenerateCatalogPdfUseCaseImplTest {
 
     @Mock

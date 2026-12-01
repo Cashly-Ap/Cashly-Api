@@ -1,4 +1,6 @@
 package com.cashly.cashly_api.finance.treasury.payments.reporting.infrastructure.pdf;
+
+import org.junit.jupiter.api.Tag;
 import com.cashly.cashly_api.finance.treasury.payments.reporting.application.dto.model.PaymentReportData;
 import com.itextpdf.kernel.pdf.PdfDocument;
 import com.itextpdf.kernel.pdf.PdfReader;
@@ -10,6 +12,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
+@Tag("slow")
 class PaymentPdfContentTest {
     private String text(byte[] bytes) throws Exception {
         try (var pdf = new PdfDocument(

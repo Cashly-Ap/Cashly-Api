@@ -29,6 +29,12 @@
 	<properties>
 		<java.version>24</java.version>
 		<lombok.version>1.18.38</lombok.version>
+		<!-- Faster, short-lived test JVMs -->
+		<argLine>-XX:TieredStopAtLevel=1 -XX:+UseSerialGC</argLine>
+		<!-- Two forked JVMs by default; override with -Dsurefire.forkCount=... -->
+		<surefire.forkCount>2</surefire.forkCount>
+		<!-- Heavy report/PDF tests are tagged "slow" and skipped by default -->
+		<test.excludedGroups>slow</test.excludedGroups>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -268,33 +274,70 @@
 				<version>3.5.3</version>
 				<configuration>
 					<excludes>
-						<!-- Exclude Testcontainers integration tests when running in Docker -->
-						<!-- These tests require Docker-in-Docker which is not available in the test container -->
-						<!-- Run these tests locally with: ./mvnw test -Dtest=StockReservationIntegrationTest -->
-						<exclude>**/StockReservationIntegrationTest.java</exclude>
+						<exclude>**/*IT.java</exclude>
 					</excludes>
+					<excludedGroups>${test.excludedGroups}</excludedGroups>
+					<forkCount>${surefire.forkCount}</forkCount>
+					<reuseForks>true</reuseForks>
 				</configuration>
 			</plugin>
 			<plugin>
-				<groupId>org.jacoco</groupId>
-				<artifactId>jacoco-maven-plugin</artifactId>
-				<version>0.8.15</version>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-failsafe-plugin</artifactId>
+				<version>3.5.3</version>
+				<configuration>
+					<includes>
+						<include>**/*IT.java</include>
+					</includes>
+					<properties>
+						<configurationParameters>
+							junit.jupiter.execution.parallel.enabled=false
+						</configurationParameters>
+					</properties>
+					<systemPropertyVariables>
+						<testcontainers.reuse.enable>true</testcontainers.reuse.enable>
+					</systemPropertyVariables>
+				</configuration>
 				<executions>
 					<execution>
 						<goals>
-							<goal>prepare-agent</goal>
-						</goals>
-					</execution>
-					<execution>
-						<id>report</id>
-						<phase>verify</phase>
-						<goals>
-							<goal>report</goal>
+							<goal>integration-test</goal>
+							<goal>verify</goal>
 						</goals>
 					</execution>
 				</executions>
 			</plugin>
 		</plugins>
 	</build>
+
+	<profiles>
+		<!-- Coverage runs only when explicitly requested: ./mvnw -Pcoverage verify -->
+		<profile>
+			<id>coverage</id>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>org.jacoco</groupId>
+						<artifactId>jacoco-maven-plugin</artifactId>
+						<version>0.8.15</version>
+						<executions>
+							<execution>
+								<goals>
+									<goal>prepare-agent</goal>
+								</goals>
+							</execution>
+							<execution>
+								<id>report</id>
+								<phase>verify</phase>
+								<goals>
+									<goal>report</goal>
+								</goals>
+							</execution>
+						</executions>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
+	</profiles>
 
 </project>

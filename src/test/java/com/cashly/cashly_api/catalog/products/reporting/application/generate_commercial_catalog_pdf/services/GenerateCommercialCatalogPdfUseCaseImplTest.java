@@ -1,5 +1,7 @@
 package com.cashly.cashly_api.catalog.products.reporting.application.generate_commercial_catalog_pdf.services;
 
+import org.junit.jupiter.api.Tag;
+
 import com.cashly.cashly_api.catalog.products.reporting.application.dto.response.CommercialCatalogResponse;
 import com.cashly.cashly_api.catalog.products.reporting.application.ports.out.CommercialCatalogPdfPort;
 import com.cashly.cashly_api.catalog.products.reporting.application.ports.out.CommercialCatalogRepositoryPort;
@@ -19,6 +21,7 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("GenerateCommercialCatalogPdfUseCaseImpl Unit Tests")
+@Tag("slow")
 class GenerateCommercialCatalogPdfUseCaseImplTest {
 
     @Mock

@@ -1,5 +1,7 @@
 package com.cashly.cashly_api.inventory.warehouses.reporting.application.generate_stock_excel.services;
 
+import org.junit.jupiter.api.Tag;
+
 import com.cashly.cashly_api.inventory.warehouses.reporting.application.dto.response.StockReportResponse;
 import com.cashly.cashly_api.inventory.warehouses.reporting.application.ports.out.StockExcelPort;
 import com.cashly.cashly_api.inventory.warehouses.reporting.application.ports.out.StockReportRepositoryPort;
@@ -21,6 +23,7 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("GenerateStockExcelUseCaseImpl Unit Tests")
+@Tag("slow")
 class GenerateStockExcelUseCaseImplTest {
 
     @Mock

@@ -1,4 +1,6 @@
 package com.cashly.cashly_api.catalog.products.reporting.infrastructure.pdf;
+
+import org.junit.jupiter.api.Tag;
 import com.cashly.cashly_api.catalog.products.reporting.application.dto.response.CommercialCatalogResponse;
 import com.cashly.cashly_api.catalog.products.reporting.application.ports.out.MediaGateway;
 import com.itextpdf.kernel.pdf.PdfDocument;
@@ -14,6 +16,7 @@ import java.util.List;
 import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
+@Tag("slow")
 class CommercialCatalogPdfContentTest {
     private final MediaGateway media = mock(MediaGateway.class);
     private CommercialCatalogResponse item(String photo) {

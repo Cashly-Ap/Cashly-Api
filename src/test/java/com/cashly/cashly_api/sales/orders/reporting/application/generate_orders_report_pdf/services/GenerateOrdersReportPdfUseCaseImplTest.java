@@ -1,5 +1,7 @@
 package com.cashly.cashly_api.sales.orders.reporting.application.generate_orders_report_pdf.services;
 
+import org.junit.jupiter.api.Tag;
+
 import com.cashly.cashly_api.sales.orders.reporting.application.dto.model.OrderReportRow;
 import com.cashly.cashly_api.sales.orders.reporting.application.ports.out.OrdersReportPdfPort;
 import org.junit.jupiter.api.DisplayName;
@@ -18,6 +20,7 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("GenerateOrdersReportPdfUseCaseImpl Unit Tests")
+@Tag("slow")
 class GenerateOrdersReportPdfUseCaseImplTest {
 
     @Mock

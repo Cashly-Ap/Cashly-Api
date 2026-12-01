@@ -1,5 +1,7 @@
 package com.cashly.cashly_api.finance.treasury.receivables.reporting.application.generate_collections_report_pdf.services;
 
+import org.junit.jupiter.api.Tag;
+
 import com.cashly.cashly_api.finance.treasury.receivables.reporting.application.ports.out.CollectionsReportPdfPort;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -16,6 +18,7 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("GenerateCollectionsReportPdfUseCaseImpl Unit Tests")
+@Tag("slow")
 class GenerateCollectionsReportPdfUseCaseImplTest {
 
     @Mock

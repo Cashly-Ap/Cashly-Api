@@ -50,7 +50,7 @@ done
   java -version
   ./mvnw -version
 ' > "$verification_output/runtime.txt" 2>&1
-maven_command=(./mvnw -B clean verify '-Dtest=Test*,*Test,*Tests,*TestCase,*IT' -DfailIfNoTests=true -Dinventory.test.url=jdbc:mysql://inventory-db:3306/screaming_inventory -Dinventory.test.username=screaming_test -Dinventory.test.password=screaming_test)
+maven_command=(./mvnw -B clean verify '-Dtest=Test*,*Test,*Tests,*TestCase' -DfailIfNoTests=true -Dtest.excludedGroups=__none__ -Dinventory.test.url=jdbc:mysql://inventory-db:3306/screaming_inventory -Dinventory.test.username=screaming_test -Dinventory.test.password=screaming_test)
 printf '%q ' "${maven_command[@]}" > "$verification_output/command.txt"
 printf '\n' >> "$verification_output/command.txt"
 set +e

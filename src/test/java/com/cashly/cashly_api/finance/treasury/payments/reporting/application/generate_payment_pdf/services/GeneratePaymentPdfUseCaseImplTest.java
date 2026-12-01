@@ -1,5 +1,7 @@
 package com.cashly.cashly_api.finance.treasury.payments.reporting.application.generate_payment_pdf.services;
 
+import org.junit.jupiter.api.Tag;
+
 import com.cashly.cashly_api.finance.treasury.payments.reporting.application.dto.model.PaymentReportData;
 import com.cashly.cashly_api.finance.treasury.payments.reporting.application.ports.out.PaymentReportQueryGateway;
 import com.cashly.cashly_api.finance.treasury.payments.reporting.application.ports.out.PaymentPdfPort;
@@ -17,6 +19,7 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("GeneratePaymentPdfUseCaseImpl Unit Tests")
+@Tag("slow")
 class GeneratePaymentPdfUseCaseImplTest {
 
     @Mock

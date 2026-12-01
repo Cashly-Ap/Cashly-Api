@@ -1,5 +1,7 @@
 package com.cashly.cashly_api.sales.quotes.reporting.application.generate_quote_pdf.services;
 
+import org.junit.jupiter.api.Tag;
+
 import com.cashly.cashly_api.sales.quotes.reporting.application.dto.model.QuoteReportData;
 import com.cashly.cashly_api.sales.quotes.domain.entity.Quote;
 import com.cashly.cashly_api.sales.quotes.domain.exceptions.QuoteNotFoundException;
@@ -31,6 +33,7 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("GenerateQuotePdfUseCaseImpl Unit Tests")
+@Tag("slow")
 class GenerateQuotePdfUseCaseImplTest {
 
     @Mock

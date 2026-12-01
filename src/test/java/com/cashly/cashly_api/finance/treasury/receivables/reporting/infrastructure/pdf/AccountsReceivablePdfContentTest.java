@@ -1,4 +1,6 @@
 package com.cashly.cashly_api.finance.treasury.receivables.reporting.infrastructure.pdf;
+
+import org.junit.jupiter.api.Tag;
 import com.cashly.cashly_api.finance.treasury.receivables.reporting.application.dto.model.AccountsReceivableReportData;
 import com.itextpdf.kernel.pdf.PdfDocument;
 import com.itextpdf.kernel.pdf.PdfReader;
@@ -10,6 +12,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
+@Tag("slow")
 class AccountsReceivablePdfContentTest {
     private BigDecimal amount(int value) {
         return BigDecimal.valueOf(value);

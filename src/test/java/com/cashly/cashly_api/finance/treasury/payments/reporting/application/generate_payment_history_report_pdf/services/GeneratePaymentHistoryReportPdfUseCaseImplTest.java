@@ -1,5 +1,7 @@
 package com.cashly.cashly_api.finance.treasury.payments.reporting.application.generate_payment_history_report_pdf.services;
 
+import org.junit.jupiter.api.Tag;
+
 import com.cashly.cashly_api.finance.treasury.payments.reporting.application.ports.out.PaymentHistoryReportPdfPort;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -16,6 +18,7 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("GeneratePaymentHistoryReportPdfUseCaseImpl Unit Tests")
+@Tag("slow")
 class GeneratePaymentHistoryReportPdfUseCaseImplTest {
 
     @Mock

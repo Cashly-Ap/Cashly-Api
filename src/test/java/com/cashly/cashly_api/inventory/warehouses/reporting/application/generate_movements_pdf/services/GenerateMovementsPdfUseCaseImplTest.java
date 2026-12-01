@@ -1,5 +1,7 @@
 package com.cashly.cashly_api.inventory.warehouses.reporting.application.generate_movements_pdf.services;
 
+import org.junit.jupiter.api.Tag;
+
 import com.cashly.cashly_api.inventory.warehouses.reporting.application.dto.response.MovementReportResponse;
 import com.cashly.cashly_api.inventory.warehouses.reporting.application.ports.out.MovementsPdfPort;
 import com.cashly.cashly_api.inventory.warehouses.reporting.application.ports.out.MovementsReportRepositoryPort;
@@ -22,6 +24,7 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("GenerateMovementsPdfUseCaseImpl Unit Tests")
+@Tag("slow")
 class GenerateMovementsPdfUseCaseImplTest {
 
     @Mock
