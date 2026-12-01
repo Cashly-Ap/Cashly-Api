@@ -4,10 +4,15 @@ import java.util.Set;
 
 import com.cashly.cashly_api.platform.auth.preferences.domain.valueobjects.SupportedLanguage;
 public record UserPreferences(String themeMode, String colorMode,
-        boolean shortcutsEnabled, boolean showShortcutHints, String language) {
+        boolean shortcutsEnabled, boolean showShortcutHints, String modalSize,
+        String language) {
+    public UserPreferences(String themeMode, String colorMode,
+            boolean shortcutsEnabled, boolean showShortcutHints, String language) {
+        this(themeMode, colorMode, shortcutsEnabled, showShortcutHints, "large", language);
+    }
     public UserPreferences(String themeMode, String colorMode,
             boolean shortcutsEnabled, boolean showShortcutHints) {
-        this(themeMode, colorMode, shortcutsEnabled, showShortcutHints, "es");
+        this(themeMode, colorMode, shortcutsEnabled, showShortcutHints, "large", "es");
     }
     public UserPreferences {
         language = SupportedLanguage.require(language);
@@ -19,12 +24,16 @@ public record UserPreferences(String themeMode, String colorMode,
                 || !Set.of("minimal", "informative").contains(colorMode)) {
             throw new IllegalArgumentException("Unsupported color mode");
         }
+        if (modalSize == null
+                || !Set.of("large", "small").contains(modalSize)) {
+            throw new IllegalArgumentException("Unsupported modal size");
+        }
     }
     public UserPreferences withLanguage(String language) {
         return new UserPreferences(themeMode, colorMode, shortcutsEnabled,
-                showShortcutHints, language);
+                showShortcutHints, modalSize, language);
     }
     public static UserPreferences defaults() {
-        return new UserPreferences("system", "minimal", false, true);
+        return new UserPreferences("system", "minimal", false, true, "large", "es");
     }
 }

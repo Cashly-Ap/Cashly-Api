@@ -55,7 +55,7 @@ class UserPreferencesControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(header().string("Cache-Control", "no-store"))
                 .andExpect(content().json(
-                        "{\"themeMode\":\"system\",\"colorMode\":\"minimal\",\"shortcutsEnabled\":false,\"showShortcutHints\":true}"));
+                        "{\"themeMode\":\"system\",\"colorMode\":\"minimal\",\"shortcutsEnabled\":false,\"showShortcutHints\":true,\"modalSize\":\"large\"}"));
         verify(repository).findByUserId(own);
     }
     @Test
@@ -64,7 +64,7 @@ class UserPreferencesControllerTest {
                 .with(user(own.toString()).roles("SUPER_ADMIN"))
                 .param("userId", UUID.randomUUID().toString())
                 .contentType("application/json").content(
-                        "{\"themeMode\":\"light\",\"colorMode\":\"informative\",\"shortcutsEnabled\":true,\"showShortcutHints\":false}"))
+                        "{\"themeMode\":\"light\",\"colorMode\":\"informative\",\"shortcutsEnabled\":true,\"showShortcutHints\":false,\"modalSize\":\"small\"}"))
                 .andExpect(status().isOk())
                 .andExpect(header().string("Cache-Control", "no-store"));
         verify(repository).save(eq(own), any());
@@ -74,7 +74,7 @@ class UserPreferencesControllerTest {
         mvc.perform(put("/api/auth/preferences")
                 .with(user(own.toString()).authorities())
                 .contentType("application/json").content(
-                        "{\"themeMode\":\"system\",\"colorMode\":\"minimal\",\"shortcutsEnabled\":true,\"showShortcutHints\":false}"))
+                        "{\"themeMode\":\"system\",\"colorMode\":\"minimal\",\"shortcutsEnabled\":true,\"showShortcutHints\":false,\"modalSize\":\"large\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.showShortcutHints").value(false));
         verify(repository).save(eq(own), argThat(p -> !p.showShortcutHints()));
@@ -91,7 +91,7 @@ class UserPreferencesControllerTest {
     }
     @Test
     void persistsEnglishAndRejectsUnsupportedLanguage() throws Exception {
-        String body = "{\"themeMode\":\"system\",\"colorMode\":\"minimal\",\"shortcutsEnabled\":false,\"showShortcutHints\":true,\"language\":\"en\"}";
+        String body = "{\"themeMode\":\"system\",\"colorMode\":\"minimal\",\"shortcutsEnabled\":false,\"showShortcutHints\":true,\"modalSize\":\"small\",\"language\":\"en\"}";
         mvc.perform(put("/api/auth/preferences").with(user(own.toString()))
                 .contentType("application/json").content(body))
                 .andExpect(status().isOk())
@@ -115,9 +115,9 @@ class UserPreferencesControllerTest {
     }
     @ParameterizedTest
     @ValueSource(strings = {"{}",
-            "{\"themeMode\":\"auto\",\"colorMode\":\"minimal\",\"shortcutsEnabled\":false,\"showShortcutHints\":true}",
-            "{\"themeMode\":\"light\",\"colorMode\":\"bad\",\"shortcutsEnabled\":false,\"showShortcutHints\":true}",
-            "{\"themeMode\":\"light\",\"colorMode\":\"minimal\",\"shortcutsEnabled\":null}"})
+            "{\"themeMode\":\"auto\",\"colorMode\":\"minimal\",\"shortcutsEnabled\":false,\"showShortcutHints\":true,\"modalSize\":\"large\"}",
+            "{\"themeMode\":\"light\",\"colorMode\":\"bad\",\"shortcutsEnabled\":false,\"showShortcutHints\":true,\"modalSize\":\"large\"}",
+            "{\"themeMode\":\"light\",\"colorMode\":\"minimal\",\"shortcutsEnabled\":null,\"modalSize\":\"large\"}"})
     void rejectsInvalidOrMissingPreferences(String body) throws Exception {
         mvc.perform(put("/api/auth/preferences").with(user(own.toString()))
                 .contentType("application/json").content(body))

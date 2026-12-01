@@ -42,6 +42,7 @@ public class UserPreferencesRepositoryAdapter
                 .putLong(userId.getLeastSignificantBits()).array();
         repository.upsert(binaryId, preferences.themeMode(),
                 preferences.colorMode(), preferences.shortcutsEnabled(),
-                preferences.showShortcutHints(), preferences.language());
+                preferences.showShortcutHints(), preferences.modalSize(),
+                preferences.language());
     }
 }

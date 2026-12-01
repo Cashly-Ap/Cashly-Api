@@ -22,10 +22,11 @@ public class UserPreferencesController {
             @NotNull @Pattern(regexp = "minimal|informative") String colorMode,
             @NotNull Boolean shortcutsEnabled,
             @NotNull Boolean showShortcutHints,
+            @NotNull @Pattern(regexp = "large|small") String modalSize,
             @Pattern(regexp = "es|en") String language) {
         UserPreferences toDomain() {
             return new UserPreferences(themeMode, colorMode, shortcutsEnabled,
-                    showShortcutHints);
+                    showShortcutHints, modalSize, "es");
         }
     }
     @GetMapping
