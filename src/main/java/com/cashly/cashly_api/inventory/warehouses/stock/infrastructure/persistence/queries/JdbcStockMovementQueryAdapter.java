@@ -207,12 +207,14 @@ public class JdbcStockMovementQueryAdapter
                           sm.product_id, p.code AS product_code,
                           p.name AS product_name, c.name AS category_name,
                           sm.movement_type, sm.quantity, sm.previous_stock,
-                          sm.new_stock, sm.origin_movement_id,
+                          sm.new_stock, ws.minimum_stock, sm.origin_movement_id,
                           sm.transfer_batch_id, sm.reference_type,
                           sm.reference_id, sm.reference_number, sm.notes,
                           sm.created_at
                         """
-                        + FROM_MOVEMENTS + where
+                        + FROM_MOVEMENTS
+                        + " LEFT JOIN warehouse_stock ws ON ws.warehouse_id = sm.warehouse_id AND ws.product_id = sm.product_id "
+                        + where
                         + " ORDER BY sm.created_at DESC, sm.id DESC"
                         + (paginate ? " LIMIT :limit OFFSET :offset" : ""),
                 parameters,
@@ -228,6 +230,7 @@ public class JdbcStockMovementQueryAdapter
                         row.getBigDecimal("quantity"),
                         row.getBigDecimal("previous_stock"),
                         row.getBigDecimal("new_stock"),
+                        row.getBigDecimal("minimum_stock"),
                         uuid(row.getBytes("origin_movement_id")),
                         row.getString("transfer_batch_id"),
                         referenceType(row.getString("reference_type")),

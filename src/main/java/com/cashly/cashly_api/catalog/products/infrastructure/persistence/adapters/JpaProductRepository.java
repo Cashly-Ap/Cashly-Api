@@ -124,6 +124,20 @@ public class JpaProductRepository implements ProductRepository {
     }
 
     @Override
+    public PageResponse<Product> findAllLowStock(String search, UUID categoryId,
+            Boolean active, Boolean composite, int page, int size,
+            String orderBy, String orderDir) {
+        String field = ALLOWED_ORDER_BY.contains(orderBy) ? orderBy : "name";
+        Sort sort = "desc".equalsIgnoreCase(orderDir)
+                ? Sort.by(field).descending()
+                : Sort.by(field).ascending();
+        PageRequest pageable = PageRequest.of(page, size, sort);
+        Page<ProductEntity> result = springDataRepository.findAllLowStock(search,
+                categoryId, active, composite, pageable);
+        return PageResponseMapper.from(result.map(ProductEntity::toDomain));
+    }
+
+    @Override
     public PageResponse<Product> findAllForOrder(String search, UUID categoryId,
             Boolean composite, Boolean withStock, Set<UUID> allowedWarehouseIds,
             int page, int size) {

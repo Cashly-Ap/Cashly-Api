@@ -14,11 +14,19 @@ public class WarehouseStock {
     private final UUID productId;
     private BigDecimal quantity;
     private BigDecimal reserved;
+    private BigDecimal minimumStock;
     private LocalDateTime lastMovementAt;
     private LocalDateTime updatedAt;
 
     public WarehouseStock(UUID id, UUID warehouseId, UUID productId,
             BigDecimal quantity, BigDecimal reserved,
+            LocalDateTime lastMovementAt, LocalDateTime updatedAt) {
+        this(id, warehouseId, productId, quantity, reserved, ZERO,
+                lastMovementAt, updatedAt);
+    }
+
+    public WarehouseStock(UUID id, UUID warehouseId, UUID productId,
+            BigDecimal quantity, BigDecimal reserved, BigDecimal minimumStock,
             LocalDateTime lastMovementAt, LocalDateTime updatedAt) {
         Objects.requireNonNull(warehouseId, "Warehouse ID cannot be null");
         Objects.requireNonNull(productId, "Product ID cannot be null");
@@ -27,6 +35,7 @@ public class WarehouseStock {
         this.productId = productId;
         this.quantity = quantity == null ? ZERO : quantity;
         this.reserved = reserved == null ? ZERO : reserved;
+        this.minimumStock = minimumStock == null ? ZERO : minimumStock;
         this.lastMovementAt = lastMovementAt;
         this.updatedAt = updatedAt;
     }
@@ -135,6 +144,17 @@ public class WarehouseStock {
     }
     public BigDecimal getReserved() {
         return reserved;
+    }
+    public BigDecimal getMinimumStock() {
+        return minimumStock;
+    }
+    public void setMinimumStock(BigDecimal minimumStock) {
+        if (minimumStock != null && minimumStock.signum() < 0) {
+            throw new IllegalArgumentException(
+                    "Minimum stock cannot be negative");
+        }
+        this.minimumStock = minimumStock == null ? ZERO : minimumStock;
+        this.updatedAt = LocalDateTime.now();
     }
     public LocalDateTime getLastMovementAt() {
         return lastMovementAt;

@@ -11,6 +11,7 @@ public record StockMovementResponse(String id, String warehouseId,
         String warehouseName, String productId, String productCode,
         String productName, String categoryName, MovementType movementType,
         BigDecimal quantity, BigDecimal previousStock, BigDecimal newStock,
+        BigDecimal minimumStock,
         String originMovementId, String transferBatchId,
         ReferenceType referenceType, String referenceId, String referenceNumber,
         String notes, LocalDateTime createdAt) {
@@ -32,7 +33,7 @@ public record StockMovementResponse(String id, String warehouseId,
                 m.getWarehouseId().toString(), warehouseName,
                 m.getProductId().toString(), productCode, productName,
                 categoryName, m.getMovementType(), m.getQuantity(),
-                m.getPreviousStock(), m.getNewStock(),
+                m.getPreviousStock(), m.getNewStock(), null,
                 m.getOriginMovementId() != null
                         ? m.getOriginMovementId().toString()
                         : null,

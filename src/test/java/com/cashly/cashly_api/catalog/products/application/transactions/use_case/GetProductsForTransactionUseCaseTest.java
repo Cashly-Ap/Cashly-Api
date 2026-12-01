@@ -117,6 +117,7 @@ class GetProductsForTransactionUseCaseTest {
         java.math.BigDecimal value = java.math.BigDecimal.valueOf(quantity);
         return new ProductWarehouseStockGateway.Stock(id, "WH", "Warehouse",
                 exists, value, new java.math.BigDecimal("2"),
+                java.math.BigDecimal.ZERO,
                 value.subtract(new java.math.BigDecimal("2")),
                 LocalDateTime.now());
     }

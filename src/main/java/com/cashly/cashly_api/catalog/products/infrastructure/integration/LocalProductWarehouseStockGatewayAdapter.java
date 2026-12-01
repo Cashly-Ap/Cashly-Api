@@ -22,8 +22,8 @@ public class LocalProductWarehouseStockGatewayAdapter
                 .map(stock -> new Stock(stock.warehouseId(),
                         stock.warehouseCode(), stock.warehouseName(),
                         stock.warehouseExists(), stock.quantity(),
-                        stock.reserved(), stock.available(),
-                        stock.lastMovementAt()))
+                        stock.reserved(), stock.minimumStock(),
+                        stock.available(), stock.lastMovementAt()))
                 .toList();
     }
 }

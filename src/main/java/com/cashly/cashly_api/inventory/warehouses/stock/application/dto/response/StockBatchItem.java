@@ -11,5 +11,7 @@ public record StockBatchItem(
 
         @NotNull(message = "Quantity is required") @DecimalMin(value = "0.0001", message = "Quantity must be at least 0.0001") BigDecimal quantity,
 
+        @DecimalMin(value = "0.0", message = "Minimum stock cannot be negative") BigDecimal minimumStock,
+
         @Size(max = 500, message = "Notes cannot exceed 500 characters") String notes) {
 }

@@ -37,7 +37,7 @@ class JdbcStockOverviewQueryAdapterTest {
         jdbc.execute(
                 "CREATE TABLE products (id BINARY(16) PRIMARY KEY, code VARCHAR(50), name VARCHAR(200), category_id BINARY(16), composite BOOLEAN)");
         jdbc.execute(
-                "CREATE TABLE warehouse_stock (id BINARY(16) PRIMARY KEY, warehouse_id BINARY(16), product_id BINARY(16), quantity INT, reserved INT)");
+                "CREATE TABLE warehouse_stock (id BINARY(16) PRIMARY KEY, warehouse_id BINARY(16), product_id BINARY(16), quantity INT, reserved INT, minimum_stock INT)");
         jdbc.update("INSERT INTO warehouses VALUES (?, ?), (?, ?)",
                 bytes(alpha), "Alpha", bytes(beta), "Beta");
         jdbc.update("INSERT INTO categories VALUES (?, ?), (?, ?)",
@@ -308,9 +308,9 @@ class JdbcStockOverviewQueryAdapterTest {
 
     private void stock(UUID warehouse, UUID product, int quantity,
             int reserved) {
-        jdbc.update("INSERT INTO warehouse_stock VALUES (?, ?, ?, ?, ?)",
+        jdbc.update("INSERT INTO warehouse_stock VALUES (?, ?, ?, ?, ?, ?)",
                 bytes(UUID.randomUUID()), bytes(warehouse), bytes(product),
-                quantity, reserved);
+                quantity, reserved, 0);
     }
 
     private static byte[] bytes(UUID value) {

@@ -70,7 +70,7 @@ class UpdateProductUseCaseTest {
         UUID id = UUID.randomUUID();
         UUID categoryId = UUID.randomUUID();
         UpdateProductRequest request = new UpdateProductRequest("Updated Name",
-                "Updated desc", categoryId, new BigDecimal("20.00"), false,
+                "Updated desc", categoryId, new BigDecimal("20.00"), null, false,
                 null, null, true);
 
         Product existingProduct = Product.reconstitute(id, "PROD-001",
@@ -110,7 +110,7 @@ class UpdateProductUseCaseTest {
         UUID id = UUID.randomUUID();
         UUID categoryId = UUID.randomUUID();
         UpdateProductRequest request = new UpdateProductRequest("Name", "desc",
-                categoryId, null, false, null, null, true);
+                categoryId, null, null, false, null, null, true);
 
         when(productRepository.findById(id)).thenReturn(Optional.empty());
 
@@ -124,7 +124,7 @@ class UpdateProductUseCaseTest {
         UUID id = UUID.randomUUID();
         UUID categoryId = UUID.randomUUID();
         UpdateProductRequest request = new UpdateProductRequest("Name", "desc",
-                categoryId, null, false, null, null, true);
+                categoryId, null, null, false, null, null, true);
 
         Product existingProduct = Product.reconstitute(id, "PROD-001", "Name",
                 "desc", categoryId, false, true, null, null, List.of(),
@@ -144,7 +144,7 @@ class UpdateProductUseCaseTest {
         UUID id = UUID.randomUUID();
         UUID categoryId = UUID.randomUUID();
         UpdateProductRequest request = new UpdateProductRequest("Name", "desc",
-                categoryId, null, true, List.of(), null, null);
+                categoryId, null, null, true, List.of(), null, null);
 
         Product existingProduct = Product.reconstitute(id, "PROD-001", "Name",
                 "desc", categoryId, false, true, null, null, List.of(),
@@ -184,7 +184,7 @@ class UpdateProductUseCaseTest {
                 componentId, 3);
 
         UpdateProductRequest request = new UpdateProductRequest("Name", "desc",
-                categoryId, null, true, List.of(compReq), null, null);
+                categoryId, null, null, true, List.of(compReq), null, null);
 
         Product existingProduct = Product.reconstitute(id, "PROD-001", "Name",
                 "desc", categoryId, true, true, null, null, List.of(),
@@ -228,7 +228,7 @@ class UpdateProductUseCaseTest {
         UUID priceTypeId = UUID.randomUUID();
 
         UpdateProductRequest request = new UpdateProductRequest("Name", "desc",
-                categoryId, null, false, null,
+                categoryId, null, null, false, null,
                 List.of(new ProductPriceRequest(priceTypeId,
                         new BigDecimal("30.00"), null)),
                 null);
@@ -273,7 +273,7 @@ class UpdateProductUseCaseTest {
                 componentId, 2);
 
         UpdateProductRequest request = new UpdateProductRequest("Name", "desc",
-                categoryId, null, true, List.of(compReq, compReq), null, null);
+                categoryId, null, null, true, List.of(compReq, compReq), null, null);
 
         Product existingProduct = Product.reconstitute(id, "PROD-001", "Name",
                 "desc", categoryId, true, true, null, null, List.of(),
@@ -303,7 +303,7 @@ class UpdateProductUseCaseTest {
                 componentId, 2);
 
         UpdateProductRequest request = new UpdateProductRequest("Name", "desc",
-                categoryId, null, true, List.of(compReq), null, null);
+                categoryId, null, null, true, List.of(compReq), null, null);
 
         Product existingProduct = Product.reconstitute(id, "PROD-001", "Name",
                 "desc", categoryId, true, true, null, null, List.of(),
@@ -332,7 +332,7 @@ class UpdateProductUseCaseTest {
         UUID priceTypeId = UUID.randomUUID();
 
         UpdateProductRequest request = new UpdateProductRequest("Name", "desc",
-                categoryId, null, false, null,
+                categoryId, null, null, false, null,
                 List.of(new ProductPriceRequest(priceTypeId,
                         new BigDecimal("10.00"), null)),
                 null);

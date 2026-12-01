@@ -70,7 +70,7 @@ class CreateProductUseCaseTest {
         UUID priceTypeId = UUID.randomUUID();
         CreateProductRequest request = new CreateProductRequest(null,
                 "Test Product", "Description", categoryId, false,
-                new BigDecimal("10.00"), null,
+                new BigDecimal("10.00"), null, null,
                 List.of(new ProductPriceRequest(priceTypeId,
                         new BigDecimal("25.00"), null)));
 
@@ -110,7 +110,7 @@ class CreateProductUseCaseTest {
         CreateProductRequest.ComponentRequest compReq = new CreateProductRequest.ComponentRequest(
                 componentId, 2);
         CreateProductRequest request = new CreateProductRequest(null,
-                "Composite Product", "Description", categoryId, true, null,
+                "Composite Product", "Description", categoryId, true, null, null,
                 List.of(compReq), null);
 
         Category category = mock(Category.class);
@@ -148,7 +148,7 @@ class CreateProductUseCaseTest {
     void should_ThrowException_When_CategoryNotFound() {
         UUID categoryId = UUID.randomUUID();
         CreateProductRequest request = new CreateProductRequest(null,
-                "Test Product", "Description", categoryId, false, null, null,
+                "Test Product", "Description", categoryId, false, null, null, null,
                 null);
 
         when(categoryRepository.findById(categoryId))
@@ -164,7 +164,7 @@ class CreateProductUseCaseTest {
         UUID categoryId = UUID.randomUUID();
         UUID priceTypeId = UUID.randomUUID();
         CreateProductRequest request = new CreateProductRequest(null,
-                "Test Product", "Description", categoryId, false, null, null,
+                "Test Product", "Description", categoryId, false, null, null, null,
                 List.of(new ProductPriceRequest(priceTypeId,
                         new BigDecimal("10.00"), null)));
 
@@ -188,7 +188,7 @@ class CreateProductUseCaseTest {
         CreateProductRequest.ComponentRequest compReq = new CreateProductRequest.ComponentRequest(
                 componentId, 2);
         CreateProductRequest request = new CreateProductRequest(null,
-                "Composite", "Description", categoryId, true, null,
+                "Composite", "Description", categoryId, true, null, null,
                 List.of(compReq, compReq), null);
 
         Product componentProduct = Product.reconstitute(componentId, "COMP-001",
@@ -219,7 +219,7 @@ class CreateProductUseCaseTest {
         CreateProductRequest.ComponentRequest compReq = new CreateProductRequest.ComponentRequest(
                 componentId, 2);
         CreateProductRequest request = new CreateProductRequest(null,
-                "Composite", "Description", categoryId, true, null,
+                "Composite", "Description", categoryId, true, null, null,
                 List.of(compReq), null);
 
         Product compositeComponent = Product.reconstitute(componentId,

@@ -7,7 +7,8 @@ import java.util.List;
 public record ProductDetailResponse(String id, String code, String name,
         String description, String categoryId, String categoryName,
         boolean composite, boolean active, String photo,
-        BigDecimal purchasePrice, List<ComponentResponse> components,
+        BigDecimal purchasePrice, BigDecimal taxRate,
+        List<ComponentResponse> components,
         List<ProductPriceDetailResponse> productPrices, LocalDateTime createdAt,
         LocalDateTime updatedAt) {
     public record ComponentResponse(String id, String componentProductId,

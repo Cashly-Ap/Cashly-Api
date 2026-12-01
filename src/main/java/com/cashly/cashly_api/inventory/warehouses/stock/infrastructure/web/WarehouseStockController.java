@@ -8,6 +8,8 @@ import com.cashly.cashly_api.inventory.warehouses.stock.application.transfer.req
 import com.cashly.cashly_api.inventory.warehouses.stock.application.movements.response.StockMovementResponse;
 import com.cashly.cashly_api.inventory.warehouses.stock.application.dto.response.WarehouseStockResponse;
 import com.cashly.cashly_api.inventory.warehouses.stock.application.queries.use_case.GetWarehouseStockUseCase;
+import com.cashly.cashly_api.inventory.warehouses.stock.application.minimum.use_case.UpdateMinimumStockUseCase;
+import com.cashly.cashly_api.inventory.warehouses.stock.application.minimum.request.UpdateMinimumStockRequest;
 import com.cashly.cashly_api.inventory.warehouses.stock.application.adjustment.use_case.StockAdjustmentUseCase;
 import com.cashly.cashly_api.inventory.warehouses.stock.application.entry.use_case.StockEntryUseCase;
 import com.cashly.cashly_api.inventory.warehouses.stock.application.exit.use_case.StockExitUseCase;
@@ -30,17 +32,20 @@ public class WarehouseStockController {
     private final StockAdjustmentUseCase stockAdjustmentUseCase;
     private final TransferStockUseCase transferStockUseCase;
     private final GetWarehouseStockUseCase getWarehouseStockUseCase;
+    private final UpdateMinimumStockUseCase updateMinimumStockUseCase;
 
     public WarehouseStockController(StockEntryUseCase stockEntryUseCase,
             StockExitUseCase stockExitUseCase,
             StockAdjustmentUseCase stockAdjustmentUseCase,
             TransferStockUseCase transferStockUseCase,
-            GetWarehouseStockUseCase getWarehouseStockUseCase) {
+            GetWarehouseStockUseCase getWarehouseStockUseCase,
+            UpdateMinimumStockUseCase updateMinimumStockUseCase) {
         this.stockEntryUseCase = stockEntryUseCase;
         this.stockExitUseCase = stockExitUseCase;
         this.stockAdjustmentUseCase = stockAdjustmentUseCase;
         this.transferStockUseCase = transferStockUseCase;
         this.getWarehouseStockUseCase = getWarehouseStockUseCase;
+        this.updateMinimumStockUseCase = updateMinimumStockUseCase;
     }
 
     @GetMapping
@@ -51,6 +56,15 @@ public class WarehouseStockController {
             @RequestParam(defaultValue = "20") int size) {
         return ResponseEntity
                 .ok(getWarehouseStockUseCase.execute(warehouseId, page, size));
+    }
+
+    @PutMapping("/{productId}/minimum")
+    @PreAuthorize("hasAuthority('INVENTORY_WAREHOUSES_RECORD_ENTRY')")
+    public ResponseEntity<WarehouseStockResponse> updateMinimum(
+            @PathVariable UUID warehouseId, @PathVariable UUID productId,
+            @Valid @RequestBody UpdateMinimumStockRequest request) {
+        return ResponseEntity.ok(updateMinimumStockUseCase.execute(warehouseId,
+                productId, request.minimumStock()));
     }
 
     @PostMapping("/entry")

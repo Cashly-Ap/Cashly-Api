@@ -27,18 +27,16 @@ public class GenerateAccountsReceivableReportPdfUseCaseImpl
     }
 
     @Override
-    public byte[] execute(UUID customerId, boolean overdueOnly,
-            LocalDate dateFrom, LocalDate dateTo) {
+    public byte[] execute(UUID customerId, boolean overdueOnly) {
         AccountsReceivableReportData data = buildReportData(customerId,
-                overdueOnly, dateFrom, dateTo);
+                overdueOnly);
         return pdfPort.generateReport(data);
     }
 
     private AccountsReceivableReportData buildReportData(UUID customerId,
-            boolean overdueOnly, LocalDate dateFrom, LocalDate dateTo) {
+            boolean overdueOnly) {
         List<AccountReceivableRow> reportRows = receivablesRepository
-                .findAccountsReceivableForReport(customerId, overdueOnly,
-                        dateFrom, dateTo);
+                .findAccountsReceivableForReport(customerId, overdueOnly);
 
         BigDecimal totalReceivable = BigDecimal.ZERO;
         BigDecimal notYetDue = BigDecimal.ZERO;
@@ -62,7 +60,7 @@ public class GenerateAccountsReceivableReportPdfUseCaseImpl
         }
 
         return new AccountsReceivableReportData(LocalDate.now(),
-                overdueOnly, dateFrom, dateTo, reportRows,
+                overdueOnly, reportRows,
                 new AccountsReceivableReportData.Summary(totalReceivable,
                         notYetDue, overdue, customersExceededCredit));
     }

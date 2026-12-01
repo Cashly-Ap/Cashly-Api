@@ -21,6 +21,8 @@ public record UpdateProductRequest(
 
         @DecimalMin(value = "0.0", message = "Purchase price must be non-negative") BigDecimal purchasePrice,
 
+        @DecimalMin(value = "0.0", message = "Tax rate must be non-negative") BigDecimal taxRate,
+
         Boolean composite,
 
         @Valid List<ComponentRequest> components,

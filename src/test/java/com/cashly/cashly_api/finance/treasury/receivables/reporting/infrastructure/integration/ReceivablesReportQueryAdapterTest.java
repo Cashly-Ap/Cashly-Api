@@ -22,9 +22,9 @@ class ReceivablesReportQueryAdapterTest {
         var row = new AccountsReceivableRow(id, "Customer", "RIF-123",
                 amount(100), amount(120), amount(-20), amount(30), amount(20),
                 amount(10), amount(40), amount(20));
-        when(query.findAccountsReceivableForReport(id, true, null, null))
+        when(query.findAccountsReceivableForReport(id, true))
                 .thenReturn(List.of(row));
-        var rows = adapter.findAccountsReceivableForReport(id, true, null, null);
+        var rows = adapter.findAccountsReceivableForReport(id, true);
         var result = rows.getFirst();
         assertEquals(id, result.customerId());
         assertEquals("Customer", result.customerName());
@@ -38,22 +38,22 @@ class ReceivablesReportQueryAdapterTest {
         assertEquals(amount(40), result.age91_120());
         assertEquals(amount(20), result.age120Plus());
         assertThrows(UnsupportedOperationException.class, rows::clear);
-        verify(query).findAccountsReceivableForReport(id, true, null, null);
+        verify(query).findAccountsReceivableForReport(id, true);
     }
     @Test
     void unfilteredEmptyResultPreservesQueryArguments() {
-        when(query.findAccountsReceivableForReport(null, false, null, null))
+        when(query.findAccountsReceivableForReport(null, false))
                 .thenReturn(List.of());
         assertTrue(
-                adapter.findAccountsReceivableForReport(null, false, null, null).isEmpty());
-        verify(query).findAccountsReceivableForReport(null, false, null, null);
+                adapter.findAccountsReceivableForReport(null, false).isEmpty());
+        verify(query).findAccountsReceivableForReport(null, false);
     }
     @Test
     void queryFailurePreservesOriginalError() {
         var failure = new IllegalStateException("Query failed");
-        when(query.findAccountsReceivableForReport(null, true, null, null))
+        when(query.findAccountsReceivableForReport(null, true))
                 .thenThrow(failure);
         assertSame(failure, assertThrows(IllegalStateException.class,
-                () -> adapter.findAccountsReceivableForReport(null, true, null, null)));
+                () -> adapter.findAccountsReceivableForReport(null, true)));
     }
 }

@@ -77,7 +77,7 @@ class ProductControllerTest {
                 .thenReturn(response);
 
         var request = new CreateProductRequest(null, "Test Product", "Desc",
-                UUID.randomUUID(), false, BigDecimal.TEN, null, null);
+                UUID.randomUUID(), false, BigDecimal.TEN, null, null, null);
 
         ResponseEntity<ProductDetailResponse> result = productController
                 .create(request);
@@ -154,7 +154,7 @@ class ProductControllerTest {
                 any(UpdateProductRequest.class))).thenReturn(response);
 
         var request = new UpdateProductRequest("Updated", "Desc",
-                UUID.randomUUID(), BigDecimal.TEN, false, null, null, null);
+                UUID.randomUUID(), BigDecimal.TEN, null, false, null, null, null);
 
         ResponseEntity<ProductDetailResponse> result = productController
                 .update(id, request);
@@ -184,7 +184,7 @@ class ProductControllerTest {
         UUID id = UUID.randomUUID();
         ProductStockByWarehouseResponse stock = new ProductStockByWarehouseResponse(
                 UUID.randomUUID().toString(), "Main Warehouse",
-                new BigDecimal("100"),
+                new BigDecimal("100"), BigDecimal.ZERO,
                 LocalDateTime.now());
 
         when(getProductStockUseCase.execute(id)).thenReturn(List.of(stock));

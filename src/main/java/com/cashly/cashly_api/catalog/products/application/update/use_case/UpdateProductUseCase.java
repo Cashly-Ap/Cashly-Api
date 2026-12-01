@@ -61,7 +61,7 @@ public class UpdateProductUseCase {
 
         product.update(request.name(), request.description(),
                 request.categoryId(), request.purchasePrice(),
-                request.active());
+                request.taxRate(), request.active());
 
         if (Boolean.TRUE.equals(request.composite())
                 && !product.isComposite()) {

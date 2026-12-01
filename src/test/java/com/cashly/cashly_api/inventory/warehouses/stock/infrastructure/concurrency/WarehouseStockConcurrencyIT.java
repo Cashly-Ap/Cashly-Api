@@ -188,7 +188,7 @@ class WarehouseStockConcurrencyIT {
                 .executeWithoutResult(
                         status -> entry.execute(warehouseId,
                                 new StockEntryRequest(
-                                        List.of(new StockBatchItem(productId, java.math.BigDecimal.ONE,
+                                        List.of(new StockBatchItem(productId, java.math.BigDecimal.ONE, null,
                                                 "Concurrent entry")))));
     }
 

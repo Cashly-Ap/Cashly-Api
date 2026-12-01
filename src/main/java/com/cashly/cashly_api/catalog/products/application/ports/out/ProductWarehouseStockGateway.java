@@ -9,6 +9,7 @@ public interface ProductWarehouseStockGateway {
     List<Stock> findByProductId(UUID productId);
     record Stock(UUID warehouseId, String warehouseCode, String warehouseName,
             boolean warehouseExists, BigDecimal quantity, BigDecimal reserved,
-            BigDecimal available, LocalDateTime lastMovementAt) {
+            BigDecimal minimumStock, BigDecimal available,
+            LocalDateTime lastMovementAt) {
     }
 }

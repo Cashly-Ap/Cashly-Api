@@ -71,7 +71,7 @@ class StockExitUseCaseTest {
         stock.addStock(new BigDecimal("100"));
 
         StockExitRequest request = new StockExitRequest(
-                List.of(new StockBatchItem(productId, new BigDecimal("10"), "Sale")));
+                List.of(new StockBatchItem(productId, new BigDecimal("10"), null, "Sale")));
 
         when(warehouseRepository.findById(warehouseId))
                 .thenReturn(Optional.of(warehouse));
@@ -115,7 +115,7 @@ class StockExitUseCaseTest {
     @DisplayName("throws WarehouseNotFoundException when warehouse not found")
     void shouldThrowWhenWarehouseNotFound() {
         StockExitRequest request = new StockExitRequest(
-                List.of(new StockBatchItem(productId, new BigDecimal("10"), null)));
+                List.of(new StockBatchItem(productId, new BigDecimal("10"), null, null)));
 
         when(warehouseRepository.findById(warehouseId))
                 .thenReturn(Optional.empty());
@@ -131,7 +131,7 @@ class StockExitUseCaseTest {
         Product product = buildProduct(productId, "PROD-001", "Test Product");
 
         StockExitRequest request = new StockExitRequest(
-                List.of(new StockBatchItem(productId, new BigDecimal("10"), null)));
+                List.of(new StockBatchItem(productId, new BigDecimal("10"), null, null)));
 
         when(warehouseRepository.findById(warehouseId))
                 .thenReturn(Optional.of(warehouse));
@@ -154,7 +154,7 @@ class StockExitUseCaseTest {
         stock.addStock(new BigDecimal("5"));
 
         StockExitRequest request = new StockExitRequest(
-                List.of(new StockBatchItem(productId, new BigDecimal("10"), null)));
+                List.of(new StockBatchItem(productId, new BigDecimal("10"), null, null)));
 
         when(warehouseRepository.findById(warehouseId))
                 .thenReturn(Optional.of(warehouse));

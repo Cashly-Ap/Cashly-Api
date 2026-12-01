@@ -376,7 +376,7 @@ class StockMovementControllerTest {
                 warehouseId.toString(), "Central", productId.toString(), "M-01",
                 "Motor 10HP", "Motores", MovementType.ENTRY,
                 new BigDecimal("5"), BigDecimal.ZERO, new BigDecimal("5"),
-                null, null, null, null, null, null,
+                null, null, null, null, null, null, null,
                 LocalDateTime.of(2026, 10, 31, 10, 0));
         StockMovementGroup group = new StockMovementGroup(productId.toString(),
                 "Motor 10HP", null, "M-01", "Motores", null, 1,
@@ -470,7 +470,7 @@ class StockMovementControllerTest {
                 warehouseId.toString(), "Central", UUID.randomUUID().toString(),
                 "M-01", "Motor 10HP", "Motores", MovementType.ENTRY,
                 new BigDecimal("5"), BigDecimal.ZERO, new BigDecimal("5"), null,
-                null, null, null, null, null,
+                null, null, null, null, null, null,
                 LocalDateTime.of(2026, 10, 31, 10, 0));
         PageResponse<StockMovementResponse> page = new PageResponse<>(
                 List.of(movement), 1L, 1, 20, 0, true, true, false);

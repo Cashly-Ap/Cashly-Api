@@ -58,6 +58,9 @@ public class ProductEntity {
     @Column(name = "purchase_price")
     private BigDecimal purchasePrice;
 
+    @Column(name = "tax_rate", nullable = false, precision = 5, scale = 2)
+    private BigDecimal taxRate = BigDecimal.ZERO;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -81,6 +84,7 @@ public class ProductEntity {
         entity.active = product.isActive();
         entity.photo = product.getPhoto();
         entity.purchasePrice = product.getPurchasePrice();
+        entity.taxRate = product.getTaxRate();
         entity.createdAt = product.getCreatedAt();
         entity.updatedAt = product.getUpdatedAt();
         entity.components = product.getComponents().stream()
@@ -109,6 +113,7 @@ public class ProductEntity {
         this.active = product.isActive();
         this.photo = product.getPhoto();
         this.purchasePrice = product.getPurchasePrice();
+        this.taxRate = product.getTaxRate();
         this.updatedAt = product.getUpdatedAt();
         this.components.clear();
         product.getComponents().forEach(c -> this.components
@@ -122,7 +127,7 @@ public class ProductEntity {
         var domainPrices = this.productPrices.stream()
                 .map(ProductPriceEntity::toDomain).toList();
         return Product.reconstitute(id, code, name, description, categoryId,
-                composite, active, photo, purchasePrice, domainComponents,
-                domainPrices, createdAt, updatedAt);
+                composite, active, photo, purchasePrice, taxRate,
+                domainComponents, domainPrices, createdAt, updatedAt);
     }
 }

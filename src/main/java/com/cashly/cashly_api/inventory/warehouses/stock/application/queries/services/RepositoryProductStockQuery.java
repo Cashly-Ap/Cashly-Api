@@ -24,8 +24,8 @@ public class RepositoryProductStockQuery implements ProductStockQuery {
                     warehouse.map(value -> value.getCode()).orElse(null),
                     warehouse.map(value -> value.getName()).orElse("Unknown"),
                     warehouse.isPresent(), stock.getQuantity(),
-                    stock.getReserved(), stock.getAvailableQuantity(),
-                    stock.getLastMovementAt());
+                    stock.getReserved(), stock.getMinimumStock(),
+                    stock.getAvailableQuantity(), stock.getLastMovementAt());
         }).toList();
     }
 }

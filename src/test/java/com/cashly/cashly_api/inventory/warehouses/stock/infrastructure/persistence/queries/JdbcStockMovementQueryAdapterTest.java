@@ -50,6 +50,16 @@ class JdbcStockMovementQueryAdapterTest {
                 )
                 """);
         jdbc.execute("""
+                CREATE TABLE warehouse_stock (
+                    id BINARY(16) PRIMARY KEY,
+                    warehouse_id BINARY(16),
+                    product_id BINARY(16),
+                    quantity INT,
+                    reserved INT,
+                    minimum_stock INT
+                )
+                """);
+        jdbc.execute("""
                 CREATE TABLE stock_movements (
                     id BINARY(16) PRIMARY KEY,
                     warehouse_id BINARY(16),

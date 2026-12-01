@@ -36,5 +36,5 @@ public interface ReceivablesQueryGateway {
             UUID customerId, UUID invoiceId, int page, int size);
 
     List<AccountsReceivableRow> findAccountsReceivableForReport(UUID customerId,
-            boolean overdueOnly, LocalDate dateFrom, LocalDate dateTo);
+            boolean overdueOnly);
 }

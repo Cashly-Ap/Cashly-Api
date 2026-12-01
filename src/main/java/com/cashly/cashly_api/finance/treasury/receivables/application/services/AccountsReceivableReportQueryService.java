@@ -2,7 +2,6 @@ package com.cashly.cashly_api.finance.treasury.receivables.application.services;
 import com.cashly.cashly_api.finance.treasury.receivables.application.ports.in.AccountsReceivableReportQuery;
 import com.cashly.cashly_api.finance.treasury.receivables.application.ports.in.AccountsReceivableReportSnapshot;
 import com.cashly.cashly_api.finance.treasury.receivables.application.ports.out.ReceivablesQueryGateway;
-import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 public class AccountsReceivableReportQueryService
@@ -13,9 +12,8 @@ public class AccountsReceivableReportQueryService
         this.query = query;
     }
     public List<AccountsReceivableReportSnapshot> find(UUID customerId,
-            boolean overdueOnly, LocalDate dateFrom, LocalDate dateTo) {
-        return query.findAccountsReceivableForReport(customerId, overdueOnly,
-                dateFrom, dateTo)
+            boolean overdueOnly) {
+        return query.findAccountsReceivableForReport(customerId, overdueOnly)
                 .stream()
                 .map(row -> new AccountsReceivableReportSnapshot(
                         row.customerId(), row.customerName(), row.rif(),

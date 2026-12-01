@@ -118,7 +118,7 @@ class ManualStockConcurrencyIT {
                                                         new StockExitRequest(
                                                                 List.of(new StockBatchItem(
                                                                         productId,
-                                                                        REQUESTED_QUANTITY,
+                                                                        REQUESTED_QUANTITY, null,
                                                                         "Exit")))));
                                 return null;
                             } catch (Throwable failure) {
@@ -160,8 +160,8 @@ class ManualStockConcurrencyIT {
                                 warehouseId,
                                 new StockEntryRequest(List.of(
                                         new StockBatchItem(productId,
-                                                REQUESTED_QUANTITY, "Entry"),
-                                        new StockBatchItem(missingProductId, java.math.BigDecimal.ONE,
+                                                REQUESTED_QUANTITY, null, "Entry"),
+                                        new StockBatchItem(missingProductId, java.math.BigDecimal.ONE, null,
                                                 "Missing"))))));
         assertEquals(0, INITIAL_QUANTITY.compareTo(
                 persistedStocks

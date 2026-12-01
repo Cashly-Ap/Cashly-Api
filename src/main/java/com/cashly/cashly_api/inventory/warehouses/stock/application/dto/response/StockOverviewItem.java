@@ -6,5 +6,5 @@ public record StockOverviewItem(String id, String warehouseId,
         String warehouseName, String productId, String productCode,
         String productName, String categoryId, String categoryName,
         boolean composite, BigDecimal quantity, BigDecimal reserved,
-        BigDecimal available) {
+        BigDecimal minimumStock, BigDecimal available) {
 }

@@ -8,6 +8,8 @@ import com.cashly.cashly_api.inventory.warehouses.management.application.create.
 import com.cashly.cashly_api.inventory.warehouses.management.application.delete.use_case.DeleteWarehouseUseCase;
 import com.cashly.cashly_api.inventory.warehouses.stock.application.movements.use_case.GetStockMovementsUseCase;
 import com.cashly.cashly_api.inventory.warehouses.stock.application.queries.use_case.GetWarehouseStockUseCase;
+import com.cashly.cashly_api.inventory.warehouses.stock.application.minimum.use_case.UpdateMinimumStockUseCase;
+import com.cashly.cashly_api.catalog.products.application.ports.in.StockCatalogQuery;
 import com.cashly.cashly_api.inventory.warehouses.management.application.queries.use_case.GetWarehouseUseCase;
 import com.cashly.cashly_api.inventory.warehouses.management.application.queries.use_case.ListWarehousesUseCase;
 import com.cashly.cashly_api.inventory.warehouses.stock.application.adjustment.use_case.StockAdjustmentUseCase;
@@ -116,6 +118,14 @@ public class WarehouseConfig {
             StockCatalogGateway catalog) {
         return new GetWarehouseStockUseCase(warehouseRepository,
                 warehouseStockRepository, catalog);
+    }
+
+    @Bean
+    public UpdateMinimumStockUseCase updateMinimumStockUseCase(
+            WarehouseStockRepository warehouseStockRepository,
+            StockCatalogQuery productCatalog) {
+        return new UpdateMinimumStockUseCase(warehouseStockRepository,
+                productCatalog);
     }
 
     @Bean

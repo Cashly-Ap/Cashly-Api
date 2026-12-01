@@ -72,7 +72,7 @@ class StockEntryUseCaseTest {
         stock.addStock(BigDecimal.TEN);
 
         StockEntryRequest request = new StockEntryRequest(
-                List.of(new StockBatchItem(productId, new BigDecimal("5"), "Restock")));
+                List.of(new StockBatchItem(productId, new BigDecimal("5"), null, "Restock")));
 
         when(warehouseRepository.findById(warehouseId))
                 .thenReturn(Optional.of(warehouse));
@@ -119,7 +119,7 @@ class StockEntryUseCaseTest {
     @DisplayName("throws WarehouseNotFoundException when warehouse not found")
     void shouldThrowWhenWarehouseNotFound() {
         StockEntryRequest request = new StockEntryRequest(
-                List.of(new StockBatchItem(productId, new BigDecimal("5"), null)));
+                List.of(new StockBatchItem(productId, new BigDecimal("5"), null, null)));
 
         when(warehouseRepository.findById(warehouseId))
                 .thenReturn(Optional.empty());
@@ -133,7 +133,7 @@ class StockEntryUseCaseTest {
     void shouldThrowWhenWarehouseNotActive() {
         Warehouse warehouse = buildInactiveWarehouse(warehouseId);
         StockEntryRequest request = new StockEntryRequest(
-                List.of(new StockBatchItem(productId, new BigDecimal("5"), null)));
+                List.of(new StockBatchItem(productId, new BigDecimal("5"), null, null)));
 
         when(warehouseRepository.findById(warehouseId))
                 .thenReturn(Optional.of(warehouse));
@@ -147,7 +147,7 @@ class StockEntryUseCaseTest {
     void shouldThrowWhenProductNotFound() {
         Warehouse warehouse = buildActiveWarehouse(warehouseId);
         StockEntryRequest request = new StockEntryRequest(
-                List.of(new StockBatchItem(productId, new BigDecimal("5"), null)));
+                List.of(new StockBatchItem(productId, new BigDecimal("5"), null, null)));
 
         when(warehouseRepository.findById(warehouseId))
                 .thenReturn(Optional.of(warehouse));
@@ -177,7 +177,7 @@ class StockEntryUseCaseTest {
         componentStock.addStock(new BigDecimal("100"));
 
         StockEntryRequest request = new StockEntryRequest(
-                List.of(new StockBatchItem(productId, new BigDecimal("3"), "Composite entry")));
+                List.of(new StockBatchItem(productId, new BigDecimal("3"), null, "Composite entry")));
 
         when(warehouseRepository.findById(warehouseId))
                 .thenReturn(Optional.of(warehouse));
@@ -238,7 +238,7 @@ class StockEntryUseCaseTest {
         componentStock.addStock(BigDecimal.ONE);
 
         StockEntryRequest request = new StockEntryRequest(
-                List.of(new StockBatchItem(productId, new BigDecimal("3"), null)));
+                List.of(new StockBatchItem(productId, new BigDecimal("3"), null, null)));
 
         when(warehouseRepository.findById(warehouseId))
                 .thenReturn(Optional.of(warehouse));

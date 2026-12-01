@@ -65,7 +65,7 @@ public class CreateProductUseCase {
         Product product = Product.create(code, request.name(),
                 request.description(), request.categoryId(),
                 Boolean.TRUE.equals(request.composite()),
-                request.purchasePrice());
+                request.purchasePrice(), request.taxRate());
 
         product.setProductPrices(productPrices);
 

@@ -41,6 +41,40 @@ public interface SpringDataProductRepository
             @Param("active") Boolean active,
             @Param("composite") Boolean composite, Pageable pageable);
 
+    @Query(value = """
+            SELECT p.* FROM products p
+            WHERE (:search IS NULL
+                   OR LOWER(p.name) LIKE LOWER(CONCAT('%', :search, '%'))
+                   OR LOWER(p.code) LIKE LOWER(CONCAT('%', :search, '%')))
+            AND (:categoryId IS NULL OR p.category_id = :categoryId)
+            AND (:active IS NULL OR p.active = :active)
+            AND (:composite IS NULL OR p.composite = :composite)
+            AND EXISTS (
+                SELECT 1 FROM warehouse_stock ws
+                WHERE ws.product_id = p.id
+                  AND ws.minimum_stock > 0
+                  AND ws.quantity <= ws.minimum_stock
+            )
+            """, countQuery = """
+            SELECT COUNT(*) FROM products p
+            WHERE (:search IS NULL
+                   OR LOWER(p.name) LIKE LOWER(CONCAT('%', :search, '%'))
+                   OR LOWER(p.code) LIKE LOWER(CONCAT('%', :search, '%')))
+            AND (:categoryId IS NULL OR p.category_id = :categoryId)
+            AND (:active IS NULL OR p.active = :active)
+            AND (:composite IS NULL OR p.composite = :composite)
+            AND EXISTS (
+                SELECT 1 FROM warehouse_stock ws
+                WHERE ws.product_id = p.id
+                  AND ws.minimum_stock > 0
+                  AND ws.quantity <= ws.minimum_stock
+            )
+            """, nativeQuery = true)
+    Page<ProductEntity> findAllLowStock(@Param("search") String search,
+            @Param("categoryId") UUID categoryId,
+            @Param("active") Boolean active,
+            @Param("composite") Boolean composite, Pageable pageable);
+
     @Query("""
             SELECT DISTINCT p FROM ProductEntity p
             LEFT JOIN FETCH p.components

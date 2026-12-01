@@ -13,6 +13,10 @@ public interface ProductRepository {
     boolean existsByCode(String code);
     boolean existsByCodeAndIdNot(String code, UUID id);
     boolean existsByCategoryId(UUID categoryId);
+    PageResponse<Product> findAllLowStock(String search, UUID categoryId,
+            Boolean active, Boolean composite, int page, int size,
+            String orderBy, String orderDir);
+
     PageResponse<Product> findAllWithFilters(String search, UUID categoryId,
             Boolean active, Boolean composite, int page, int size,
             String orderBy, String orderDir);

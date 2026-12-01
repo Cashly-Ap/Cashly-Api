@@ -92,6 +92,9 @@ public class StockEntryUseCase {
 
         BigDecimal prevQty = stock.getQuantity();
         stock.addStock(item.quantity());
+        if (item.minimumStock() != null) {
+            stock.setMinimumStock(item.minimumStock());
+        }
         WarehouseStock savedStock = warehouseStockRepository.save(stock);
 
         StockMovement movement = StockMovement.createWithReference(warehouseId,
@@ -147,6 +150,9 @@ public class StockEntryUseCase {
 
         BigDecimal prevQty = stock.getQuantity();
         stock.addStock(item.quantity());
+        if (item.minimumStock() != null) {
+            stock.setMinimumStock(item.minimumStock());
+        }
         WarehouseStock savedStock = warehouseStockRepository.save(stock);
 
         StockMovement movement = StockMovement.createWithReference(warehouseId,

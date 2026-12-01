@@ -163,7 +163,7 @@ public class JdbcStockOverviewQueryAdapter
                         SELECT ws.id, w.id AS warehouse_id, w.name AS warehouse_name,
                           p.id AS product_id, p.code AS product_code, p.name AS product_name,
                           c.id AS category_id, c.name AS category_name, p.composite,
-                          ws.quantity, ws.reserved, (ws.quantity - ws.reserved) AS available
+                          ws.quantity, ws.reserved, ws.minimum_stock, (ws.quantity - ws.reserved) AS available
                         """
                         + FROM_STOCK + where
                         + " ORDER BY w.name, p.name, p.code, ws.id"
@@ -180,6 +180,7 @@ public class JdbcStockOverviewQueryAdapter
                         row.getBoolean("composite"),
                         row.getBigDecimal("quantity"),
                         row.getBigDecimal("reserved"),
+                        row.getBigDecimal("minimum_stock"),
                         row.getBigDecimal("available")));
     }
 
