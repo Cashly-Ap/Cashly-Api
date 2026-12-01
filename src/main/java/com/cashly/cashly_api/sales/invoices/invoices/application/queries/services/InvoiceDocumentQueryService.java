@@ -24,7 +24,10 @@ public class InvoiceDocumentQueryService implements InvoiceDocumentQuery {
         return new InvoiceDocumentSnapshot(invoice.id(),
                 invoice.invoiceNumber(), invoice.customerName(),
                 invoice.customerRif(), invoice.orderNumber(), invoice.status(),
-                invoice.notes(), invoice.cancelledReason(), invoice.createdAt(),
+                invoice.notes(), invoice.cancelledReason(),
+                invoice.issueDate() != null
+                        ? invoice.issueDate().atStartOfDay()
+                        : null,
                 invoice.subtotal(), invoice.paymentType(), invoice.total(),
                 invoice.lines().stream()
                         .map(line -> new InvoiceDocumentSnapshot.Line(

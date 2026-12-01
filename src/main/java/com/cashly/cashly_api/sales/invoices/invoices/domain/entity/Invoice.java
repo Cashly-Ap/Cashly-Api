@@ -11,6 +11,7 @@ import com.cashly.cashly_api.sales.invoices.invoices.domain.valueobjects.Invoice
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -220,10 +221,24 @@ public class Invoice {
     }
 
     public void confirm() {
+        confirm(null, null);
+    }
+
+    public void confirm(LocalDate issueDate, LocalDate dueDate) {
         if (this.status != InvoiceStatus.DRAFT) {
             throw new IllegalStateException(
                     "Only DRAFT invoices can be confirmed");
         }
+        LocalDate effectiveIssue = issueDate != null
+                ? issueDate
+                : LocalDate.now();
+        long termDays = this.issueDate != null && this.dueDate != null
+                ? ChronoUnit.DAYS.between(this.issueDate, this.dueDate)
+                : 0;
+        this.issueDate = effectiveIssue;
+        this.dueDate = dueDate != null
+                ? dueDate
+                : effectiveIssue.plusDays(Math.max(termDays, 0));
         if (this.paymentType == PaymentType.CASH) {
             this.status = InvoiceStatus.PAID;
         } else {

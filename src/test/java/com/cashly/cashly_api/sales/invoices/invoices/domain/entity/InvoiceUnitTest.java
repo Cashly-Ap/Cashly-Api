@@ -83,6 +83,38 @@ class InvoiceUnitTest {
     }
 
     @Test
+    void should_DateInvoiceAtConfirmation_When_DraftIsConfirmed() {
+        LocalDate draftIssueDate = LocalDate.of(2026, 3, 1);
+        LocalDate draftDueDate = draftIssueDate.plusDays(30);
+        Invoice invoice = Invoice.create(INVOICE_NUMBER, CUSTOMER_ID,
+                CUSTOMER_NAME, CUSTOMER_RIF, CREATED_BY, CREATED_BY_NAME, null,
+                null, List.of(), List.of(), PaymentType.CREDIT, null,
+                validLines, draftIssueDate, draftDueDate);
+
+        invoice.confirm();
+
+        LocalDate today = LocalDate.now();
+        assertEquals(today, invoice.getIssueDate());
+        assertEquals(today.plusDays(30), invoice.getDueDate());
+        assertEquals(InvoiceStatus.PENDING_PAYMENT, invoice.getStatus());
+    }
+
+    @Test
+    void should_PreserveExplicitDates_When_IssuedFromConversion() {
+        LocalDate issueDate = LocalDate.of(2026, 3, 1);
+        LocalDate dueDate = issueDate.plusDays(15);
+        Invoice invoice = Invoice.create(INVOICE_NUMBER, CUSTOMER_ID,
+                CUSTOMER_NAME, CUSTOMER_RIF, CREATED_BY, CREATED_BY_NAME, null,
+                null, List.of(), List.of(), PaymentType.CREDIT, null,
+                validLines, issueDate, dueDate);
+
+        invoice.confirm(issueDate, dueDate);
+
+        assertEquals(issueDate, invoice.getIssueDate());
+        assertEquals(dueDate, invoice.getDueDate());
+    }
+
+    @Test
     void should_CreateInvoice_When_LinkedToOrder() {
         UUID orderId = UUID.randomUUID();
         String orderNumber = "ORD-2026-00001";

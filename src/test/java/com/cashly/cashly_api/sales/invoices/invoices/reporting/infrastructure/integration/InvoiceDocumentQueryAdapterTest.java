@@ -46,7 +46,7 @@ class InvoiceDocumentQueryAdapterTest {
         assertEquals("CANCELLED", result.status());
         assertEquals("Notes", result.notes());
         assertEquals("Reason", result.cancelledReason());
-        assertEquals(date, result.createdAt());
+        assertEquals(date.toLocalDate().atStartOfDay(), result.createdAt());
         assertEquals(source.subtotal(), result.subtotal());
         assertEquals("CREDIT", result.paymentType());
         assertEquals(source.total(), result.total());

@@ -11,6 +11,7 @@ import com.cashly.cashly_api.sales.invoices.invoices.domain.valueobjects.Invoice
 import com.cashly.cashly_api.sales.invoices.invoices.domain.valueobjects.PaymentType;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.time.LocalDate;
 import java.util.UUID;
 
 @Service
@@ -37,6 +38,13 @@ public class IssueInvoiceService {
     @Transactional
     public Invoice issue(Invoice invoice, IssueInvoiceCommand command,
             InvoiceOrigin origin, UUID actorId) {
+        return issue(invoice, command, origin, actorId, null, null);
+    }
+
+    @Transactional
+    public Invoice issue(Invoice invoice, IssueInvoiceCommand command,
+            InvoiceOrigin origin, UUID actorId, LocalDate issueDate,
+            LocalDate dueDate) {
         if (invoice.getStatus() != InvoiceStatus.DRAFT) {
             throw new IllegalStateException(
                     "Only DRAFT invoices can be confirmed");
@@ -50,7 +58,7 @@ public class IssueInvoiceService {
             invoices.save(invoice);
         }
         payments.apply(invoice, plan, command, actor);
-        invoice.confirm();
+        invoice.confirm(issueDate, dueDate);
         switch (origin) {
             case QUOTE ->
                 stock.deduct(invoice.getLines().stream().flatMap(line -> line

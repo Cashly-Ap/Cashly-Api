@@ -121,7 +121,7 @@ public class JdbcDashboardQueryAdapter implements DashboardQueryGateway {
                 "SELECT COALESCE(SUM(delta), 0) FROM ("
                         + "  SELECT i.subtotal AS delta FROM invoices i"
                         + "   WHERE i.status NOT IN ('CANCELLED', 'DRAFT')"
-                        + "     AND i.created_at >= ? AND i.created_at < ?"
+                        + "     AND i.issue_date >= ? AND i.issue_date < ?"
                         + "  UNION ALL"
                         + "  SELECT -cn.amount FROM credit_notes cn"
                         + "   WHERE cn.created_at >= ? AND cn.created_at < ?"
@@ -132,7 +132,7 @@ public class JdbcDashboardQueryAdapter implements DashboardQueryGateway {
                         + "  SELECT dn.amount FROM debit_notes dn"
                         + "   WHERE dn.created_at >= ? AND dn.created_at < ?"
                         + ") t",
-                BigDecimal.class, start.atStartOfDay(), end.atStartOfDay(),
+                BigDecimal.class, start, end,
                 start.atStartOfDay(), end.atStartOfDay(),
                 start.atStartOfDay(), end.atStartOfDay(),
                 start.atStartOfDay(), end.atStartOfDay());
@@ -175,10 +175,10 @@ public class JdbcDashboardQueryAdapter implements DashboardQueryGateway {
         SalesWindow window = salesWindow(normalized, LocalDate.now());
         Map<String, BigDecimal> totals = new HashMap<>();
         String sql = "SELECT bucket, COALESCE(SUM(delta), 0) AS total FROM ("
-                + " SELECT " + bucket(normalized, "i.created_at")
+                + " SELECT " + bucket(normalized, "i.issue_date")
                 + " AS bucket, i.subtotal AS delta FROM invoices i"
                 + " WHERE i.status NOT IN ('CANCELLED', 'DRAFT')"
-                + " AND i.created_at >= ? AND i.created_at < ?"
+                + " AND i.issue_date >= ? AND i.issue_date < ?"
                 + " UNION ALL SELECT " + bucket(normalized, "cn.created_at")
                 + " AS bucket, -cn.amount AS delta FROM credit_notes cn"
                 + " WHERE cn.created_at >= ? AND cn.created_at < ?"
@@ -193,7 +193,7 @@ public class JdbcDashboardQueryAdapter implements DashboardQueryGateway {
                 (org.springframework.jdbc.core.RowCallbackHandler) rs -> totals
                         .put(rs.getString("bucket"),
                                 rs.getBigDecimal("total")),
-                window.start().atStartOfDay(), window.end().atStartOfDay(),
+                window.start(), window.end(),
                 window.start().atStartOfDay(), window.end().atStartOfDay(),
                 window.start().atStartOfDay(), window.end().atStartOfDay(),
                 window.start().atStartOfDay(), window.end().atStartOfDay());

@@ -77,7 +77,7 @@ public class QuoteInvoiceCreationService implements QuoteInvoiceCreationApi {
                 new IssueInvoiceCommand(command.confirmationPassword(),
                         command.useBalance(), command.balanceAmount(),
                         command.paymentMethodId()),
-                InvoiceOrigin.QUOTE, actorId);
+                InvoiceOrigin.QUOTE, actorId, issueDate, dueDate);
         return new CreatedInvoice(saved.getId().value(),
                 saved.getInvoiceNumber().value());
     }

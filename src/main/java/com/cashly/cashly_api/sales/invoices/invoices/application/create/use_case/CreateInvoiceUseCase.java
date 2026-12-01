@@ -161,7 +161,8 @@ public class CreateInvoiceUseCase {
                     new IssueInvoiceCommand(request.confirmationPassword(),
                             request.useBalance(), request.balanceAmount(),
                             request.paymentMethodId()),
-                    InvoiceOrigin.CONFIRMED_ORDER, authenticatedUserId);
+                    InvoiceOrigin.CONFIRMED_ORDER, authenticatedUserId,
+                    issueDate, dueDate);
         } else {
             saved = invoices.save(invoice);
         }
