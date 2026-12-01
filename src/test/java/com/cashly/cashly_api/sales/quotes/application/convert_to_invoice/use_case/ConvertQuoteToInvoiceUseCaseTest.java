@@ -93,8 +93,7 @@ class ConvertQuoteToInvoiceUseCaseTest {
         var issuance = new IssueInvoiceService(invoiceRepository, actors,
                 authorizationService, mock(InvoicePaymentService.class),
                 mock(com.cashly.cashly_api.sales.invoices.invoices.application.ports.out.InventoryGateway.class),
-                stock,
-                mock(com.cashly.cashly_api.sales.invoices.invoices.application.ports.out.CashRegisterGateway.class));
+                stock);
         useCase = new ConvertQuoteToInvoiceUseCase(quoteRepository,
                 new com.cashly.cashly_api.sales.quotes.infrastructure.integration.LocalInvoiceCreationGateway(
                         new com.cashly.cashly_api.sales.invoices.invoices.application.create.from_quote.services.QuoteInvoiceCreationService(

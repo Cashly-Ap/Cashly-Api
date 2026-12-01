@@ -18,7 +18,7 @@ class ReportingOwnershipTest {
             Path.of("src/test/java/com/cashly/cashly_api"));
     private static final Set<String> OWNERS = Set.of("invoices", "orders",
             "quotes", "purchases", "products", "warehouses", "payments",
-            "receivables", "payables", "cash_register");
+            "receivables", "payables");
     private static final Set<String> DOCUMENT_OWNERS = Set.of("invoices",
             "orders", "quotes", "purchases", "products", "warehouses",
             "payments", "receivables", "payables");
@@ -121,8 +121,7 @@ class ReportingOwnershipTest {
                 "warehouses/reporting/infrastructure/excel/StockExcelGenerator.java",
                 "payments/reporting/infrastructure/web/PaymentReportsController.java",
                 "shared/infrastructure/pdf/PdfBranding.java",
-                "shared/infrastructure/pdf/PdfStatusColorsTest.java",
-                "cash_register/reporting/application/get_summary/GetSummary.java")
+                "shared/infrastructure/pdf/PdfStatusColorsTest.java")
                 .stream().map(Path::of).allMatch(this::hasReportingOwner))
                 .isTrue();
     }

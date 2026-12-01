@@ -1,6 +1,5 @@
 package com.cashly.cashly_api.finance.treasury.payments.collection.application.services;
 import com.cashly.cashly_api.finance.treasury.payments.collection.application.ports.in.CashInvoiceSettlement;
-import com.cashly.cashly_api.finance.treasury.payments.collection.application.ports.out.CashRegisterGateway;
 import com.cashly.cashly_api.finance.treasury.payments.collection.domain.entity.Payment;
 import com.cashly.cashly_api.finance.treasury.payments.collection.domain.entity.PaymentAllocation;
 import com.cashly.cashly_api.finance.treasury.payments.collection.domain.repository.PaymentRepository;
@@ -12,13 +11,10 @@ import org.springframework.transaction.annotation.Transactional;
 public class CashInvoiceSettlementService implements CashInvoiceSettlement {
     private final PaymentRepository payments;
     private final PaymentAllocationRepository allocations;
-    private final CashRegisterGateway cashRegister;
     public CashInvoiceSettlementService(PaymentRepository payments,
-            PaymentAllocationRepository allocations,
-            CashRegisterGateway cashRegister) {
+            PaymentAllocationRepository allocations) {
         this.payments = payments;
         this.allocations = allocations;
-        this.cashRegister = cashRegister;
     }
     @Transactional
     public void settle(Command command) {
@@ -30,10 +26,6 @@ public class CashInvoiceSettlementService implements CashInvoiceSettlement {
                 "Pago de factura " + command.invoiceNumber(), command.actorId(),
                 command.actorName(), PaymentStatus.APPLIED);
         var savedPayment = payments.save(payment);
-        cashRegister.recordPayment(new CashRegisterGateway.PaymentEntry(
-                savedPayment.getAmount(), savedPayment.getPaymentMethodId(),
-                savedPayment.getNotes(), savedPayment.getId().value(),
-                command.actorId(), command.actorName()));
         allocations.save(PaymentAllocation.create(savedPayment.getId().value(),
                 command.invoiceId(), command.amount()));
         payment.apply(command.amount());

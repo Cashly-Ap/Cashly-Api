@@ -4,7 +4,6 @@ import com.cashly.cashly_api.platform.notifications.application.ports.in.Activit
 
 import com.cashly.cashly_api.platform.notifications.application.ports.in.ActivityNotificationRecorder;
 
-import com.cashly.cashly_api.finance.treasury.payments.collection.application.ports.out.CashRegisterGateway;
 import com.cashly.cashly_api.finance.treasury.payments.collection.application.ports.out.PaymentCustomerGateway;
 import com.cashly.cashly_api.finance.treasury.payments.collection.application.ports.out.PaymentInvoiceGateway;
 import com.cashly.cashly_api.finance.treasury.payments.collection.application.pay_invoice.request.PayInvoiceRequest;
@@ -29,14 +28,12 @@ public class PayInvoiceUseCase {
     private final PaymentAllocationRepository allocationRepository;
     private final PaymentInvoiceGateway invoices;
     private final PaymentCustomerGateway customers;
-    private final CashRegisterGateway cashRegister;
 
     private final ActivityNotificationRecorder activityNotifications;
 
     public PayInvoiceUseCase(PaymentRepository paymentRepository,
             PaymentAllocationRepository allocationRepository,
             PaymentInvoiceGateway invoices, PaymentCustomerGateway customers,
-            CashRegisterGateway cashRegister,
             ActivityNotificationRecorder activityNotifications) {
         this.activityNotifications = activityNotifications != null
                 ? activityNotifications
@@ -45,7 +42,6 @@ public class PayInvoiceUseCase {
         this.allocationRepository = allocationRepository;
         this.invoices = invoices;
         this.customers = customers;
-        this.cashRegister = cashRegister;
     }
 
     @Transactional
@@ -82,10 +78,6 @@ public class PayInvoiceUseCase {
             throw new IllegalArgumentException(
                     "Payment method is required when payment amount is greater than zero");
         }
-        if (paymentAmount.compareTo(BigDecimal.ZERO) > 0) {
-            cashRegister.requireOpenRegister();
-        }
-
         if (balanceUsed.compareTo(BigDecimal.ZERO) > 0) {
             customers.consumeInvoiceBalance(
                     new PaymentCustomerGateway.BalanceConsumption(
@@ -107,13 +99,6 @@ public class PayInvoiceUseCase {
                     authenticatedUserName, PaymentStatus.APPLIED);
 
             Payment saved = paymentRepository.save(payment);
-            cashRegister.recordMovement(new CashRegisterGateway.Movement(
-                    CashRegisterGateway.Direction.IN,
-                    CashRegisterGateway.Type.PAYMENT,
-                    new CashRegisterGateway.PaymentEntry(saved.getAmount(),
-                            saved.getPaymentMethodId(), saved.getNotes(),
-                            saved.getId().value(), authenticatedUserId,
-                            authenticatedUserName)));
 
             PaymentAllocation allocation = PaymentAllocation
                     .create(saved.getId().value(), invoiceId, paymentAmount);

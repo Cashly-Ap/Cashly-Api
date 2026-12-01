@@ -149,8 +149,7 @@ class CreateInvoiceUseCaseTest {
                 new IssueInvoiceService(invoiceRepository, actors,
                         authorizationService, mock(InvoicePaymentService.class),
                         mock(com.cashly.cashly_api.sales.invoices.invoices.application.ports.out.InventoryGateway.class),
-                        mock(com.cashly.cashly_api.sales.invoices.invoices.application.ports.out.StockDeductionGateway.class),
-                        mock(com.cashly.cashly_api.sales.invoices.invoices.application.ports.out.CashRegisterGateway.class)),
+                        mock(com.cashly.cashly_api.sales.invoices.invoices.application.ports.out.StockDeductionGateway.class)),
                 quoteGateway, activityNotifications);
     }
 

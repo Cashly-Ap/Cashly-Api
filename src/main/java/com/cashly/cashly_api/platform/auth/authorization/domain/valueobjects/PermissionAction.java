@@ -20,8 +20,6 @@ public enum PermissionAction {
     RECORD_EXIT,
     REPORT_STOCK,
     REPORT_MOVEMENTS,
-    CASH_HISTORY,
-    REPORT_CASH_REGISTER,
     OPEN,
     CLOSE,
     VIEW_DEBT,

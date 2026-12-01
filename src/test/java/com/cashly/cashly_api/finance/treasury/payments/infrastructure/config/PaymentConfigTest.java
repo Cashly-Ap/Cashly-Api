@@ -1,6 +1,5 @@
 package com.cashly.cashly_api.finance.treasury.payments.infrastructure.config;
 
-import com.cashly.cashly_api.finance.treasury.payments.collection.application.ports.out.CashRegisterGateway;
 import com.cashly.cashly_api.finance.treasury.payments.collection.application.ports.out.PaymentActorGateway;
 import com.cashly.cashly_api.finance.treasury.payments.collection.application.ports.out.PaymentCustomerGateway;
 import com.cashly.cashly_api.finance.treasury.payments.collection.application.create.use_case.CreatePaymentUseCase;
@@ -30,8 +29,6 @@ class PaymentConfigTest {
     private PaymentCustomerGateway customerGateway;
     @Mock
     private PaymentActorGateway actorGateway;
-    @Mock
-    private CashRegisterGateway cashRegisterGateway;
 
     @Test
     void should_CreateCreatePaymentUseCase() {
@@ -39,7 +36,7 @@ class PaymentConfigTest {
 
         CreatePaymentUseCase useCase = config.createPaymentUseCase(
                 paymentRepository, customerGateway, actorGateway,
-                cashRegisterGateway, org.mockito.Mockito.mock(com.cashly.cashly_api.platform.notifications.application.ports.in.ActivityNotificationRecorder.class));
+                org.mockito.Mockito.mock(com.cashly.cashly_api.platform.notifications.application.ports.in.ActivityNotificationRecorder.class));
 
         assertNotNull(useCase);
     }

@@ -17,7 +17,6 @@ import com.cashly.cashly_api.finance.treasury.payments.credit.application.ports.
 import com.cashly.cashly_api.finance.treasury.payments.credit.application.ports.out.InvoiceCreditLedgerGateway;
 import com.cashly.cashly_api.finance.treasury.payments.credit.application.ports.out.CreditNoteLedgerGateway;
 import com.cashly.cashly_api.finance.treasury.payments.credit.application.ports.out.DebitNoteLedgerGateway;
-import com.cashly.cashly_api.finance.treasury.payments.collection.application.ports.out.CashRegisterGateway;
 import com.cashly.cashly_api.finance.treasury.payments.collection.application.ports.out.PaymentActorGateway;
 import com.cashly.cashly_api.finance.treasury.payments.collection.application.ports.out.PaymentCustomerGateway;
 import com.cashly.cashly_api.finance.treasury.payments.collection.application.ports.out.PaymentInvoiceGateway;
@@ -35,10 +34,9 @@ public class PaymentConfig {
             PaymentRepository paymentRepository,
             PaymentCustomerGateway customerGateway,
             PaymentActorGateway actorGateway,
-            CashRegisterGateway cashRegisterGateway,
             ActivityNotificationRecorder activityNotifications) {
         return new CreatePaymentUseCase(paymentRepository, customerGateway,
-                actorGateway, cashRegisterGateway, activityNotifications);
+                actorGateway, activityNotifications);
     }
 
     @Bean
@@ -83,11 +81,10 @@ public class PaymentConfig {
             PaymentAllocationRepository paymentAllocationRepository,
             PaymentInvoiceGateway invoiceGateway,
             PaymentCustomerGateway customerGateway,
-            CashRegisterGateway cashRegisterGateway,
             ActivityNotificationRecorder activityNotifications) {
         return new PayInvoiceUseCase(paymentRepository,
                 paymentAllocationRepository, invoiceGateway, customerGateway,
-                cashRegisterGateway, activityNotifications);
+                activityNotifications);
     }
 
     @Bean
@@ -96,13 +93,11 @@ public class PaymentConfig {
             PaymentAllocationRepository paymentAllocationRepository,
             PaymentInvoiceGateway invoiceGateway,
             PaymentCustomerGateway customerGateway,
-            CashRegisterGateway cashRegisterGateway,
             PaymentAllocationService paymentAllocationService,
             ActivityNotificationRecorder activityNotifications) {
         return new PayAllCustomerDebtUseCase(paymentRepository,
                 paymentAllocationRepository, invoiceGateway, customerGateway,
-                cashRegisterGateway, paymentAllocationService,
-                activityNotifications);
+                paymentAllocationService, activityNotifications);
     }
 
     @Bean
@@ -111,13 +106,11 @@ public class PaymentConfig {
             PaymentAllocationRepository paymentAllocationRepository,
             PaymentInvoiceGateway invoiceGateway,
             PaymentCustomerGateway customerGateway,
-            CashRegisterGateway cashRegisterGateway,
             PaymentAllocationService paymentAllocationService,
             ActivityNotificationRecorder activityNotifications) {
         return new PayPartialDebtUseCase(paymentRepository,
                 paymentAllocationRepository, invoiceGateway, customerGateway,
-                cashRegisterGateway, paymentAllocationService,
-                activityNotifications);
+                paymentAllocationService, activityNotifications);
     }
 
     @Bean
@@ -125,13 +118,11 @@ public class PaymentConfig {
             PaymentRepository paymentRepository,
             PaymentAllocationRepository allocationRepository,
             PaymentInvoiceGateway invoiceGateway,
-            CashRegisterGateway cashRegisterGateway,
             PaymentAllocationService paymentAllocationService,
             ActivityNotificationRecorder activityNotifications) {
         return new ApprovePaymentUseCase(paymentRepository,
                 allocationRepository, invoiceGateway,
-                cashRegisterGateway, paymentAllocationService,
-                activityNotifications);
+                paymentAllocationService, activityNotifications);
     }
 
     @Bean

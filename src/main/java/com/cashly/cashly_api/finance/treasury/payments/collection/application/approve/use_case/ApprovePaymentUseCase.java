@@ -4,7 +4,6 @@ import com.cashly.cashly_api.platform.notifications.application.ports.in.Activit
 
 import com.cashly.cashly_api.platform.notifications.application.ports.in.ActivityNotificationRecorder;
 
-import com.cashly.cashly_api.finance.treasury.payments.collection.application.ports.out.CashRegisterGateway;
 import com.cashly.cashly_api.finance.treasury.payments.collection.application.ports.out.PaymentInvoiceGateway;
 import com.cashly.cashly_api.finance.treasury.payments.collection.application.approve.request.ApprovePaymentRequest;
 import com.cashly.cashly_api.finance.treasury.payments.collection.application.dto.response.PaymentResponse;
@@ -28,7 +27,6 @@ public class ApprovePaymentUseCase {
     private final PaymentRepository paymentRepository;
     private final PaymentAllocationRepository allocationRepository;
     private final PaymentInvoiceGateway invoices;
-    private final CashRegisterGateway cashRegister;
     private final PaymentAllocationService paymentAllocationService;
 
     private final ActivityNotificationRecorder activityNotifications;
@@ -36,7 +34,6 @@ public class ApprovePaymentUseCase {
     public ApprovePaymentUseCase(PaymentRepository paymentRepository,
             PaymentAllocationRepository allocationRepository,
             PaymentInvoiceGateway invoices,
-            CashRegisterGateway cashRegister,
             PaymentAllocationService paymentAllocationService,
             ActivityNotificationRecorder activityNotifications) {
         this.activityNotifications = activityNotifications != null
@@ -45,7 +42,6 @@ public class ApprovePaymentUseCase {
         this.paymentRepository = paymentRepository;
         this.allocationRepository = allocationRepository;
         this.invoices = invoices;
-        this.cashRegister = cashRegister;
         this.paymentAllocationService = paymentAllocationService;
     }
 
@@ -57,18 +53,11 @@ public class ApprovePaymentUseCase {
                 .orElseThrow(() -> new IllegalArgumentException(
                         "Payment not found: " + id));
 
-        cashRegister.requireOpenRegister();
         payment.approve(request.reason(), userId, userName);
 
         applyToUnpaidInvoicesOldestFirst(payment);
 
         Payment saved = paymentRepository.save(payment);
-        cashRegister.recordMovement(new CashRegisterGateway.Movement(
-                CashRegisterGateway.Direction.IN,
-                CashRegisterGateway.Type.PAYMENT,
-                new CashRegisterGateway.PaymentEntry(saved.getAmount(),
-                        saved.getPaymentMethodId(), saved.getNotes(), id,
-                        userId, userName)));
         activityNotifications.record(ActivityEvent.of("FINANCE_TREASURY_RECEIVABLES",
                 "APPROVE_PAYMENT", "PAYMENT",
                 saved.getId().value(), saved.getPaymentNumber().value(), userId));

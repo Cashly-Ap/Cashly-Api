@@ -1,6 +1,5 @@
 package com.cashly.cashly_api.finance.treasury.payments.collection.application.pay_customer_debt.use_case;
 
-import com.cashly.cashly_api.finance.treasury.payments.collection.application.ports.out.CashRegisterGateway;
 import com.cashly.cashly_api.finance.treasury.payments.collection.application.ports.out.PaymentCustomerGateway;
 import com.cashly.cashly_api.finance.treasury.payments.collection.application.ports.out.PaymentInvoiceGateway;
 import com.cashly.cashly_api.sales.invoices.invoices.domain.entity.Invoice;
@@ -56,9 +55,6 @@ class PayAllCustomerDebtUseCaseTest {
     @Mock
     private PaymentCustomerGateway customerGateway;
 
-    @Mock
-    private CashRegisterGateway cashRegisterGateway;
-
     @Captor
     private ArgumentCaptor<Payment> paymentCaptor;
 
@@ -75,7 +71,7 @@ class PayAllCustomerDebtUseCaseTest {
                 paymentRepository, allocationRepository);
         useCase = new PayAllCustomerDebtUseCase(paymentRepository,
                 allocationRepository, invoiceGateway, customerGateway,
-                cashRegisterGateway, paymentAllocationService, org.mockito.Mockito.mock(com.cashly.cashly_api.platform.notifications.application.ports.in.ActivityNotificationRecorder.class));
+                paymentAllocationService, org.mockito.Mockito.mock(com.cashly.cashly_api.platform.notifications.application.ports.in.ActivityNotificationRecorder.class));
     }
 
     private Invoice unpaidInvoice(UUID id, BigDecimal lineQty,
@@ -132,8 +128,6 @@ class PayAllCustomerDebtUseCaseTest {
         assertEquals(2, savedPayments.size());
         assertEquals(new BigDecimal("500.00"), savedPayments.get(0).getAmount());
         assertEquals(new BigDecimal("300.00"), savedPayments.get(1).getAmount());
-        verify(cashRegisterGateway).recordMovements(
-                org.mockito.ArgumentMatchers.argThat(list -> list.size() == 2));
         verify(invoiceGateway).updateStatuses(
                 org.mockito.ArgumentMatchers.argThat(ids -> ids.contains(invoice1Id)
                         && ids.contains(invoice2Id)),
