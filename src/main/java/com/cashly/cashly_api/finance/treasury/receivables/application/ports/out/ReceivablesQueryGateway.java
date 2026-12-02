@@ -27,7 +27,9 @@ public interface ReceivablesQueryGateway {
     CustomerDebtSummaryResponse findCustomerDebt(UUID customerId);
 
     PageResponse<CustomerInvoiceDebtResponse> findCustomerInvoices(
-            UUID customerId, String search, java.util.List<String> statuses, int page,
+            UUID customerId, String search, java.util.List<String> statuses,
+            String paymentType, String dueStatus, String returnStatus,
+            java.time.LocalDate dateFrom, java.time.LocalDate dateTo, int page,
             int size);
 
     PageResponse<PendingPaymentResponse> findPaymentHistory(String search,

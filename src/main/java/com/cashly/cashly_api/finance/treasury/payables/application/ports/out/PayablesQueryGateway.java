@@ -19,8 +19,10 @@ public interface PayablesQueryGateway {
             int page, int size, String sort, SupplierDebtAction action);
     SupplierDebtSummaryResponse findSupplierDebt(UUID supplierId);
     PageResponse<SupplierPurchaseDebtResponse> findSupplierPurchases(
-            UUID supplierId, String search, String status, int page, int size,
-            boolean includeNonDebt);
+            UUID supplierId, String search, java.util.List<String> statuses,
+            String paymentType, String dueStatus, String returnStatus,
+            java.time.LocalDate dateFrom, java.time.LocalDate dateTo, int page,
+            int size, boolean includeNonDebt);
     PageResponse<PayablePaymentHistoryResponse> findPaymentHistory(
             String search, int page, int size);
     PageResponse<PayablePaymentHistoryResponse> findSupplierPaymentHistory(

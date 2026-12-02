@@ -263,7 +263,8 @@ public class PayablesRepositoryAdapter implements PayablesQueryGateway {
         }
         Object[] row = rows.get(0);
         List<SupplierPurchaseDebtResponse> purchases = findSupplierPurchases(
-                supplierId, null, null, 0, 500, false).content();
+                supplierId, null, null, null, null, null, null, null, 0, 500,
+                false).content();
         BigDecimal totalDebt = number(row[5]);
         BigDecimal creditLimit = number(row[8]);
         BigDecimal balance = number(row[10]);
@@ -278,8 +279,10 @@ public class PayablesRepositoryAdapter implements PayablesQueryGateway {
 
     @Override
     public PageResponse<SupplierPurchaseDebtResponse> findSupplierPurchases(
-            UUID supplierId, String search, String status, int page, int size,
-            boolean includeNonDebt) {
+            UUID supplierId, String search, java.util.List<String> statuses,
+            String paymentType, String dueStatus, String returnStatus,
+            java.time.LocalDate dateFrom, java.time.LocalDate dateTo, int page,
+            int size, boolean includeNonDebt) {
         StringBuilder where = new StringBuilder(" WHERE p.supplier_id = :supplierId ");
         if (!includeNonDebt) {
             where.append(
@@ -290,8 +293,27 @@ public class PayablesRepositoryAdapter implements PayablesQueryGateway {
         if (search != null && !search.isBlank()) {
             where.append(" AND p.purchase_number LIKE :search ");
         }
-        if (status != null && !status.isBlank()) {
-            where.append(" AND p.status = :status ");
+        if (statuses != null && !statuses.isEmpty()) {
+            where.append(" AND p.status IN (:statuses) ");
+        }
+        if (paymentType != null && !paymentType.isBlank()) {
+            where.append(" AND p.payment_type = :paymentType ");
+        }
+        if ("OVERDUE".equals(dueStatus)) {
+            where.append(" AND p.due_date < CURRENT_DATE ");
+        } else if ("CURRENT".equals(dueStatus)) {
+            where.append(" AND p.due_date >= CURRENT_DATE ");
+        }
+        if ("NONE".equals(returnStatus)) {
+            where.append(" AND p.return_status IS NULL ");
+        } else if (returnStatus != null && !returnStatus.isBlank()) {
+            where.append(" AND p.return_status = :returnStatus ");
+        }
+        if (dateFrom != null) {
+            where.append(" AND p.created_at >= :dateFrom ");
+        }
+        if (dateTo != null) {
+            where.append(" AND p.created_at < :dateTo ");
         }
         String select = """
                 SELECT p.id, p.purchase_number, p.status, p.payment_type,
@@ -322,9 +344,11 @@ public class PayablesRepositoryAdapter implements PayablesQueryGateway {
         if (search != null && !search.isBlank()) {
             query.setParameter("search", "%" + search + "%");
         }
-        if (status != null && !status.isBlank()) {
-            query.setParameter("status", status);
+        if (statuses != null && !statuses.isEmpty()) {
+            query.setParameter("statuses", statuses);
         }
+        bindPurchaseFilterParams(query, paymentType, returnStatus, dateFrom,
+                dateTo);
         query.setFirstResult(page * size);
         query.setMaxResults(size);
 
@@ -334,9 +358,11 @@ public class PayablesRepositoryAdapter implements PayablesQueryGateway {
         if (search != null && !search.isBlank()) {
             countQuery.setParameter("search", "%" + search + "%");
         }
-        if (status != null && !status.isBlank()) {
-            countQuery.setParameter("status", status);
+        if (statuses != null && !statuses.isEmpty()) {
+            countQuery.setParameter("statuses", statuses);
         }
+        bindPurchaseFilterParams(countQuery, paymentType, returnStatus, dateFrom,
+                dateTo);
         long total = ((Number) countQuery.getSingleResult()).longValue();
 
         @SuppressWarnings("unchecked")
@@ -535,5 +561,23 @@ public class PayablesRepositoryAdapter implements PayablesQueryGateway {
             return timestamp.toLocalDateTime();
         }
         return LocalDateTime.parse(value.toString());
+    }
+
+    private static void bindPurchaseFilterParams(Query query, String paymentType,
+            String returnStatus, java.time.LocalDate dateFrom,
+            java.time.LocalDate dateTo) {
+        if (paymentType != null && !paymentType.isBlank()) {
+            query.setParameter("paymentType", paymentType);
+        }
+        if (returnStatus != null && !returnStatus.isBlank()
+                && !"NONE".equals(returnStatus)) {
+            query.setParameter("returnStatus", returnStatus);
+        }
+        if (dateFrom != null) {
+            query.setParameter("dateFrom", dateFrom.atStartOfDay());
+        }
+        if (dateTo != null) {
+            query.setParameter("dateTo", dateTo.plusDays(1).atStartOfDay());
+        }
     }
 }

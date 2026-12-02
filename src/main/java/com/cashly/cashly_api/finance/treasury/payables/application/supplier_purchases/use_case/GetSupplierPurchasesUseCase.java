@@ -17,9 +17,12 @@ public class GetSupplierPurchasesUseCase {
 
     @Transactional(readOnly = true)
     public PageResponse<SupplierPurchaseDebtResponse> execute(UUID supplierId,
-            String search, String status, int page, int size,
+            String search, java.util.List<String> statuses, String paymentType,
+            String dueStatus, String returnStatus, java.time.LocalDate dateFrom,
+            java.time.LocalDate dateTo, int page, int size,
             boolean includeNonDebt) {
-        return gateway.findSupplierPurchases(supplierId, search, status, page,
+        return gateway.findSupplierPurchases(supplierId, search, statuses,
+                paymentType, dueStatus, returnStatus, dateFrom, dateTo, page,
                 size, includeNonDebt);
     }
 }

@@ -48,10 +48,11 @@ class GetCustomerInvoicesUseCaseTest {
                 new PageImpl<>(List.of(invoice), PageRequest.of(0, 20), 1));
 
         when(receivablesRepository.findCustomerInvoices(customerId, null, null,
-                0, 20)).thenReturn(invoicePage);
+                null, null, null, null, null, 0, 20)).thenReturn(invoicePage);
 
         PageResponse<CustomerInvoiceDebtResponse> result = useCase
-                .execute(customerId, null, null, 0, 20);
+                .execute(customerId, null, null, null, null, null, null, null, 0,
+                        20);
 
         assertNotNull(result);
         assertFalse(result.empty());
@@ -60,7 +61,7 @@ class GetCustomerInvoicesUseCaseTest {
         assertEquals(new BigDecimal("500.00"),
                 result.content().get(0).balance());
         verify(receivablesRepository).findCustomerInvoices(customerId, null,
-                null, 0, 20);
+                null, null, null, null, null, null, 0, 20);
     }
 
     @Test
@@ -72,14 +73,16 @@ class GetCustomerInvoicesUseCaseTest {
                 org.springframework.data.domain.Page.empty());
 
         when(receivablesRepository.findCustomerInvoices(customerId, null,
-                List.of(status), 0, 20)).thenReturn(invoicePage);
+                List.of(status), null, null, null, null, null, 0, 20))
+                .thenReturn(invoicePage);
 
         PageResponse<CustomerInvoiceDebtResponse> result = useCase
-                .execute(customerId, null, List.of(status), 0, 20);
+                .execute(customerId, null, List.of(status), null, null, null,
+                        null, null, 0, 20);
 
         assertTrue(result.empty());
         verify(receivablesRepository).findCustomerInvoices(customerId, null,
-                List.of(status), 0, 20);
+                List.of(status), null, null, null, null, null, 0, 20);
     }
 
     @Test
@@ -91,14 +94,37 @@ class GetCustomerInvoicesUseCaseTest {
                 org.springframework.data.domain.Page.empty());
 
         when(receivablesRepository.findCustomerInvoices(customerId, search,
-                null, 0, 20)).thenReturn(invoicePage);
+                null, null, null, null, null, null, 0, 20))
+                .thenReturn(invoicePage);
 
         PageResponse<CustomerInvoiceDebtResponse> result = useCase
-                .execute(customerId, search, null, 0, 20);
+                .execute(customerId, search, null, null, null, null, null, null,
+                        0, 20);
 
         assertTrue(result.empty());
         verify(receivablesRepository).findCustomerInvoices(customerId, search,
-                null, 0, 20);
+                null, null, null, null, null, null, 0, 20);
+    }
+
+    @Test
+    void should_ForwardExtendedFilters_When_Provided() {
+        UUID customerId = UUID.randomUUID();
+        LocalDate dateFrom = LocalDate.of(2026, 1, 1);
+        LocalDate dateTo = LocalDate.of(2026, 1, 31);
+
+        PageResponse<CustomerInvoiceDebtResponse> invoicePage = toPageResponse(
+                org.springframework.data.domain.Page.empty());
+
+        when(receivablesRepository.findCustomerInvoices(customerId, "INV",
+                List.of("PENDING", "PAID"), "CREDIT", "OVERDUE", "NONE",
+                dateFrom, dateTo, 2, 25)).thenReturn(invoicePage);
+
+        useCase.execute(customerId, "INV", List.of("PENDING", "PAID"), "CREDIT",
+                "OVERDUE", "NONE", dateFrom, dateTo, 2, 25);
+
+        verify(receivablesRepository).findCustomerInvoices(customerId, "INV",
+                List.of("PENDING", "PAID"), "CREDIT", "OVERDUE", "NONE",
+                dateFrom, dateTo, 2, 25);
     }
 
     @Test
@@ -113,10 +139,12 @@ class GetCustomerInvoicesUseCaseTest {
                 new PageImpl<>(List.of(invoice), PageRequest.of(1, 5), 12));
 
         when(receivablesRepository.findCustomerInvoices(customerId, null,
-                List.of("PARTIAL"), 1, 5)).thenReturn(invoicePage);
+                List.of("PARTIAL"), null, null, null, null, null, 1, 5))
+                .thenReturn(invoicePage);
 
         PageResponse<CustomerInvoiceDebtResponse> result = useCase
-                .execute(customerId, null, List.of("PARTIAL"), 1, 5);
+                .execute(customerId, null, List.of("PARTIAL"), null, null, null,
+                        null, null, 1, 5);
 
         assertEquals(1, result.content().size());
         assertEquals(12, result.totalElements());

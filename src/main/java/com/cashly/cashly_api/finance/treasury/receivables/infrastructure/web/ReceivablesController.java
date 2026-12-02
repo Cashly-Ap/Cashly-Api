@@ -12,7 +12,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.UUID;
+import org.springframework.format.annotation.DateTimeFormat;
 
 @RestController
 @RequestMapping("/api/receivables")
@@ -80,10 +82,16 @@ public class ReceivablesController {
             @PathVariable UUID id,
             @RequestParam(required = false) String search,
             @RequestParam(required = false) java.util.List<String> status,
+            @RequestParam(required = false) String paymentType,
+            @RequestParam(required = false) String dueStatus,
+            @RequestParam(required = false) String returnStatus,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFrom,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateTo,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
         PageResponse<?> response = getCustomerInvoicesUseCase.execute(id,
-                search, status, page, size);
+                search, status, paymentType, dueStatus, returnStatus, dateFrom,
+                dateTo, page, size);
         return ResponseEntity.ok(response);
     }
 

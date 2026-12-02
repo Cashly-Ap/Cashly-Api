@@ -112,14 +112,16 @@ class ReceivablesControllerTest {
                 0, true, true, true);
 
         doReturn(pageResponse).when(getCustomerInvoicesUseCase)
-                .execute(eq(customerId), any(), any(), anyInt(), anyInt());
+                .execute(eq(customerId), any(), any(), any(), any(), any(),
+                        any(), any(), anyInt(), anyInt());
 
         ResponseEntity<PageResponse<?>> result = receivablesController
-                .getCustomerInvoices(customerId, null, null, 0, 20);
+                .getCustomerInvoices(customerId, null, null, null, null, null,
+                        null, null, 0, 20);
 
         assertEquals(HttpStatus.OK, result.getStatusCode());
-        verify(getCustomerInvoicesUseCase).execute(customerId, null, null, 0,
-                20);
+        verify(getCustomerInvoicesUseCase).execute(customerId, null, null,
+                null, null, null, null, null, 0, 20);
     }
 
     @SuppressWarnings("unchecked")

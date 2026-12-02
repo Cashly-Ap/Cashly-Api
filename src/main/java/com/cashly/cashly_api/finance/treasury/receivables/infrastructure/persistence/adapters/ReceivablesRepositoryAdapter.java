@@ -429,8 +429,10 @@ public class ReceivablesRepositoryAdapter implements ReceivablesQueryGateway {
 
     @Override
     public PageResponse<CustomerInvoiceDebtResponse> findCustomerInvoices(
-            UUID customerId, String search,
-            java.util.List<String> statuses, int page, int size) {
+            UUID customerId, String search, java.util.List<String> statuses,
+            String paymentType, String dueStatus, String returnStatus,
+            java.time.LocalDate dateFrom, java.time.LocalDate dateTo, int page,
+            int size) {
         PageRequest pageable = PageRequest.of(page, size);
 
         String notesJoinClause = """
@@ -465,9 +467,30 @@ public class ReceivablesRepositoryAdapter implements ReceivablesQueryGateway {
             java.util.List<String> clauses = selectedStatuses.stream()
                     .map(status -> "(" + base + " AND "
                             + statusCondition(status, balanceExpr,
-                                    partialBalanceExpr))
+                                    partialBalanceExpr)
+                            + ")")
                     .toList();
             whereClauseCond = String.join(" OR ", clauses);
+        }
+        whereClauseCond = "(" + whereClauseCond + ")";
+        if (paymentType != null && !paymentType.isBlank()) {
+            whereClauseCond += " AND i.payment_type = :paymentType";
+        }
+        if ("OVERDUE".equals(dueStatus)) {
+            whereClauseCond += " AND i.due_date < CURDATE()";
+        } else if ("CURRENT".equals(dueStatus)) {
+            whereClauseCond += " AND i.due_date >= CURDATE()";
+        }
+        if ("NONE".equals(returnStatus)) {
+            whereClauseCond += " AND i.return_status IS NULL";
+        } else if (returnStatus != null && !returnStatus.isBlank()) {
+            whereClauseCond += " AND i.return_status = :returnStatus";
+        }
+        if (dateFrom != null) {
+            whereClauseCond += " AND i.created_at >= :dateFrom";
+        }
+        if (dateTo != null) {
+            whereClauseCond += " AND i.created_at < :dateTo";
         }
         if (search != null && !search.isBlank()) {
             whereClauseCond += " AND (i.invoice_number LIKE :search)";
@@ -485,6 +508,8 @@ public class ReceivablesRepositoryAdapter implements ReceivablesQueryGateway {
         if (search != null && !search.isBlank()) {
             countQ.setParameter("search", "%" + search + "%");
         }
+        bindInvoiceFilterParams(countQ, paymentType, dueStatus, returnStatus,
+                dateFrom, dateTo);
         long total = ((Number) countQ.getSingleResult()).longValue();
 
         String dataSql = "SELECT i.id, i.invoice_number, i.status, i.due_date, i.created_at,\n"
@@ -753,5 +778,23 @@ public class ReceivablesRepositoryAdapter implements ReceivablesQueryGateway {
                     + " AND i.status <> 'FULLY_RETURNED' AND " + balanceExpr
                     + " > 0";
         };
+    }
+
+    private static void bindInvoiceFilterParams(Query query, String paymentType,
+            String dueStatus, String returnStatus, java.time.LocalDate dateFrom,
+            java.time.LocalDate dateTo) {
+        if (paymentType != null && !paymentType.isBlank()) {
+            query.setParameter("paymentType", paymentType);
+        }
+        if (returnStatus != null && !returnStatus.isBlank()
+                && !"NONE".equals(returnStatus)) {
+            query.setParameter("returnStatus", returnStatus);
+        }
+        if (dateFrom != null) {
+            query.setParameter("dateFrom", dateFrom.atStartOfDay());
+        }
+        if (dateTo != null) {
+            query.setParameter("dateTo", dateTo.plusDays(1).atStartOfDay());
+        }
     }
 }

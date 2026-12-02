@@ -22,7 +22,9 @@ class ReceivablesBoundaryTest {
                 .getParameterTypes()[0];
         assertEquals("com.cashly.cashly_api.shared.dto.PageResponse",
                 query.getMethod("findCustomerInvoices", UUID.class,
-                        String.class, java.util.List.class, int.class,
-                        int.class).getReturnType().getName());
+                        String.class, java.util.List.class, String.class,
+                        String.class, String.class,
+                        java.time.LocalDate.class, java.time.LocalDate.class,
+                        int.class, int.class).getReturnType().getName());
     }
 }

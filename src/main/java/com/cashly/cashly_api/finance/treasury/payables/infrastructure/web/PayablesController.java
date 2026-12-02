@@ -67,12 +67,17 @@ public class PayablesController {
     @PreAuthorize("hasAuthority('FINANCE_TREASURY_PAYABLES_VIEW_DEBT')")
     public PageResponse<SupplierPurchaseDebtResponse> getSupplierPurchases(
             @PathVariable UUID id, @RequestParam(required = false) String search,
-            @RequestParam(required = false) String status,
+            @RequestParam(required = false) java.util.List<String> status,
+            @RequestParam(required = false) String paymentType,
+            @RequestParam(required = false) String dueStatus,
+            @RequestParam(required = false) String returnStatus,
+            @RequestParam(required = false) @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) java.time.LocalDate dateFrom,
+            @RequestParam(required = false) @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) java.time.LocalDate dateTo,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
             @RequestParam(defaultValue = "false") boolean includeNonDebt) {
-        return purchases.execute(id, search, status, page, size,
-                includeNonDebt);
+        return purchases.execute(id, search, status, paymentType, dueStatus,
+                returnStatus, dateFrom, dateTo, page, size, includeNonDebt);
     }
 
     @GetMapping("/payments/history")
