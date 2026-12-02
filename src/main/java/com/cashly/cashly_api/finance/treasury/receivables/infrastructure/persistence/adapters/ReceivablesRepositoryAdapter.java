@@ -429,7 +429,8 @@ public class ReceivablesRepositoryAdapter implements ReceivablesQueryGateway {
 
     @Override
     public PageResponse<CustomerInvoiceDebtResponse> findCustomerInvoices(
-            UUID customerId, String search, String status, int page, int size) {
+            UUID customerId, String search,
+            java.util.List<String> statuses, int page, int size) {
         PageRequest pageable = PageRequest.of(page, size);
 
         String notesJoinClause = """
@@ -451,34 +452,22 @@ public class ReceivablesRepositoryAdapter implements ReceivablesQueryGateway {
         String partialBalanceExpr = "(i.subtotal - COALESCE(i.returned_total, 0) - COALESCE(pa.total_paid, 0)"
                 + " - COALESCE(cn.total_credit, 0) + COALESCE(dn.total_debit, 0))";
 
+        java.util.List<String> selectedStatuses = statuses == null
+                ? java.util.List.of() : statuses;
+        String base = "i.customer_id = :customerId";
         String whereClauseCond;
-        if ("RETURNED".equals(status)) {
-            whereClauseCond = "i.customer_id = :customerId AND i.status = 'FULLY_RETURNED'";
-        } else if ("CANCELLED".equals(status)) {
-            whereClauseCond = "i.customer_id = :customerId AND i.status = 'CANCELLED'";
-        } else if ("PARTIAL_RETURN".equals(status)) {
-            whereClauseCond = "i.customer_id = :customerId AND i.status NOT IN ('CANCELLED', 'DRAFT') AND i.status <> 'FULLY_RETURNED' AND i.return_status = 'PARTIAL'";
+        if (selectedStatuses.isEmpty()) {
+            whereClauseCond = base
+                    + " AND i.status NOT IN ('CANCELLED', 'DRAFT')"
+                    + " AND i.status <> 'FULLY_RETURNED' AND " + balanceExpr
+                    + " > 0";
         } else {
-            whereClauseCond = "i.customer_id = :customerId AND i.status NOT IN ('CANCELLED', 'DRAFT') AND i.status <> 'FULLY_RETURNED'";
-            if (status != null && !status.isBlank()) {
-                whereClauseCond += switch (status) {
-                    case "PENDING" ->
-                        " AND i.status IN ('PENDING_PAYMENT') AND "
-                                + balanceExpr + " > 0";
-                    case "PARTIAL" ->
-                        " AND i.status IN ('PARTIALLY_PAID', 'PENDING_PAYMENT') AND "
-                                + partialBalanceExpr + " > 0 AND "
-                                + partialBalanceExpr + " < i.subtotal";
-                    case "PAID" -> " AND i.status = 'PAID'";
-                    case "OVERDUE" -> " AND i.due_date < CURDATE() AND "
-                            + balanceExpr + " > 0";
-                    case "CURRENT" -> " AND i.due_date >= CURDATE() AND "
-                            + balanceExpr + " > 0";
-                    default -> " AND " + balanceExpr + " > 0";
-                };
-            } else {
-                whereClauseCond += " AND " + balanceExpr + " > 0";
-            }
+            java.util.List<String> clauses = selectedStatuses.stream()
+                    .map(status -> "(" + base + " AND "
+                            + statusCondition(status, balanceExpr,
+                                    partialBalanceExpr))
+                    .toList();
+            whereClauseCond = String.join(" OR ", clauses);
         }
         if (search != null && !search.isBlank()) {
             whereClauseCond += " AND (i.invoice_number LIKE :search)";
@@ -740,5 +729,29 @@ public class ReceivablesRepositoryAdapter implements ReceivablesQueryGateway {
     }
     private static BigDecimal reportAmount(Object value) {
         return value == null ? BigDecimal.ZERO : (BigDecimal) value;
+    }
+
+    private static String statusCondition(String status, String balanceExpr,
+            String partialBalanceExpr) {
+        return switch (status) {
+            case "RETURNED" -> "i.status = 'FULLY_RETURNED'";
+            case "CANCELLED" -> "i.status = 'CANCELLED'";
+            case "PARTIAL_RETURN" -> "i.status NOT IN ('CANCELLED', 'DRAFT')"
+                    + " AND i.status <> 'FULLY_RETURNED'"
+                    + " AND i.return_status = 'PARTIAL'";
+            case "PENDING" -> "i.status IN ('PENDING_PAYMENT') AND "
+                    + balanceExpr + " > 0";
+            case "PARTIAL" -> "i.status IN ('PARTIALLY_PAID', 'PENDING_PAYMENT')"
+                    + " AND " + partialBalanceExpr + " > 0 AND "
+                    + partialBalanceExpr + " < i.subtotal";
+            case "PAID" -> "i.status = 'PAID'";
+            case "OVERDUE" -> "i.due_date < CURDATE() AND " + balanceExpr
+                    + " > 0";
+            case "CURRENT" -> "i.due_date >= CURDATE() AND " + balanceExpr
+                    + " > 0";
+            default -> "i.status NOT IN ('CANCELLED', 'DRAFT')"
+                    + " AND i.status <> 'FULLY_RETURNED' AND " + balanceExpr
+                    + " > 0";
+        };
     }
 }

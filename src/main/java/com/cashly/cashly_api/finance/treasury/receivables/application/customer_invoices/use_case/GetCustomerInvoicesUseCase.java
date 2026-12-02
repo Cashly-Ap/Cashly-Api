@@ -19,9 +19,9 @@ public class GetCustomerInvoicesUseCase {
 
     @Transactional(readOnly = true)
     public PageResponse<CustomerInvoiceDebtResponse> execute(UUID customerId,
-            String search, String status, int page, int size) {
+            String search, java.util.List<String> statuses, int page, int size) {
         PageResponse<CustomerInvoiceDebtResponse> result = receivablesRepository
-                .findCustomerInvoices(customerId, search, status, page, size);
+                .findCustomerInvoices(customerId, search, statuses, page, size);
         return result;
     }
 }

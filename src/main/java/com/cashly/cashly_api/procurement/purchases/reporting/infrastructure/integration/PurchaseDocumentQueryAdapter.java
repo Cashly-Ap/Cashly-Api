@@ -34,8 +34,8 @@ public class PurchaseDocumentQueryAdapter
     public List<PurchaseReportRow> findAll(PurchaseReportFilter filter) {
         return query
                 .findAll(new PurchaseDocumentFilter(filter.dateFrom(),
-                        filter.dateTo(), filter.supplierId(), filter.status(),
-                        filter.productId(), filter.categoryId()))
+                        filter.dateTo(), filter.supplierId(), filter.statuses(),
+                        filter.productIds(), filter.categoryIds()))
                 .stream()
                 .map(data -> new PurchaseReportRow(data.id(),
                         data.purchaseNumber(), data.supplierName(),

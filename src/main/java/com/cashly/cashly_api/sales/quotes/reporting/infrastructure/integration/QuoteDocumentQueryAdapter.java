@@ -32,8 +32,8 @@ public class QuoteDocumentQueryAdapter implements QuoteReportQueryGateway {
     public List<QuoteReportRow> findAll(QuoteReportFilter filter) {
         return query
                 .findAll(new QuoteDocumentFilter(filter.dateFrom(),
-                        filter.dateTo(), filter.customerId(), filter.status(),
-                        filter.productId(), filter.categoryId()))
+                        filter.dateTo(), filter.customerId(), filter.statuses(),
+                        filter.productIds(), filter.categoryIds()))
                 .stream()
                 .map(data -> new QuoteReportRow(data.id(), data.quoteNumber(),
                         data.customerName(), data.status(), data.subtotal(),

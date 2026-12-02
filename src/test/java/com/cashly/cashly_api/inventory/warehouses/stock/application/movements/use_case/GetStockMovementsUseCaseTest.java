@@ -222,7 +222,7 @@ class GetStockMovementsUseCaseTest {
     @DisplayName("global load: delegates to the query gateway without warehouse validation")
     void shouldLoadGlobalMovementsFromQueryGateway() {
         StockMovementFilter filter = new StockMovementFilter(null, null, null,
-                null, 0, 20, StockMovementGroupBy.NONE);
+                null, null, 0, 20, StockMovementGroupBy.NONE);
         StockMovementsResponse expected = globalResponse(
                 StockMovementGroupBy.NONE);
         when(stockMovementQueryGateway.search(filter)).thenReturn(expected);
@@ -241,7 +241,7 @@ class GetStockMovementsUseCaseTest {
     @DisplayName("global open view: keeps summary and filter options untouched")
     void shouldKeepSummaryAndOptionsOnTheOpenView() {
         StockMovementFilter filter = new StockMovementFilter(null, null, null,
-                "", 0, 20, StockMovementGroupBy.PRODUCT);
+                null, "", 0, 20, StockMovementGroupBy.PRODUCT);
         StockMovementsResponse expected = globalResponse(
                 StockMovementGroupBy.PRODUCT);
         when(stockMovementQueryGateway.search(filter)).thenReturn(expected);
@@ -264,8 +264,9 @@ class GetStockMovementsUseCaseTest {
     @DisplayName("warehouse filter: validates the warehouse and forwards the filter")
     void shouldValidateWarehouseWhenFilteringGlobalMovements() {
         Warehouse warehouse = buildActiveWarehouse(warehouseId);
-        StockMovementFilter filter = new StockMovementFilter(warehouseId, null,
-                null, null, 0, 20, StockMovementGroupBy.NONE);
+        StockMovementFilter filter = new StockMovementFilter(
+                java.util.List.of(warehouseId), null, null, null, null, 0, 20,
+                StockMovementGroupBy.NONE);
         StockMovementsResponse expected = globalResponse(
                 StockMovementGroupBy.NONE);
         when(warehouseRepository.findById(warehouseId))
@@ -281,8 +282,9 @@ class GetStockMovementsUseCaseTest {
     @Test
     @DisplayName("warehouse filter: rejects an unknown warehouse before querying")
     void shouldRejectUnknownWarehouseOnGlobalLoad() {
-        StockMovementFilter filter = new StockMovementFilter(warehouseId, null,
-                MovementType.ENTRY, null, 0, 20,
+        StockMovementFilter filter = new StockMovementFilter(
+                java.util.List.of(warehouseId), null, null,
+                java.util.List.of(MovementType.ENTRY), null, 0, 20,
                 StockMovementGroupBy.WAREHOUSE);
         when(warehouseRepository.findById(warehouseId))
                 .thenReturn(Optional.empty());
@@ -296,8 +298,9 @@ class GetStockMovementsUseCaseTest {
     @Test
     @DisplayName("movement type and grouping: forwarded as one server-side filter")
     void shouldForwardMovementTypeAndGroupingToTheQueryGateway() {
-        StockMovementFilter filter = new StockMovementFilter(null, productId,
-                MovementType.EXIT, "  APP  ", 2, 10,
+        StockMovementFilter filter = new StockMovementFilter(null,
+                java.util.List.of(productId), null,
+                java.util.List.of(MovementType.EXIT), "  APP  ", 2, 10,
                 StockMovementGroupBy.MOVEMENT_TYPE);
         StockMovementsResponse expected = globalResponse(
                 StockMovementGroupBy.MOVEMENT_TYPE);
@@ -306,7 +309,8 @@ class GetStockMovementsUseCaseTest {
         assertSame(expected, useCase.execute(filter));
 
         verify(stockMovementQueryGateway).search(new StockMovementFilter(null,
-                productId, MovementType.EXIT, "APP", 2, 10,
+                java.util.List.of(productId), null,
+                java.util.List.of(MovementType.EXIT), "APP", 2, 10,
                 StockMovementGroupBy.MOVEMENT_TYPE));
         verifyNoInteractions(warehouseRepository);
     }
@@ -315,7 +319,7 @@ class GetStockMovementsUseCaseTest {
     @DisplayName("empty query: returns the gateway page untouched")
     void shouldReturnEmptyGlobalPage() {
         StockMovementFilter filter = new StockMovementFilter(null, null, null,
-                "missing", 0, 20, StockMovementGroupBy.NONE);
+                null, "missing", 0, 20, StockMovementGroupBy.NONE);
         PageResponse<StockMovementResponse> empty = new PageResponse<>(
                 List.of(), 0L, 0, 20, 0, true, true, true);
         StockMovementsResponse expected = StockMovementsResponse.ungrouped(
@@ -336,15 +340,17 @@ class GetStockMovementsUseCaseTest {
     @EnumSource(StockMovementGroupBy.class)
     @DisplayName("grouping: forwards every supported mode to the query gateway")
     void shouldForwardEveryGroupingMode(StockMovementGroupBy groupBy) {
-        StockMovementFilter filter = new StockMovementFilter(null, productId,
-                MovementType.EXIT, " APP ", 1, 25, groupBy);
+        StockMovementFilter filter = new StockMovementFilter(null,
+                java.util.List.of(productId), null,
+                java.util.List.of(MovementType.EXIT), " APP ", 1, 25, groupBy);
         StockMovementsResponse expected = globalResponse(groupBy);
         when(stockMovementQueryGateway.search(filter)).thenReturn(expected);
 
         assertSame(expected, useCase.execute(filter));
 
         verify(stockMovementQueryGateway).search(new StockMovementFilter(null,
-                productId, MovementType.EXIT, "APP", 1, 25, groupBy));
+                java.util.List.of(productId), null,
+                java.util.List.of(MovementType.EXIT), "APP", 1, 25, groupBy));
         verifyNoInteractions(warehouseRepository);
     }
 
@@ -352,8 +358,9 @@ class GetStockMovementsUseCaseTest {
     @DisplayName("combined filters: validates the warehouse and forwards everything")
     void shouldValidateWarehouseAndForwardCombinedFilters() {
         Warehouse warehouse = buildActiveWarehouse(warehouseId);
-        StockMovementFilter filter = new StockMovementFilter(warehouseId,
-                productId, MovementType.ENTRY, " bolt ", 2, 10,
+        StockMovementFilter filter = new StockMovementFilter(
+                java.util.List.of(warehouseId), java.util.List.of(productId),
+                null, java.util.List.of(MovementType.ENTRY), " bolt ", 2, 10,
                 StockMovementGroupBy.PRODUCT);
         when(warehouseRepository.findById(warehouseId))
                 .thenReturn(Optional.of(warehouse));
@@ -364,8 +371,10 @@ class GetStockMovementsUseCaseTest {
 
         verify(warehouseRepository).findById(warehouseId);
         verify(stockMovementQueryGateway)
-                .search(new StockMovementFilter(warehouseId, productId,
-                        MovementType.ENTRY, "bolt", 2, 10,
+                .search(new StockMovementFilter(
+                        java.util.List.of(warehouseId),
+                        java.util.List.of(productId), null,
+                        java.util.List.of(MovementType.ENTRY), "bolt", 2, 10,
                         StockMovementGroupBy.PRODUCT));
     }
 

@@ -72,14 +72,14 @@ class GetCustomerInvoicesUseCaseTest {
                 org.springframework.data.domain.Page.empty());
 
         when(receivablesRepository.findCustomerInvoices(customerId, null,
-                status, 0, 20)).thenReturn(invoicePage);
+                List.of(status), 0, 20)).thenReturn(invoicePage);
 
         PageResponse<CustomerInvoiceDebtResponse> result = useCase
-                .execute(customerId, null, status, 0, 20);
+                .execute(customerId, null, List.of(status), 0, 20);
 
         assertTrue(result.empty());
         verify(receivablesRepository).findCustomerInvoices(customerId, null,
-                status, 0, 20);
+                List.of(status), 0, 20);
     }
 
     @Test
@@ -113,10 +113,10 @@ class GetCustomerInvoicesUseCaseTest {
                 new PageImpl<>(List.of(invoice), PageRequest.of(1, 5), 12));
 
         when(receivablesRepository.findCustomerInvoices(customerId, null,
-                "PARTIAL", 1, 5)).thenReturn(invoicePage);
+                List.of("PARTIAL"), 1, 5)).thenReturn(invoicePage);
 
         PageResponse<CustomerInvoiceDebtResponse> result = useCase
-                .execute(customerId, null, "PARTIAL", 1, 5);
+                .execute(customerId, null, List.of("PARTIAL"), 1, 5);
 
         assertEquals(1, result.content().size());
         assertEquals(12, result.totalElements());

@@ -58,14 +58,15 @@ class StockOverviewControllerTest {
                 .andExpect(jsonPath("$.summary.availableQuantity").value(0))
                 .andExpect(jsonPath("$.warehouses[0].name").value("Main"))
                 .andExpect(jsonPath("$.categories[0].name").value("Category"));
-        verify(gateway).search(new StockOverviewFilter(null, null, "", 0, 10));
+        verify(gateway).search(new StockOverviewFilter(null, null, null, "", 0,
+                10));
     }
 
     @Test
     @WithMockUser(authorities = "CATALOG_PRODUCTS_VIEW_LIST")
     void rejectsCallersWithoutInventoryRead() {
-        assertThatThrownBy(() -> controller.getStock(null, null, null, 0, 10))
-                .isInstanceOf(AccessDeniedException.class);
+        assertThatThrownBy(() -> controller.getStock(null, null, null, null, 0,
+                10)).isInstanceOf(AccessDeniedException.class);
         verifyNoInteractions(gateway);
     }
 
@@ -83,8 +84,8 @@ class StockOverviewControllerTest {
                 .param("size", "1")).andExpect(status().isOk())
                 .andExpect(jsonPath("$.groupBy").value("PRODUCT"))
                 .andExpect(jsonPath("$.groups.totalElements").value(0));
-        verify(gateway).search(new StockOverviewFilter(null, null, "", 0, 1,
-                StockOverviewGroupBy.PRODUCT));
+        verify(gateway).search(new StockOverviewFilter(null, null, null, "", 0,
+                1, StockOverviewGroupBy.PRODUCT));
         clearInvocations(gateway);
         mvc.perform(get("/api/warehouses/stock").param("groupBy", "UNKNOWN"))
                 .andExpect(status().isBadRequest());
@@ -101,8 +102,8 @@ class StockOverviewControllerTest {
                 .andExpect(jsonPath("$.groupBy").value("NONE"))
                 .andExpect(jsonPath("$.groups").value(nullValue()))
                 .andExpect(jsonPath("$.stock.totalElements").value(0));
-        verify(gateway).search(new StockOverviewFilter(null, null, "", 0, 10,
-                StockOverviewGroupBy.NONE));
+        verify(gateway).search(new StockOverviewFilter(null, null, null, "", 0,
+                10, StockOverviewGroupBy.NONE));
     }
 
     @Test
@@ -126,8 +127,9 @@ class StockOverviewControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.groupBy").value("WAREHOUSE"))
                 .andExpect(jsonPath("$.groups.totalElements").value(0));
-        verify(gateway).search(new StockOverviewFilter(warehouseId, categoryId,
-                "M-01", 2, 25, StockOverviewGroupBy.WAREHOUSE));
+        verify(gateway).search(new StockOverviewFilter(List.of(warehouseId),
+                List.of(categoryId), null, "M-01", 2, 25,
+                StockOverviewGroupBy.WAREHOUSE));
     }
 
     private static StockOverviewResponse ungroupedResponse() {

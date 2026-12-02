@@ -24,16 +24,17 @@ public class StockMovementController {
     @GetMapping("/movements")
     @PreAuthorize("hasAuthority('INVENTORY_WAREHOUSES_MOVEMENT_HISTORY')")
     public StockMovementsResponse getGlobalMovements(
-            @RequestParam(required = false) String warehouseId,
-            @RequestParam(required = false) String productId,
-            @RequestParam(required = false) String movementType,
+            @RequestParam(required = false) java.util.List<String> warehouseId,
+            @RequestParam(required = false) java.util.List<String> productId,
+            @RequestParam(required = false) java.util.List<String> categoryId,
+            @RequestParam(required = false) java.util.List<String> movementType,
             @RequestParam(required = false) String search,
             @RequestParam(required = false) String page,
             @RequestParam(required = false) String size,
             @RequestParam(required = false) String groupBy) {
         return getStockMovementsUseCase.execute(new StockMovementsQuery(
-                warehouseId, productId, movementType, search, page, size,
-                groupBy).toFilter());
+                warehouseId, productId, categoryId, movementType, search,
+                page, size, groupBy).toFilter());
     }
 
     @GetMapping("/{warehouseId}/movements")

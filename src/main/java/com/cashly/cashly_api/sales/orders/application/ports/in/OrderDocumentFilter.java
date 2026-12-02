@@ -4,5 +4,6 @@ import java.util.UUID;
 import java.time.LocalDate;
 
 public record OrderDocumentFilter(LocalDate dateFrom, LocalDate dateTo,
-        UUID customerId, String status, UUID productId, UUID categoryId) {
+        UUID customerId, java.util.List<String> statuses,
+        java.util.List<UUID> productIds, java.util.List<UUID> categoryIds) {
 }

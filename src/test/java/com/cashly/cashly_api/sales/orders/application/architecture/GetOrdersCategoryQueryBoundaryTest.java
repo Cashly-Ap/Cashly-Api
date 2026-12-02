@@ -22,11 +22,11 @@ class GetOrdersCategoryQueryBoundaryTest {
         when(catalog.findProductIdsByCurrentCategory(categoryId))
                 .thenReturn(Set.of(productId));
 
-        new GetOrdersUseCase(orders, catalog).execute(null, null, null, null,
-                null, categoryId, null, null);
+        new GetOrdersUseCase(orders, catalog).execute(null, null, null, null, null,
+                java.util.List.of(categoryId), null, null);
 
         verify(orders).findAllWithFilters(null, null, null,
-                java.util.List.of("DRAFT"), null, categoryId,
+                java.util.List.of("DRAFT"), null, java.util.List.of(categoryId),
                 Set.of(productId), null, null);
     }
 }

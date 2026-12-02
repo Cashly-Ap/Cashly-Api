@@ -16,16 +16,18 @@ public class GetStockOverviewUseCase {
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
-    public StockOverviewResponse execute(UUID warehouseId, UUID categoryId,
+    public StockOverviewResponse execute(java.util.List<UUID> warehouseIds,
+            java.util.List<UUID> categoryIds, java.util.List<UUID> productIds,
             String search, int page, int size) {
-        return execute(warehouseId, categoryId, search, page, size,
-                StockOverviewGroupBy.NONE);
+        return execute(warehouseIds, categoryIds, productIds, search, page,
+                size, StockOverviewGroupBy.NONE);
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
-    public StockOverviewResponse execute(UUID warehouseId, UUID categoryId,
+    public StockOverviewResponse execute(java.util.List<UUID> warehouseIds,
+            java.util.List<UUID> categoryIds, java.util.List<UUID> productIds,
             String search, int page, int size, StockOverviewGroupBy groupBy) {
-        return gateway.search(new StockOverviewFilter(warehouseId, categoryId,
-                search, page, size, groupBy));
+        return gateway.search(new StockOverviewFilter(warehouseIds, categoryIds,
+                productIds, search, page, size, groupBy));
     }
 }

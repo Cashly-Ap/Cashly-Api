@@ -74,7 +74,9 @@ public class OrderRepositoryAdapter implements OrderRepository {
 
     @Override
     public List<Order> findAllWithFilters(LocalDate dateFrom, LocalDate dateTo,
-            UUID customerId, java.util.Collection<String> statuses, UUID productId, UUID categoryId,
+            UUID customerId, java.util.Collection<String> statuses,
+            java.util.Collection<UUID> productIds,
+            java.util.Collection<UUID> categoryIds,
             java.util.Set<UUID> currentCategoryProductIds, String orderBy,
             String orderDir) {
         LocalDateTime from = dateFrom != null ? dateFrom.atStartOfDay() : null;
@@ -82,9 +84,9 @@ public class OrderRepositoryAdapter implements OrderRepository {
 
         List<OrderEntity> entities = currentCategoryProductIds.isEmpty()
                 ? jpaRepository.findAllWithFilters(from, to, customerId, statuses,
-                        productId, categoryId)
+                        productIds, categoryIds)
                 : jpaRepository.findAllWithFilters(from, to, customerId, statuses,
-                        productId, categoryId, currentCategoryProductIds);
+                        productIds, categoryIds, currentCategoryProductIds);
 
         boolean desc = "desc".equalsIgnoreCase(orderDir);
         Comparator<OrderEntity> comparator = switch (orderBy) {
@@ -108,8 +110,10 @@ public class OrderRepositoryAdapter implements OrderRepository {
 
     @Override
     public PageResponse<Order> findPageWithFilters(LocalDate dateFrom,
-            LocalDate dateTo, UUID customerId, java.util.Collection<String> statuses, UUID productId,
-            UUID categoryId, java.util.Set<UUID> currentCategoryProductIds,
+            LocalDate dateTo, UUID customerId, java.util.Collection<String> statuses,
+            java.util.Collection<UUID> productIds,
+            java.util.Collection<UUID> categoryIds,
+            java.util.Set<UUID> currentCategoryProductIds,
             String search, int page, int size, String orderBy,
             String orderDir) {
         LocalDateTime from = dateFrom != null ? dateFrom.atStartOfDay() : null;
@@ -118,7 +122,7 @@ public class OrderRepositoryAdapter implements OrderRepository {
                 ? java.util.Set.of(new UUID(0, 0))
                 : currentCategoryProductIds;
         Page<OrderEntity> result = jpaRepository.findPageWithFilters(from, to,
-                customerId, statuses, productId, categoryId, categoryProductIds,
+                customerId, statuses, productIds, categoryIds, categoryProductIds,
                 searchPattern(search),
                 PageRequest.of(page, size, sort(orderBy, orderDir)));
         if (result.isEmpty()) {

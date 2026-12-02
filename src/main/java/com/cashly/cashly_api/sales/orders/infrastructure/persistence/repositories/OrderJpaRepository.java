@@ -18,9 +18,9 @@ public interface OrderJpaRepository extends JpaRepository<OrderEntity, UUID> {
 
     default List<OrderEntity> findAllWithFilters(LocalDateTime dateFrom,
             LocalDateTime dateTo, UUID customerId, Collection<String> statuses,
-            UUID productId, UUID categoryId) {
+            Collection<UUID> productIds, Collection<UUID> categoryIds) {
         return findAllWithFilters(dateFrom, dateTo, customerId, statuses,
-                productId, categoryId, java.util.Set.of(new UUID(0, 0)));
+                productIds, categoryIds, java.util.Set.of(new UUID(0, 0)));
     }
 
     @Query("""
@@ -45,13 +45,13 @@ public interface OrderJpaRepository extends JpaRepository<OrderEntity, UUID> {
             AND (:dateTo IS NULL OR o.createdAt <= :dateTo)
             AND (:customerId IS NULL OR o.customerId = :customerId)
             AND (:statuses IS NULL OR o.status IN :statuses)
-            AND (:productId IS NULL OR EXISTS (
-                SELECT 1 FROM OrderLineEntity ol WHERE ol.order = o AND ol.productId = :productId
+            AND (:productIds IS NULL OR EXISTS (
+                SELECT 1 FROM OrderLineEntity ol WHERE ol.order = o AND ol.productId IN :productIds
             ))
-            AND (:categoryId IS NULL OR EXISTS (
+            AND (:categoryIds IS NULL OR EXISTS (
                 SELECT 1 FROM OrderLineEntity ol2 LEFT JOIN ol2.categorySnapshot categorySnapshot
                 WHERE ol2.order = o AND
-                (categorySnapshot.categoryId = :categoryId OR ol2.productId IN :currentCategoryProductIds)
+                (categorySnapshot.categoryId IN :categoryIds OR ol2.productId IN :currentCategoryProductIds)
             ))
             """)
     List<OrderEntity> findAllWithFilters(
@@ -59,8 +59,8 @@ public interface OrderJpaRepository extends JpaRepository<OrderEntity, UUID> {
             @Param("dateTo") LocalDateTime dateTo,
             @Param("customerId") UUID customerId,
             @Param("statuses") Collection<String> statuses,
-            @Param("productId") UUID productId,
-            @Param("categoryId") UUID categoryId,
+            @Param("productIds") Collection<UUID> productIds,
+            @Param("categoryIds") Collection<UUID> categoryIds,
             @Param("currentCategoryProductIds") java.util.Set<UUID> currentCategoryProductIds);
 
     @Query(value = """
@@ -69,13 +69,13 @@ public interface OrderJpaRepository extends JpaRepository<OrderEntity, UUID> {
             AND (:dateTo IS NULL OR o.createdAt <= :dateTo)
             AND (:customerId IS NULL OR o.customerId = :customerId)
             AND (:statuses IS NULL OR o.status IN :statuses)
-            AND (:productId IS NULL OR EXISTS (
-                SELECT 1 FROM OrderLineEntity ol WHERE ol.order = o AND ol.productId = :productId
+            AND (:productIds IS NULL OR EXISTS (
+                SELECT 1 FROM OrderLineEntity ol WHERE ol.order = o AND ol.productId IN :productIds
             ))
-            AND (:categoryId IS NULL OR EXISTS (
+            AND (:categoryIds IS NULL OR EXISTS (
                 SELECT 1 FROM OrderLineEntity ol2 LEFT JOIN ol2.categorySnapshot categorySnapshot
                 WHERE ol2.order = o AND
-                (categorySnapshot.categoryId = :categoryId OR ol2.productId IN :currentCategoryProductIds)
+                (categorySnapshot.categoryId IN :categoryIds OR ol2.productId IN :currentCategoryProductIds)
             ))
             AND (:search IS NULL OR :search = '' OR LOWER(o.orderNumber) LIKE :search
                 OR LOWER(o.customerName) LIKE :search)
@@ -85,13 +85,13 @@ public interface OrderJpaRepository extends JpaRepository<OrderEntity, UUID> {
             AND (:dateTo IS NULL OR o.createdAt <= :dateTo)
             AND (:customerId IS NULL OR o.customerId = :customerId)
             AND (:statuses IS NULL OR o.status IN :statuses)
-            AND (:productId IS NULL OR EXISTS (
-                SELECT 1 FROM OrderLineEntity ol WHERE ol.order = o AND ol.productId = :productId
+            AND (:productIds IS NULL OR EXISTS (
+                SELECT 1 FROM OrderLineEntity ol WHERE ol.order = o AND ol.productId IN :productIds
             ))
-            AND (:categoryId IS NULL OR EXISTS (
+            AND (:categoryIds IS NULL OR EXISTS (
                 SELECT 1 FROM OrderLineEntity ol2 LEFT JOIN ol2.categorySnapshot categorySnapshot
                 WHERE ol2.order = o AND
-                (categorySnapshot.categoryId = :categoryId OR ol2.productId IN :currentCategoryProductIds)
+                (categorySnapshot.categoryId IN :categoryIds OR ol2.productId IN :currentCategoryProductIds)
             ))
             AND (:search IS NULL OR :search = '' OR LOWER(o.orderNumber) LIKE :search
                 OR LOWER(o.customerName) LIKE :search)
@@ -101,8 +101,8 @@ public interface OrderJpaRepository extends JpaRepository<OrderEntity, UUID> {
             @Param("dateTo") LocalDateTime dateTo,
             @Param("customerId") UUID customerId,
             @Param("statuses") Collection<String> statuses,
-            @Param("productId") UUID productId,
-            @Param("categoryId") UUID categoryId,
+            @Param("productIds") Collection<UUID> productIds,
+            @Param("categoryIds") Collection<UUID> categoryIds,
             @Param("currentCategoryProductIds") java.util.Set<UUID> currentCategoryProductIds,
             @Param("search") String search, Pageable pageable);
 

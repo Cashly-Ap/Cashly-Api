@@ -79,10 +79,11 @@ class GetOrdersUseCaseTest {
                 any(), any(), anySet(), any(), any())).thenReturn(List.of());
 
         getOrdersUseCase.execute(dateFrom, dateTo, customerId, List.of(status),
-                productId, categoryId, "createdAt", "desc");
+                List.of(productId), List.of(categoryId), "createdAt", "desc");
 
         verify(orderRepository).findAllWithFilters(dateFrom, dateTo, customerId,
-                List.of(status), productId, categoryId, Set.of(), "createdAt", "desc");
+                List.of(status), List.of(productId), List.of(categoryId), Set.of(),
+                "createdAt", "desc");
     }
 
     @Test

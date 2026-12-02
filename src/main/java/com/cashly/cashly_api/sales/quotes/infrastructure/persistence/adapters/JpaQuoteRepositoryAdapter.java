@@ -84,7 +84,9 @@ public class JpaQuoteRepositoryAdapter implements QuoteRepository {
 
     @Override
     public List<Quote> findAllWithFilters(LocalDate dateFrom, LocalDate dateTo,
-            UUID customerId, java.util.Collection<String> statuses, UUID productId, UUID categoryId,
+            UUID customerId, java.util.Collection<String> statuses,
+            java.util.Collection<UUID> productIds,
+            java.util.Collection<UUID> categoryIds,
             java.util.Set<UUID> currentCategoryProductIds, String orderBy,
             String orderDir) {
         Instant from = startOfDay(dateFrom);
@@ -92,9 +94,9 @@ public class JpaQuoteRepositoryAdapter implements QuoteRepository {
 
         List<QuoteJpaEntity> entities = currentCategoryProductIds.isEmpty()
                 ? jpaRepository.findAllWithFilters(from, to, customerId, statuses,
-                        productId, categoryId)
+                        productIds, categoryIds)
                 : jpaRepository.findAllWithFilters(from, to, customerId, statuses,
-                        productId, categoryId, currentCategoryProductIds);
+                        productIds, categoryIds, currentCategoryProductIds);
 
         boolean desc = "desc".equalsIgnoreCase(orderDir);
         Comparator<QuoteJpaEntity> comparator = switch (orderBy) {
@@ -120,8 +122,10 @@ public class JpaQuoteRepositoryAdapter implements QuoteRepository {
     @Override
     @Transactional(readOnly = true)
     public PageResponse<Quote> findPageWithFilters(LocalDate dateFrom,
-            LocalDate dateTo, UUID customerId, java.util.Collection<String> statuses, UUID productId,
-            UUID categoryId, java.util.Set<UUID> currentCategoryProductIds,
+            LocalDate dateTo, UUID customerId, java.util.Collection<String> statuses,
+            java.util.Collection<UUID> productIds,
+            java.util.Collection<UUID> categoryIds,
+            java.util.Set<UUID> currentCategoryProductIds,
             String search, int page, int size, String orderBy,
             String orderDir) {
         Instant from = startOfDay(dateFrom);
@@ -130,7 +134,7 @@ public class JpaQuoteRepositoryAdapter implements QuoteRepository {
                 ? java.util.Set.of(new UUID(0, 0))
                 : currentCategoryProductIds;
         Page<QuoteJpaEntity> result = jpaRepository.findPageWithFilters(from,
-                to, customerId, statuses, productId, categoryId,
+                to, customerId, statuses, productIds, categoryIds,
                 categoryProductIds, searchPattern(search),
                 PageRequest.of(page, size, sort(orderBy, orderDir)));
         if (result.isEmpty()) {
@@ -176,13 +180,15 @@ public class JpaQuoteRepositoryAdapter implements QuoteRepository {
     @Override
     @Transactional(readOnly = true)
     public List<Quote> findAllEligibleForDeletion(LocalDate dateFrom,
-            LocalDate dateTo, UUID customerId, String status, UUID productId,
-            UUID categoryId, java.util.Set<UUID> currentCategoryProductIds,
-            String orderBy, String orderDir) {
+            LocalDate dateTo, UUID customerId, String status,
+            java.util.Collection<UUID> productIds,
+            java.util.Collection<UUID> categoryIds,
+            java.util.Set<UUID> currentCategoryProductIds, String orderBy,
+            String orderDir) {
         Instant from = startOfDay(dateFrom);
         Instant to = endOfDay(dateTo);
         var entities = jpaRepository.findAllEligibleForDeletion(from, to,
-                customerId, status, productId, categoryId,
+                customerId, status, productIds, categoryIds,
                 currentCategoryProductIds.isEmpty()
                         ? java.util.Set.of(new UUID(0, 0))
                         : currentCategoryProductIds);

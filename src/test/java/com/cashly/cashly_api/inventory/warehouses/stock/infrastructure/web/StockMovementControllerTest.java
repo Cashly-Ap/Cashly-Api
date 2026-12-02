@@ -131,11 +131,12 @@ class StockMovementControllerTest {
     void should_load_global_movements() {
         StockMovementsResponse response = emptyGlobalResponse();
         StockMovementFilter filter = new StockMovementFilter(null, null, null,
-                null, 0, 20, StockMovementGroupBy.NONE);
+                null, null, 0, 20, StockMovementGroupBy.NONE);
         when(getStockMovementsUseCase.execute(filter)).thenReturn(response);
 
         StockMovementsResponse result = stockMovementController
-                .getGlobalMovements(null, null, null, null, null, null, null);
+                .getGlobalMovements(null, null, null, null, null, null, null,
+                        null);
 
         assertSame(response, result);
         verify(getStockMovementsUseCase).execute(filter);
@@ -149,13 +150,14 @@ class StockMovementControllerTest {
                 Summary.empty(), List.of(), List.of(),
                 StockMovementGroupBy.WAREHOUSE,
                 new PageResponse<>(List.of(), 0L, 0, 20, 0, true, true, true));
-        StockMovementFilter filter = new StockMovementFilter(warehouseId,
-                null, null, null, 0, 20, StockMovementGroupBy.WAREHOUSE);
+        StockMovementFilter filter = new StockMovementFilter(
+                List.of(warehouseId), null, null, null, null, 0, 20,
+                StockMovementGroupBy.WAREHOUSE);
         when(getStockMovementsUseCase.execute(filter)).thenReturn(response);
 
         StockMovementsResponse result = stockMovementController
-                .getGlobalMovements(warehouseId.toString(), null, null, null,
-                        null, null, "WAREHOUSE");
+                .getGlobalMovements(List.of(warehouseId.toString()), null, null,
+                        null, null, null, null, "WAREHOUSE");
 
         assertSame(response, result);
         verify(getStockMovementsUseCase).execute(filter);
@@ -166,13 +168,14 @@ class StockMovementControllerTest {
     void should_forward_movement_type_and_search_filters() {
         UUID productId = UUID.randomUUID();
         StockMovementsResponse response = emptyGlobalResponse();
-        StockMovementFilter filter = new StockMovementFilter(null, productId,
-                MovementType.EXIT, "APP", 1, 10, StockMovementGroupBy.NONE);
+        StockMovementFilter filter = new StockMovementFilter(null,
+                List.of(productId), null, List.of(MovementType.EXIT), "APP", 1,
+                10, StockMovementGroupBy.NONE);
         when(getStockMovementsUseCase.execute(filter)).thenReturn(response);
 
         StockMovementsResponse result = stockMovementController
-                .getGlobalMovements(null, productId.toString(), "EXIT", "APP",
-                        "1", "10", "NONE");
+                .getGlobalMovements(null, List.of(productId.toString()), null,
+                        List.of("EXIT"), "APP", "1", "10", "NONE");
 
         assertSame(response, result);
         verify(getStockMovementsUseCase).execute(filter);
@@ -186,12 +189,12 @@ class StockMovementControllerTest {
                 StockMovementGroupBy.MOVEMENT_TYPE,
                 new PageResponse<>(List.of(), 0L, 0, 20, 0, true, true, true));
         StockMovementFilter filter = new StockMovementFilter(null, null, null,
-                "missing", 0, 20, StockMovementGroupBy.MOVEMENT_TYPE);
+                null, "missing", 0, 20, StockMovementGroupBy.MOVEMENT_TYPE);
         when(getStockMovementsUseCase.execute(filter)).thenReturn(response);
 
         StockMovementsResponse result = stockMovementController
-                .getGlobalMovements(null, null, null, "missing", "0", "20",
-                        "MOVEMENT_TYPE");
+                .getGlobalMovements(null, null, null, null, "missing", "0",
+                        "20", "MOVEMENT_TYPE");
 
         assertSame(response, result);
         assertTrue(result.groups().empty());
@@ -202,7 +205,7 @@ class StockMovementControllerTest {
     @DisplayName("should open the consolidated view without any filter over HTTP")
     void should_default_global_query_over_http() throws Exception {
         StockMovementFilter expected = new StockMovementFilter(null, null,
-                null, null, 0, 20, StockMovementGroupBy.NONE);
+                null, null, null, 0, 20, StockMovementGroupBy.NONE);
         when(getStockMovementsUseCase.execute(expected))
                 .thenReturn(emptyGlobalResponse());
 
@@ -219,7 +222,7 @@ class StockMovementControllerTest {
     @DisplayName("should ignore absent and blank optional filters over HTTP")
     void should_accept_blank_optional_filters_over_http() throws Exception {
         StockMovementFilter expected = new StockMovementFilter(null, null,
-                null, null, 0, 20, StockMovementGroupBy.NONE);
+                null, null, null, 0, 20, StockMovementGroupBy.NONE);
         when(getStockMovementsUseCase.execute(expected))
                 .thenReturn(emptyGlobalResponse());
 
@@ -238,8 +241,9 @@ class StockMovementControllerTest {
     void should_bind_combined_global_filters_over_http() throws Exception {
         UUID warehouseId = UUID.randomUUID();
         UUID productId = UUID.randomUUID();
-        StockMovementFilter expected = new StockMovementFilter(warehouseId,
-                productId, MovementType.EXIT, "M-01", 2, 25,
+        StockMovementFilter expected = new StockMovementFilter(
+                List.of(warehouseId), List.of(productId), null,
+                List.of(MovementType.EXIT), "M-01", 2, 25,
                 StockMovementGroupBy.MOVEMENT_TYPE);
         when(getStockMovementsUseCase.execute(expected))
                 .thenReturn(StockMovementsResponse.grouped(Summary.empty(),
@@ -268,7 +272,7 @@ class StockMovementControllerTest {
     void should_bind_every_supported_grouping(StockMovementGroupBy groupBy)
             throws Exception {
         StockMovementFilter expected = new StockMovementFilter(null, null,
-                null, null, 0, 20, groupBy);
+                null, null, null, 0, 20, groupBy);
         when(getStockMovementsUseCase.execute(expected))
                 .thenReturn(emptyGlobalResponse(groupBy));
 
@@ -291,7 +295,7 @@ class StockMovementControllerTest {
             default -> throw new IllegalStateException();
         };
         StockMovementFilter expected = new StockMovementFilter(null, null,
-                null, null, 0, 20, expectedGroupBy);
+                null, null, null, 0, 20, expectedGroupBy);
         when(getStockMovementsUseCase.execute(expected))
                 .thenReturn(emptyGlobalResponse(expectedGroupBy));
 
@@ -307,7 +311,8 @@ class StockMovementControllerTest {
     @DisplayName("should accept a lower-case movement type")
     void should_accept_lowercase_movement_type_over_http() throws Exception {
         StockMovementFilter expected = new StockMovementFilter(null, null,
-                MovementType.ENTRY, null, 0, 20, StockMovementGroupBy.NONE);
+                null, List.of(MovementType.ENTRY), null, 0, 20,
+                StockMovementGroupBy.NONE);
         when(getStockMovementsUseCase.execute(expected))
                 .thenReturn(emptyGlobalResponse());
 

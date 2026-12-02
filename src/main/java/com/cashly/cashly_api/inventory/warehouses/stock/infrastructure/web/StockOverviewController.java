@@ -22,20 +22,22 @@ public class StockOverviewController {
     @GetMapping
     @PreAuthorize("hasAuthority('INVENTORY_WAREHOUSES_VIEW_STOCK')")
     public StockOverviewResponse getStock(
-            @RequestParam(required = false) UUID warehouseId,
-            @RequestParam(required = false) UUID categoryId,
+            @RequestParam(required = false) java.util.List<UUID> warehouseId,
+            @RequestParam(required = false) java.util.List<UUID> categoryId,
+            @RequestParam(required = false) java.util.List<UUID> productId,
             @RequestParam(required = false) String search,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(defaultValue = "NONE") StockOverviewGroupBy groupBy) {
-        return useCase.execute(warehouseId, categoryId, search, page, size,
-                groupBy);
+        return useCase.execute(warehouseId, categoryId, productId, search, page,
+                size, groupBy);
     }
 
     @PreAuthorize("hasAuthority('INVENTORY_WAREHOUSES_VIEW_STOCK')")
-    public StockOverviewResponse getStock(UUID warehouseId, UUID categoryId,
+    public StockOverviewResponse getStock(java.util.List<UUID> warehouseId,
+            java.util.List<UUID> categoryId, java.util.List<UUID> productId,
             String search, int page, int size) {
-        return getStock(warehouseId, categoryId, search, page, size,
+        return getStock(warehouseId, categoryId, productId, search, page, size,
                 StockOverviewGroupBy.NONE);
     }
 }

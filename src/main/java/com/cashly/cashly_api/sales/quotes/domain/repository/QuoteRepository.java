@@ -14,13 +14,17 @@ public interface QuoteRepository {
     Optional<Quote> findById(UUID id);
     List<Quote> findAll();
     List<Quote> findAllWithFilters(LocalDate dateFrom, LocalDate dateTo,
-            UUID customerId, java.util.Collection<String> statuses, UUID productId, UUID categoryId,
+            UUID customerId, java.util.Collection<String> statuses,
+            java.util.Collection<UUID> productIds,
+            java.util.Collection<UUID> categoryIds,
             java.util.Set<UUID> currentCategoryProductIds, String orderBy,
             String orderDir);
 
     PageResponse<Quote> findPageWithFilters(LocalDate dateFrom,
-            LocalDate dateTo, UUID customerId, java.util.Collection<String> statuses, UUID productId,
-            UUID categoryId, java.util.Set<UUID> currentCategoryProductIds,
+            LocalDate dateTo, UUID customerId, java.util.Collection<String> statuses,
+            java.util.Collection<UUID> productIds,
+            java.util.Collection<UUID> categoryIds,
+            java.util.Set<UUID> currentCategoryProductIds,
             String search, int page, int size, String orderBy,
             String orderDir);
 
@@ -29,11 +33,13 @@ public interface QuoteRepository {
      * DRAFT and not linked to an invoice.
      */
     default List<Quote> findAllEligibleForDeletion(LocalDate dateFrom,
-            LocalDate dateTo, UUID customerId, String status, UUID productId,
-            UUID categoryId, java.util.Set<UUID> currentCategoryProductIds,
-            String orderBy, String orderDir) {
+            LocalDate dateTo, UUID customerId, String status,
+            java.util.Collection<UUID> productIds,
+            java.util.Collection<UUID> categoryIds,
+            java.util.Set<UUID> currentCategoryProductIds, String orderBy,
+            String orderDir) {
         return findAllWithFilters(dateFrom, dateTo, customerId, List.of(status),
-                productId, categoryId, currentCategoryProductIds, orderBy,
+                productIds, categoryIds, currentCategoryProductIds, orderBy,
                 orderDir);
     }
 
@@ -45,10 +51,12 @@ public interface QuoteRepository {
         return findById(id);
     }
     default List<Quote> findAllWithFilters(LocalDate dateFrom, LocalDate dateTo,
-            UUID customerId, java.util.Collection<String> statuses, UUID productId, UUID categoryId,
-            String orderBy, String orderDir) {
+            UUID customerId, java.util.Collection<String> statuses,
+            UUID productId, UUID categoryId, String orderBy, String orderDir) {
         return findAllWithFilters(dateFrom, dateTo, customerId, statuses,
-                productId, categoryId, java.util.Set.of(), orderBy, orderDir);
+                productId == null ? null : List.of(productId),
+                categoryId == null ? null : List.of(categoryId),
+                java.util.Set.of(), orderBy, orderDir);
     }
     boolean existsByQuoteNumber(QuoteNumber quoteNumber);
     int getNextSequenceForYear(int year);

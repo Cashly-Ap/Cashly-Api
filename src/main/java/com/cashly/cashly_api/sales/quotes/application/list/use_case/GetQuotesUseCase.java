@@ -26,23 +26,24 @@ public class GetQuotesUseCase {
     }
 
     public List<QuoteListResponse> execute(LocalDate dateFrom, LocalDate dateTo,
-            UUID customerId, List<String> statuses, UUID productId, UUID categoryId,
+            UUID customerId, List<String> statuses, List<UUID> productIds,
+            List<UUID> categoryIds,
             String orderBy, String orderDir) {
-        var currentCategoryProductIds = categoryId == null
-                ? java.util.Set.<UUID>of()
-                : products.findProductIdsByCurrentCategory(categoryId);
+        var currentCategoryProductIds = currentCategoryProductIds(categoryIds);
         return quoteRepository
                 .findAllWithFilters(dateFrom, dateTo, customerId, normalize(statuses),
-                        productId, categoryId, currentCategoryProductIds,
+                        normalizeIds(productIds), normalizeIds(categoryIds),
+                        currentCategoryProductIds,
                         orderBy, orderDir)
                 .stream().map(QuoteMapper::toListResponse).toList();
     }
     public List<QuoteListResponse> execute(LocalDate dateFrom, LocalDate dateTo,
-            UUID customerId, List<String> statuses, UUID productId, UUID categoryId,
+            UUID customerId, List<String> statuses, List<UUID> productIds,
+            List<UUID> categoryIds,
             String orderBy, String orderDir, DocumentAction action) {
         if (action == null)
-            return execute(dateFrom, dateTo, customerId, statuses, productId,
-                    categoryId, orderBy, orderDir);
+            return execute(dateFrom, dateTo, customerId, statuses, productIds,
+                    categoryIds, orderBy, orderDir);
         String eligibleStatus = switch (action) {
             case EDIT, CANCEL, CONVERT_TO_ORDER, CONVERT_TO_INVOICE,
                     DELETE -> "DRAFT";
@@ -55,36 +56,34 @@ public class GetQuotesUseCase {
             return List.of();
         }
         if (action == DocumentAction.DELETE) {
-            var currentCategoryProductIds = categoryId == null
-                    ? java.util.Set.<UUID>of()
-                    : products.findProductIdsByCurrentCategory(categoryId);
+            var currentCategoryProductIds = currentCategoryProductIds(categoryIds);
             return quoteRepository.findAllEligibleForDeletion(dateFrom, dateTo,
-                    customerId, eligibleStatus, productId, categoryId,
+                    customerId, eligibleStatus, normalizeIds(productIds),
+                    normalizeIds(categoryIds),
                     currentCategoryProductIds, orderBy, orderDir).stream()
                     .map(QuoteMapper::toListResponse).toList();
         }
         return execute(dateFrom, dateTo, customerId, List.of(eligibleStatus),
-                productId, categoryId, orderBy, orderDir);
+                productIds, categoryIds, orderBy, orderDir);
     }
 
     public PageResponse<QuoteListResponse> executePage(LocalDate dateFrom,
-            LocalDate dateTo, UUID customerId, List<String> statuses, UUID productId,
-            UUID categoryId, String search, int page, int size, String orderBy,
+            LocalDate dateTo, UUID customerId, List<String> statuses, List<UUID> productIds,
+            List<UUID> categoryIds, String search, int page, int size, String orderBy,
             String orderDir, DocumentAction action) {
         if (action != null) {
             List<QuoteListResponse> all = execute(dateFrom, dateTo, customerId,
-                    statuses, productId, categoryId, orderBy, orderDir, action)
+                    statuses, productIds, categoryIds, orderBy, orderDir, action)
                     .stream().filter(quote -> matchesSearch(search,
                             quote.quoteNumber(), quote.customerName(),
                             quote.customerRif()))
                     .toList();
             return PageResponses.page(all, page, size);
         }
-        var currentCategoryProductIds = categoryId == null
-                ? java.util.Set.<UUID>of()
-                : products.findProductIdsByCurrentCategory(categoryId);
+        var currentCategoryProductIds = currentCategoryProductIds(categoryIds);
         PageResponse<Quote> quotes = quoteRepository.findPageWithFilters(
-                dateFrom, dateTo, customerId, normalize(statuses), productId, categoryId,
+                dateFrom, dateTo, customerId, normalize(statuses),
+                normalizeIds(productIds), normalizeIds(categoryIds),
                 currentCategoryProductIds, search, page, size, orderBy,
                 orderDir);
         List<QuoteListResponse> content = quotes.content().stream()
@@ -92,6 +91,22 @@ public class GetQuotesUseCase {
         return new PageResponse<>(content, quotes.totalElements(),
                 quotes.totalPages(), quotes.size(), quotes.number(),
                 quotes.first(), quotes.last(), content.isEmpty());
+    }
+
+    private java.util.Set<UUID> currentCategoryProductIds(
+            List<UUID> categoryIds) {
+        if (categoryIds == null || categoryIds.isEmpty()) {
+            return java.util.Set.of();
+        }
+        java.util.Set<UUID> ids = new java.util.HashSet<>();
+        categoryIds.forEach(id -> ids.addAll(
+                products.findProductIdsByCurrentCategory(id)));
+        return ids;
+    }
+
+    private static java.util.Collection<UUID> normalizeIds(
+            List<UUID> ids) {
+        return ids == null || ids.isEmpty() ? null : ids;
     }
 
     private static java.util.Collection<String> normalize(List<String> statuses) {

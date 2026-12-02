@@ -66,12 +66,14 @@ class PurchasesReportControllerTest {
         List<PurchaseReportRow> purchases = List.of();
 
         var filter = new PurchaseReportFilter(dateFrom, dateTo, supplierId,
-                "PENDING", productId, categoryId);
+                java.util.List.of("PENDING"), java.util.List.of(productId),
+                java.util.List.of(categoryId));
         when(generatePurchasesReportPdfUseCase.execute(filter, "SIMPLE"))
                 .thenReturn(pdfContent);
 
         ResponseEntity<byte[]> result = controller.getPurchasesReportPdf(
-                dateFrom, dateTo, supplierId, "PENDING", productId, categoryId,
+                dateFrom, dateTo, supplierId, java.util.List.of("PENDING"),
+                java.util.List.of(productId), java.util.List.of(categoryId),
                 "SIMPLE");
 
         assertEquals(MediaType.APPLICATION_PDF,

@@ -8,6 +8,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import java.nio.ByteBuffer;
+import java.util.List;
 import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -57,7 +58,7 @@ class JdbcStockOverviewQueryAdapterTest {
     @Test
     void aggregatesAllFilteredRowsBeforePaginationAndCountsDistinctProducts() {
         var response = adapter
-                .search(new StockOverviewFilter(null, null, null, 0, 1));
+                .search(new StockOverviewFilter(null, null, null, null, 0, 1));
         assertThat(response.stock().content()).hasSize(1);
         assertThat(response.stock().totalElements()).isEqualTo(4);
         assertThat(response.stock().totalPages()).isEqualTo(4);
@@ -73,7 +74,7 @@ class JdbcStockOverviewQueryAdapterTest {
         assertThat(row.available()).isEqualByComparingTo("7");
         assertThat(row.categoryId()).isEqualTo(fruit.toString());
         var second = adapter
-                .search(new StockOverviewFilter(null, null, null, 1, 1));
+                .search(new StockOverviewFilter(null, null, null, null, 1, 1));
         assertThat(second.stock().content().getFirst().productName())
                 .isEqualTo("Bolt");
         assertThat(second.summary()).isEqualTo(response.summary());
@@ -81,8 +82,8 @@ class JdbcStockOverviewQueryAdapterTest {
 
     @Test
     void appliesWarehouseAndCategoryFiltersToCountRowsAndSummary() {
-        var response = adapter
-                .search(new StockOverviewFilter(beta, fruit, null, 0, 10));
+        var response = adapter.search(new StockOverviewFilter(List.of(beta),
+                List.of(fruit), null, null, 0, 10));
         assertThat(response.stock().totalElements()).isEqualTo(1);
         assertThat(response.stock().content().getFirst().warehouseId())
                 .isEqualTo(beta.toString());
@@ -98,20 +99,23 @@ class JdbcStockOverviewQueryAdapterTest {
     @Test
     void searchesNamesCodesAndWarehousesOnTheServer() {
         assertThat(adapter
-                .search(new StockOverviewFilter(null, null, "b-100", 0, 10))
+                .search(new StockOverviewFilter(null, null, null, "b-100", 0,
+                        10))
                 .stock().totalElements()).isEqualTo(1);
         assertThat(adapter
-                .search(new StockOverviewFilter(null, null, "apple", 0, 10))
+                .search(new StockOverviewFilter(null, null, null, "apple", 0,
+                        10))
                 .summary().totalQuantity()).isEqualByComparingTo("30");
         assertThat(adapter
-                .search(new StockOverviewFilter(null, null, "  BETA  ", 0, 10))
+                .search(new StockOverviewFilter(null, null, null, "  BETA  ", 0,
+                        10))
                 .stock().totalElements()).isEqualTo(2);
     }
 
     @Test
     void retainsCompositeZeroStockAndNullableCategory() {
         var response = adapter
-                .search(new StockOverviewFilter(null, null, "KIT", 0, 10));
+                .search(new StockOverviewFilter(null, null, null, "KIT", 0, 10));
         var row = response.stock().content().getFirst();
         assertThat(row.composite()).isTrue();
         assertThat(row.categoryId()).isNull();
@@ -125,14 +129,15 @@ class JdbcStockOverviewQueryAdapterTest {
     @Test
     void handlesEmptyAndOutOfRangePagesWithoutLosingSummaryOrOptions() {
         var empty = adapter
-                .search(new StockOverviewFilter(null, null, "unknown", 0, 10));
+                .search(new StockOverviewFilter(null, null, null, "unknown", 0,
+                        10));
         assertThat(empty.stock().empty()).isTrue();
         assertThat(empty.stock().totalElements()).isZero();
         assertThat(empty.summary().totalQuantity()).isZero();
         assertThat(empty.summary().availableQuantity()).isZero();
         assertThat(empty.warehouses()).hasSize(2);
         var beyond = adapter
-                .search(new StockOverviewFilter(null, null, null, 10, 10));
+                .search(new StockOverviewFilter(null, null, null, null, 10, 10));
         assertThat(beyond.stock().content()).isEmpty();
         assertThat(beyond.stock().totalElements()).isEqualTo(4);
         assertThat(beyond.summary().totalQuantity()).isEqualByComparingTo("35");
@@ -145,19 +150,18 @@ class JdbcStockOverviewQueryAdapterTest {
                 bytes(percent), "PCT", "100% item", bytes(fruit), false);
         stock(alpha, percent, 2, 1);
         var response = adapter
-                .search(new StockOverviewFilter(null, null, "%", 0, 10));
+                .search(new StockOverviewFilter(null, null, null, "%", 0, 10));
         assertThat(response.stock().totalElements()).isEqualTo(1);
         assertThat(response.stock().content().getFirst().productName())
                 .isEqualTo("100% item");
-        assertThat(adapter.search(
-                new StockOverviewFilter(null, null, "' OR 1=1 --", 0, 10))
-                .stock().content()).isEmpty();
+        assertThat(adapter.search(new StockOverviewFilter(null, null, null,
+                "' OR 1=1 --", 0, 10)).stock().content()).isEmpty();
     }
 
     @Test
     void paginatesProductsWithoutSplittingTheirWarehouseStock() {
-        var first = adapter.search(new StockOverviewFilter(null, null, null, 0,
-                1, StockOverviewGroupBy.PRODUCT));
+        var first = adapter.search(new StockOverviewFilter(null, null, null,
+                null, 0, 1, StockOverviewGroupBy.PRODUCT));
         assertThat(first.stock()).isNull();
         assertThat(first.groupBy()).isEqualTo(StockOverviewGroupBy.PRODUCT);
         assertThat(first.groups().totalElements()).isEqualTo(3);
@@ -174,8 +178,8 @@ class JdbcStockOverviewQueryAdapterTest {
         assertThat(product.available()).isEqualByComparingTo("22");
         assertThat(product.productCount()).isEqualTo(1);
         assertThat(product.warehouseCount()).isEqualTo(2);
-        var second = adapter.search(new StockOverviewFilter(null, null, null, 1,
-                1, StockOverviewGroupBy.PRODUCT));
+        var second = adapter.search(new StockOverviewFilter(null, null, null,
+                null, 1, 1, StockOverviewGroupBy.PRODUCT));
         assertThat(second.groups().content()).extracting(group -> group.id())
                 .containsExactly(bolt.toString());
         assertThat(second.groups().content().getFirst().items()).hasSize(1);
@@ -185,8 +189,8 @@ class JdbcStockOverviewQueryAdapterTest {
 
     @Test
     void paginatesWarehousesWithAllTheirMatchingProducts() {
-        var first = adapter.search(new StockOverviewFilter(null, null, null, 0,
-                1, StockOverviewGroupBy.WAREHOUSE));
+        var first = adapter.search(new StockOverviewFilter(null, null, null,
+                null, 0, 1, StockOverviewGroupBy.WAREHOUSE));
         assertThat(first.groups().totalElements()).isEqualTo(2);
         assertThat(first.groups().totalPages()).isEqualTo(2);
         var warehouse = first.groups().content().getFirst();
@@ -199,8 +203,8 @@ class JdbcStockOverviewQueryAdapterTest {
         assertThat(warehouse.available()).isEqualByComparingTo("11");
         assertThat(warehouse.productCount()).isEqualTo(2);
         assertThat(warehouse.warehouseCount()).isEqualTo(1);
-        var second = adapter.search(new StockOverviewFilter(null, null, null, 1,
-                1, StockOverviewGroupBy.WAREHOUSE));
+        var second = adapter.search(new StockOverviewFilter(null, null, null,
+                null, 1, 1, StockOverviewGroupBy.WAREHOUSE));
         assertThat(second.groups().content().getFirst().items())
                 .extracting(item -> item.productId())
                 .containsExactly(apple.toString(), kit.toString());
@@ -210,8 +214,9 @@ class JdbcStockOverviewQueryAdapterTest {
 
     @Test
     void appliesEveryFilterToGroupCountsChildrenAndCompleteSummary() {
-        var products = adapter.search(new StockOverviewFilter(beta, fruit,
-                "APP", 0, 1, StockOverviewGroupBy.PRODUCT));
+        var products = adapter.search(new StockOverviewFilter(List.of(beta),
+                List.of(fruit), null, "APP", 0, 1,
+                StockOverviewGroupBy.PRODUCT));
         assertThat(products.groups().totalElements()).isEqualTo(1);
         var product = products.groups().content().getFirst();
         assertThat(product.items()).hasSize(1);
@@ -219,8 +224,9 @@ class JdbcStockOverviewQueryAdapterTest {
                 .isEqualTo(beta.toString());
         assertThat(product.quantity()).isEqualByComparingTo("20");
         assertThat(products.summary().totalQuantity()).isEqualByComparingTo("20");
-        var warehouses = adapter.search(new StockOverviewFilter(null, fruit,
-                "apple", 0, 1, StockOverviewGroupBy.WAREHOUSE));
+        var warehouses = adapter.search(new StockOverviewFilter(null,
+                List.of(fruit), null, "apple", 0, 1,
+                StockOverviewGroupBy.WAREHOUSE));
         assertThat(warehouses.groups().totalElements()).isEqualTo(2);
         assertThat(warehouses.groups().content().getFirst().items()).hasSize(1);
         assertThat(warehouses.summary().totalQuantity()).isEqualByComparingTo("30");
@@ -230,13 +236,13 @@ class JdbcStockOverviewQueryAdapterTest {
 
     @Test
     void returnsEmptyGroupsForMissingAndOutOfRangeResults() {
-        var empty = adapter.search(new StockOverviewFilter(null, null,
+        var empty = adapter.search(new StockOverviewFilter(null, null, null,
                 "missing", 0, 1, StockOverviewGroupBy.PRODUCT));
         assertThat(empty.groups().content()).isEmpty();
         assertThat(empty.groups().totalElements()).isZero();
         assertThat(empty.summary().totalQuantity()).isZero();
-        var beyond = adapter.search(new StockOverviewFilter(null, null, null, 3,
-                1, StockOverviewGroupBy.WAREHOUSE));
+        var beyond = adapter.search(new StockOverviewFilter(null, null, null,
+                null, 3, 1, StockOverviewGroupBy.WAREHOUSE));
         assertThat(beyond.groups().content()).isEmpty();
         assertThat(beyond.groups().totalElements()).isEqualTo(2);
         assertThat(beyond.summary().totalQuantity()).isEqualByComparingTo("35");
@@ -245,7 +251,7 @@ class JdbcStockOverviewQueryAdapterTest {
     @Test
     void defaultsToTheGlobalUngroupedView() {
         var response = adapter
-                .search(new StockOverviewFilter(null, null, null, 0, 10));
+                .search(new StockOverviewFilter(null, null, null, null, 0, 10));
         assertThat(response.groupBy()).isEqualTo(StockOverviewGroupBy.NONE);
         assertThat(response.stock()).isNotNull();
         assertThat(response.groups()).isNull();
@@ -255,12 +261,12 @@ class JdbcStockOverviewQueryAdapterTest {
     @Test
     void keepsTheGlobalSummaryAcrossEveryGroupingMode() {
         var ungrouped = adapter
-                .search(new StockOverviewFilter(null, null, null, 0, 10))
+                .search(new StockOverviewFilter(null, null, null, null, 0, 10))
                 .summary();
         var byProduct = adapter.search(new StockOverviewFilter(null, null, null,
-                0, 10, StockOverviewGroupBy.PRODUCT)).summary();
+                null, 0, 10, StockOverviewGroupBy.PRODUCT)).summary();
         var byWarehouse = adapter.search(new StockOverviewFilter(null, null,
-                null, 0, 10, StockOverviewGroupBy.WAREHOUSE)).summary();
+                null, null, 0, 10, StockOverviewGroupBy.WAREHOUSE)).summary();
         assertThat(byProduct).isEqualTo(ungrouped);
         assertThat(byWarehouse).isEqualTo(ungrouped);
         assertThat(ungrouped.totalQuantity()).isEqualByComparingTo("35");
@@ -269,7 +275,8 @@ class JdbcStockOverviewQueryAdapterTest {
     @Test
     void includesCompletePaginationMetadataForUngroupedRows() {
         var first = adapter
-                .search(new StockOverviewFilter(null, null, null, 0, 2)).stock();
+                .search(new StockOverviewFilter(null, null, null, null, 0, 2))
+                .stock();
         assertThat(first.totalElements()).isEqualTo(4);
         assertThat(first.totalPages()).isEqualTo(2);
         assertThat(first.size()).isEqualTo(2);
@@ -278,7 +285,8 @@ class JdbcStockOverviewQueryAdapterTest {
         assertThat(first.last()).isFalse();
         assertThat(first.empty()).isFalse();
         var last = adapter
-                .search(new StockOverviewFilter(null, null, null, 1, 2)).stock();
+                .search(new StockOverviewFilter(null, null, null, null, 1, 2))
+                .stock();
         assertThat(last.content()).hasSize(2);
         assertThat(last.number()).isEqualTo(1);
         assertThat(last.first()).isFalse();
@@ -288,7 +296,7 @@ class JdbcStockOverviewQueryAdapterTest {
     @Test
     void treatsWhitespaceOnlySearchAsNoFilter() {
         var response = adapter
-                .search(new StockOverviewFilter(null, null, "   ", 0, 10));
+                .search(new StockOverviewFilter(null, null, null, "   ", 0, 10));
         assertThat(response.stock().totalElements()).isEqualTo(4);
         assertThat(response.summary().totalQuantity()).isEqualByComparingTo("35");
     }
@@ -300,7 +308,7 @@ class JdbcStockOverviewQueryAdapterTest {
                 bytes(underscore), "A_C", "A_C item", bytes(fruit), false);
         stock(alpha, underscore, 1, 0);
         var response = adapter
-                .search(new StockOverviewFilter(null, null, "_", 0, 10));
+                .search(new StockOverviewFilter(null, null, null, "_", 0, 10));
         assertThat(response.stock().totalElements()).isEqualTo(1);
         assertThat(response.stock().content().getFirst().productName())
                 .isEqualTo("A_C item");

@@ -65,12 +65,14 @@ class QuotesReportControllerTest {
         List<QuoteReportRow> quotes = List.of();
 
         var filter = new QuoteReportFilter(dateFrom, dateTo, customerId,
-                "PENDING", productId, categoryId);
+                java.util.List.of("PENDING"), java.util.List.of(productId),
+                java.util.List.of(categoryId));
         when(generateQuotesReportPdfUseCase.execute(filter, "SIMPLE"))
                 .thenReturn(pdfContent);
 
         ResponseEntity<byte[]> result = controller.getQuotesReportPdf(dateFrom,
-                dateTo, customerId, "PENDING", productId, categoryId, "SIMPLE");
+                dateTo, customerId, java.util.List.of("PENDING"), java.util.List.of(productId),
+                java.util.List.of(categoryId), "SIMPLE");
 
         assertEquals(MediaType.APPLICATION_PDF,
                 result.getHeaders().getContentType());

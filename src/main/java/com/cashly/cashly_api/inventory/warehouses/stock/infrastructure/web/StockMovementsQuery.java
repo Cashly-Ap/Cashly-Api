@@ -7,20 +7,31 @@ import com.cashly.cashly_api.inventory.warehouses.stock.domain.valueobjects.Move
 import java.util.Locale;
 import java.util.UUID;
 
-record StockMovementsQuery(String warehouseId, String productId,
-        String movementType, String search, String page, String size,
-        String groupBy) {
+record StockMovementsQuery(java.util.List<String> warehouseId,
+        java.util.List<String> productId, java.util.List<String> categoryId,
+        java.util.List<String> movementType, String search, String page,
+        String size, String groupBy) {
 
     static final int DEFAULT_PAGE = 0;
     static final int DEFAULT_SIZE = 20;
 
     StockMovementFilter toFilter() {
-        return new StockMovementFilter(uuid("warehouseId", warehouseId),
-                uuid("productId", productId),
-                movementType("movementType", movementType), search,
+        return new StockMovementFilter(uuids("warehouseId", warehouseId),
+                uuids("productId", productId),
+                uuids("categoryId", categoryId),
+                movementTypes("movementType", movementType), search,
                 integer("page", page, DEFAULT_PAGE),
                 integer("size", size, DEFAULT_SIZE),
                 groupBy("groupBy", groupBy));
+    }
+
+    private static java.util.List<UUID> uuids(String parameter,
+            java.util.List<String> raw) {
+        if (raw == null) {
+            return java.util.List.of();
+        }
+        return raw.stream().map(value -> uuid(parameter, value))
+                .filter(java.util.Objects::nonNull).toList();
     }
 
     private static UUID uuid(String parameter, String raw) {
@@ -33,6 +44,16 @@ record StockMovementsQuery(String warehouseId, String productId,
         } catch (IllegalArgumentException ex) {
             throw invalid(parameter, value, "UUID");
         }
+    }
+
+    private static java.util.List<MovementType> movementTypes(String parameter,
+            java.util.List<String> raw) {
+        if (raw == null) {
+            return java.util.List.of();
+        }
+        return raw.stream()
+                .map(value -> movementType(parameter, value))
+                .filter(java.util.Objects::nonNull).toList();
     }
 
     private static MovementType movementType(String parameter, String raw) {

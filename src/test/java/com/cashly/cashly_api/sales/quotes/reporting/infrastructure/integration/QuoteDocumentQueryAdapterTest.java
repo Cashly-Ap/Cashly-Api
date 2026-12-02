@@ -18,8 +18,9 @@ class QuoteDocumentQueryAdapterTest {
     @Test
     void listPreservesAllFiltersOrderingAndAmounts() {
         var filter = new QuoteReportFilter(LocalDate.of(2026, 1, 1),
-                LocalDate.of(2026, 12, 31), UUID.randomUUID(), "DRAFT",
-                UUID.randomUUID(), UUID.randomUUID());
+                LocalDate.of(2026, 12, 31), UUID.randomUUID(), java.util.List.of("DRAFT"),
+                java.util.List.of(UUID.randomUUID()),
+                java.util.List.of(UUID.randomUUID()));
         var source = mock(QuoteListResponse.class);
         var id = UUID.randomUUID();
         var date = Instant.parse("2026-01-02T10:30:00Z");
@@ -31,9 +32,8 @@ class QuoteDocumentQueryAdapterTest {
         when(source.createdAt()).thenReturn(date);
 
         when(list.execute(filter.dateFrom(), filter.dateTo(),
-                filter.customerId(),
-                java.util.List.of(filter.status()), filter.productId(),
-                filter.categoryId(), "createdAt", "desc"))
+                filter.customerId(), filter.statuses(), filter.productIds(),
+                filter.categoryIds(), "createdAt", "desc"))
                 .thenReturn(List.of(source));
         var result = adapter.findAll(filter);
         var row = result.getFirst();
@@ -46,9 +46,8 @@ class QuoteDocumentQueryAdapterTest {
 
         assertThrows(UnsupportedOperationException.class, result::clear);
         verify(list).execute(filter.dateFrom(), filter.dateTo(),
-                filter.customerId(),
-                java.util.List.of(filter.status()), filter.productId(),
-                filter.categoryId(), "createdAt", "desc");
+                filter.customerId(), filter.statuses(), filter.productIds(),
+                filter.categoryIds(), "createdAt", "desc");
     }
     @Test
     void emptyUnfilteredListPreservesNullFilterSemantics() {

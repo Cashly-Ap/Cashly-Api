@@ -53,10 +53,10 @@ class OrderHistoricalCategoryMySqlIT {
                 "insert into order_line_category_snapshots (order_line_id, category_id) values (UUID_TO_BIN(?), UUID_TO_BIN(?))",
                 lineId.toString(), oldCategoryId.toString());
 
-        var historicalMatches = orders.findAllWithFilters(null, null, null,
-                null, null, oldCategoryId, Set.of(new UUID(0, 0)));
-        var currentMatches = orders.findAllWithFilters(null, null, null, null,
-                null, currentCategoryId, Set.of(productId));
+        var historicalMatches = orders.findAllWithFilters(null, null, null, null, null,
+                java.util.List.of(oldCategoryId), Set.of(new UUID(0, 0)));
+        var currentMatches = orders.findAllWithFilters(null, null, null, null, null,
+                java.util.List.of(currentCategoryId), Set.of(productId));
 
         assertThat(historicalMatches).extracting(order -> order.getId())
                 .containsExactly(orderId);
@@ -76,8 +76,8 @@ class OrderHistoricalCategoryMySqlIT {
         insertOrder(orderId, customerId);
         insertLine(UUID.randomUUID(), orderId, productId);
 
-        var currentMatches = orders.findAllWithFilters(null, null, null, null,
-                null, categoryId, Set.of(productId));
+        var currentMatches = orders.findAllWithFilters(null, null, null, null, null,
+                java.util.List.of(categoryId), Set.of(productId));
 
         assertThat(currentMatches).extracting(order -> order.getId())
                 .containsExactly(orderId);
@@ -109,10 +109,11 @@ class OrderHistoricalCategoryMySqlIT {
                 "update products set category_id = UUID_TO_BIN(?) where id = UUID_TO_BIN(?)",
                 currentCategoryId.toString(), productId.toString());
 
-        var historicalOrders = orders.findAllWithFilters(null, null, null, null,
-                null, historicalCategoryId, Set.of(new UUID(0, 0)));
+        var historicalOrders = orders.findAllWithFilters(null, null, null, null, null,
+                java.util.List.of(historicalCategoryId), Set.of(new UUID(0, 0)));
         var historicalQuotes = quotes.findAllWithFilters(null, null, customerId,
-                java.util.List.of("ALL"), null, historicalCategoryId, Set.of(new UUID(0, 0)));
+                java.util.List.of("ALL"), null,
+                java.util.List.of(historicalCategoryId), Set.of(new UUID(0, 0)));
 
         assertThat(historicalOrders).extracting(order -> order.getId())
                 .containsExactly(orderId);

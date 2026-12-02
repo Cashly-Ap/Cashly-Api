@@ -9,6 +9,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -21,11 +22,12 @@ class StockMovementsQueryTest {
     @DisplayName("global open view: absent values fall back to defaults")
     void shouldDefaultAbsentValues() {
         StockMovementFilter filter = new StockMovementsQuery(null, null, null,
-                null, null, null, null).toFilter();
+                null, null, null, null, null).toFilter();
 
-        assertThat(filter.warehouseId()).isNull();
-        assertThat(filter.productId()).isNull();
-        assertThat(filter.movementType()).isNull();
+        assertThat(filter.warehouseIds()).isEmpty();
+        assertThat(filter.productIds()).isEmpty();
+        assertThat(filter.categoryIds()).isEmpty();
+        assertThat(filter.movementTypes()).isEmpty();
         assertThat(filter.search()).isEmpty();
         assertThat(filter.page()).isZero();
         assertThat(filter.size()).isEqualTo(20);
@@ -35,12 +37,14 @@ class StockMovementsQueryTest {
     @Test
     @DisplayName("blank optional filters are treated as absent")
     void shouldTreatBlankValuesAsAbsent() {
-        StockMovementFilter filter = new StockMovementsQuery(" ", "", "\t",
-                "   ", "", "", " ").toFilter();
+        StockMovementFilter filter = new StockMovementsQuery(List.of(" "),
+                List.of(""), null, List.of("\t"), "   ", "", "", " ")
+                .toFilter();
 
-        assertThat(filter.warehouseId()).isNull();
-        assertThat(filter.productId()).isNull();
-        assertThat(filter.movementType()).isNull();
+        assertThat(filter.warehouseIds()).isEmpty();
+        assertThat(filter.productIds()).isEmpty();
+        assertThat(filter.categoryIds()).isEmpty();
+        assertThat(filter.movementTypes()).isEmpty();
         assertThat(filter.search()).isEmpty();
         assertThat(filter.page()).isZero();
         assertThat(filter.size()).isEqualTo(20);
@@ -52,19 +56,39 @@ class StockMovementsQueryTest {
     void shouldParseEveryFilter() {
         UUID warehouseId = UUID.randomUUID();
         UUID productId = UUID.randomUUID();
+        UUID categoryId = UUID.randomUUID();
 
         StockMovementFilter filter = new StockMovementsQuery(
-                " " + warehouseId + " ", " " + productId + " ", " exit ",
-                "  M-01  ", " 2 ", " 25 ", " movement_type ").toFilter();
+                List.of(" " + warehouseId + " "), List.of(" " + productId + " "),
+                List.of(" " + categoryId + " "), List.of(" exit "), "  M-01  ",
+                " 2 ", " 25 ", " movement_type ").toFilter();
 
-        assertThat(filter.warehouseId()).isEqualTo(warehouseId);
-        assertThat(filter.productId()).isEqualTo(productId);
-        assertThat(filter.movementType()).isEqualTo(MovementType.EXIT);
+        assertThat(filter.warehouseIds()).containsExactly(warehouseId);
+        assertThat(filter.productIds()).containsExactly(productId);
+        assertThat(filter.categoryIds()).containsExactly(categoryId);
+        assertThat(filter.movementTypes()).containsExactly(MovementType.EXIT);
         assertThat(filter.search()).isEqualTo("M-01");
         assertThat(filter.page()).isEqualTo(2);
         assertThat(filter.size()).isEqualTo(25);
         assertThat(filter.groupBy())
                 .isEqualTo(StockMovementGroupBy.MOVEMENT_TYPE);
+    }
+
+    @Test
+    @DisplayName("accepts several values per filter")
+    void shouldParseSeveralValues() {
+        UUID firstWarehouse = UUID.randomUUID();
+        UUID secondWarehouse = UUID.randomUUID();
+
+        StockMovementFilter filter = new StockMovementsQuery(
+                List.of(firstWarehouse.toString(), secondWarehouse.toString()),
+                null, null, List.of("entry", "exit"), null, null, null, null)
+                .toFilter();
+
+        assertThat(filter.warehouseIds())
+                .containsExactly(firstWarehouse, secondWarehouse);
+        assertThat(filter.movementTypes())
+                .containsExactly(MovementType.ENTRY, MovementType.EXIT);
     }
 
     @ParameterizedTest
@@ -73,7 +97,7 @@ class StockMovementsQueryTest {
     @DisplayName("parses every documented grouping value regardless of case")
     void shouldParseEveryGroupingValue(String rawGroupBy) {
         StockMovementFilter filter = new StockMovementsQuery(null, null, null,
-                null, null, null, rawGroupBy).toFilter();
+                null, null, null, null, rawGroupBy).toFilter();
 
         assertThat(filter.groupBy()).isEqualTo(
                 StockMovementGroupBy.valueOf(
@@ -86,11 +110,11 @@ class StockMovementsQueryTest {
             "SALE_EXIT"})
     @DisplayName("parses every movement type")
     void shouldParseEveryMovementType(String rawMovementType) {
-        StockMovementFilter filter = new StockMovementsQuery(null, null,
-                rawMovementType, null, null, null, null).toFilter();
+        StockMovementFilter filter = new StockMovementsQuery(null, null, null,
+                List.of(rawMovementType), null, null, null, null).toFilter();
 
-        assertThat(filter.movementType())
-                .isEqualTo(MovementType.valueOf(rawMovementType));
+        assertThat(filter.movementTypes())
+                .containsExactly(MovementType.valueOf(rawMovementType));
     }
 
     @ParameterizedTest
@@ -99,7 +123,7 @@ class StockMovementsQueryTest {
     @DisplayName("accepts missing or blank paging values")
     void shouldAcceptMissingPaging(String raw) {
         StockMovementFilter filter = new StockMovementsQuery(null, null, null,
-                null, raw, raw, null).toFilter();
+                null, null, raw, raw, null).toFilter();
 
         assertThat(filter.page()).isZero();
         assertThat(filter.size()).isEqualTo(20);
@@ -108,17 +132,17 @@ class StockMovementsQueryTest {
     @Test
     @DisplayName("rejects a malformed UUID naming the parameter")
     void shouldRejectMalformedUuid() {
-        assertThatThrownBy(() -> new StockMovementsQuery("not-a-uuid", null,
-                null, null, null, null, null).toFilter())
-                .isInstanceOf(IllegalArgumentException.class)
+        assertThatThrownBy(() -> new StockMovementsQuery(
+                List.of("not-a-uuid"), null, null, null, null, null, null, null)
+                .toFilter()).isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("warehouseId");
     }
 
     @Test
     @DisplayName("rejects an unknown movement type naming the parameter")
     void shouldRejectUnknownMovementType() {
-        assertThatThrownBy(() -> new StockMovementsQuery(null, null, "INBOUND",
-                null, null, null, null).toFilter())
+        assertThatThrownBy(() -> new StockMovementsQuery(null, null, null,
+                List.of("INBOUND"), null, null, null, null).toFilter())
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("movementType");
     }
@@ -127,7 +151,7 @@ class StockMovementsQueryTest {
     @DisplayName("rejects an unknown grouping naming the parameter and options")
     void shouldRejectUnknownGrouping() {
         assertThatThrownBy(() -> new StockMovementsQuery(null, null, null,
-                null, null, null, "SKU").toFilter())
+                null, null, null, null, "SKU").toFilter())
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("groupBy")
                 .hasMessageContaining("PRODUCT")
@@ -138,11 +162,11 @@ class StockMovementsQueryTest {
     @DisplayName("rejects non numeric paging values")
     void shouldRejectNonNumericPaging() {
         assertThatThrownBy(() -> new StockMovementsQuery(null, null, null,
-                null, "one", null, null).toFilter())
+                null, null, "one", null, null).toFilter())
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("page");
         assertThatThrownBy(() -> new StockMovementsQuery(null, null, null,
-                null, null, "large", null).toFilter())
+                null, null, null, "large", null).toFilter())
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("size");
     }

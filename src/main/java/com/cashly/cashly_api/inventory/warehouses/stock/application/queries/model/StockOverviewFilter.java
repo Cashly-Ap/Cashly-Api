@@ -2,18 +2,26 @@ package com.cashly.cashly_api.inventory.warehouses.stock.application.queries.mod
 
 import java.util.UUID;
 
-public record StockOverviewFilter(UUID warehouseId, UUID categoryId,
+public record StockOverviewFilter(java.util.List<UUID> warehouseIds,
+        java.util.List<UUID> categoryIds, java.util.List<UUID> productIds,
         String search, int page, int size, StockOverviewGroupBy groupBy) {
     private static final int MAX_PAGE_SIZE = 100;
     private static final int MAX_SEARCH_LENGTH = 200;
 
-    public StockOverviewFilter(UUID warehouseId, UUID categoryId, String search,
-            int page, int size) {
-        this(warehouseId, categoryId, search, page, size,
+    public StockOverviewFilter(java.util.List<UUID> warehouseIds,
+            java.util.List<UUID> categoryIds, java.util.List<UUID> productIds,
+            String search, int page, int size) {
+        this(warehouseIds, categoryIds, productIds, search, page, size,
                 StockOverviewGroupBy.NONE);
     }
 
     public StockOverviewFilter {
+        warehouseIds = warehouseIds == null ? java.util.List.of()
+                : java.util.List.copyOf(warehouseIds);
+        categoryIds = categoryIds == null ? java.util.List.of()
+                : java.util.List.copyOf(categoryIds);
+        productIds = productIds == null ? java.util.List.of()
+                : java.util.List.copyOf(productIds);
         groupBy = groupBy == null ? StockOverviewGroupBy.NONE : groupBy;
         if (page < 0)
             throw new IllegalArgumentException("Page must be zero or greater");

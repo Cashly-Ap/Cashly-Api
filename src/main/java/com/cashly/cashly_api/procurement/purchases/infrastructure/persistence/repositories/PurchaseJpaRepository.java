@@ -41,12 +41,12 @@ public interface PurchaseJpaRepository
             AND (:dateTo IS NULL OR p.createdAt <= :dateTo)
             AND (:supplierId IS NULL OR p.supplierId = :supplierId)
             AND p.status IN :statuses
-            AND (:productId IS NULL OR EXISTS (
-                SELECT 1 FROM PurchaseLineEntity pl WHERE pl.purchase = p AND pl.productId = :productId
+            AND (:productIds IS NULL OR EXISTS (
+                SELECT 1 FROM PurchaseLineEntity pl WHERE pl.purchase = p AND pl.productId IN :productIds
             ))
-            AND (:categoryId IS NULL OR EXISTS (
+            AND (:categoryIds IS NULL OR EXISTS (
                 SELECT 1 FROM PurchaseLineEntity pl2 WHERE pl2.purchase = p AND pl2.productId IN (
-                    SELECT pr.id FROM com.cashly.cashly_api.catalog.products.infrastructure.persistence.entities.ProductEntity pr WHERE pr.categoryId = :categoryId
+                    SELECT pr.id FROM com.cashly.cashly_api.catalog.products.infrastructure.persistence.entities.ProductEntity pr WHERE pr.categoryId IN :categoryIds
                 )
             ))
             """)
@@ -55,8 +55,8 @@ public interface PurchaseJpaRepository
             @Param("dateTo") LocalDateTime dateTo,
             @Param("supplierId") UUID supplierId,
             @Param("statuses") Collection<String> statuses,
-            @Param("productId") UUID productId,
-            @Param("categoryId") UUID categoryId);
+            @Param("productIds") Collection<UUID> productIds,
+            @Param("categoryIds") Collection<UUID> categoryIds);
 
     @Query(value = """
             SELECT p FROM PurchaseEntity p
@@ -64,12 +64,12 @@ public interface PurchaseJpaRepository
             AND (:dateTo IS NULL OR p.createdAt <= :dateTo)
             AND (:supplierId IS NULL OR p.supplierId = :supplierId)
             AND p.status IN :statuses
-            AND (:productId IS NULL OR EXISTS (
-                SELECT 1 FROM PurchaseLineEntity pl WHERE pl.purchase = p AND pl.productId = :productId
+            AND (:productIds IS NULL OR EXISTS (
+                SELECT 1 FROM PurchaseLineEntity pl WHERE pl.purchase = p AND pl.productId IN :productIds
             ))
-            AND (:categoryId IS NULL OR EXISTS (
+            AND (:categoryIds IS NULL OR EXISTS (
                 SELECT 1 FROM PurchaseLineEntity pl2 WHERE pl2.purchase = p AND pl2.productId IN (
-                    SELECT pr.id FROM com.cashly.cashly_api.catalog.products.infrastructure.persistence.entities.ProductEntity pr WHERE pr.categoryId = :categoryId
+                    SELECT pr.id FROM com.cashly.cashly_api.catalog.products.infrastructure.persistence.entities.ProductEntity pr WHERE pr.categoryId IN :categoryIds
                 )
             ))
             AND (:search IS NULL OR :search = '' OR LOWER(p.purchaseNumber) LIKE :search
@@ -80,12 +80,12 @@ public interface PurchaseJpaRepository
             AND (:dateTo IS NULL OR p.createdAt <= :dateTo)
             AND (:supplierId IS NULL OR p.supplierId = :supplierId)
             AND p.status IN :statuses
-            AND (:productId IS NULL OR EXISTS (
-                SELECT 1 FROM PurchaseLineEntity pl WHERE pl.purchase = p AND pl.productId = :productId
+            AND (:productIds IS NULL OR EXISTS (
+                SELECT 1 FROM PurchaseLineEntity pl WHERE pl.purchase = p AND pl.productId IN :productIds
             ))
-            AND (:categoryId IS NULL OR EXISTS (
+            AND (:categoryIds IS NULL OR EXISTS (
                 SELECT 1 FROM PurchaseLineEntity pl2 WHERE pl2.purchase = p AND pl2.productId IN (
-                    SELECT pr.id FROM com.cashly.cashly_api.catalog.products.infrastructure.persistence.entities.ProductEntity pr WHERE pr.categoryId = :categoryId
+                    SELECT pr.id FROM com.cashly.cashly_api.catalog.products.infrastructure.persistence.entities.ProductEntity pr WHERE pr.categoryId IN :categoryIds
                 )
             ))
             AND (:search IS NULL OR :search = '' OR LOWER(p.purchaseNumber) LIKE :search
@@ -97,8 +97,8 @@ public interface PurchaseJpaRepository
             @Param("supplierId") UUID supplierId,
             @Param("statuses") Collection<String> statuses,
             @Param("search") String search,
-            @Param("productId") UUID productId,
-            @Param("categoryId") UUID categoryId, Pageable pageable);
+            @Param("productIds") Collection<UUID> productIds,
+            @Param("categoryIds") Collection<UUID> categoryIds, Pageable pageable);
 
     @Query("""
             SELECT DISTINCT p FROM PurchaseEntity p

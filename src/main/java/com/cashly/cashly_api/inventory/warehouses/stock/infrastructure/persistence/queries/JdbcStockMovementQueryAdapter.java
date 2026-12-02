@@ -83,17 +83,25 @@ public class JdbcStockMovementQueryAdapter
 
     private void applyFilters(StockMovementFilter filter, StringBuilder where,
             MapSqlParameterSource parameters) {
-        if (filter.warehouseId() != null) {
-            where.append(" AND sm.warehouse_id = :warehouseId ");
-            parameters.addValue("warehouseId", bytes(filter.warehouseId()));
+        if (!filter.warehouseIds().isEmpty()) {
+            where.append(" AND sm.warehouse_id IN (:warehouseIds) ");
+            parameters.addValue("warehouseIds", filter.warehouseIds().stream()
+                    .map(JdbcStockMovementQueryAdapter::bytes).toList());
         }
-        if (filter.productId() != null) {
-            where.append(" AND sm.product_id = :productId ");
-            parameters.addValue("productId", bytes(filter.productId()));
+        if (!filter.productIds().isEmpty()) {
+            where.append(" AND sm.product_id IN (:productIds) ");
+            parameters.addValue("productIds", filter.productIds().stream()
+                    .map(JdbcStockMovementQueryAdapter::bytes).toList());
         }
-        if (filter.movementType() != null) {
-            where.append(" AND sm.movement_type = :movementType ");
-            parameters.addValue("movementType", filter.movementType().name());
+        if (!filter.categoryIds().isEmpty()) {
+            where.append(" AND p.category_id IN (:categoryIds) ");
+            parameters.addValue("categoryIds", filter.categoryIds().stream()
+                    .map(JdbcStockMovementQueryAdapter::bytes).toList());
+        }
+        if (!filter.movementTypes().isEmpty()) {
+            where.append(" AND sm.movement_type IN (:movementTypes) ");
+            parameters.addValue("movementTypes", filter.movementTypes().stream()
+                    .map(Enum::name).toList());
         }
         if (!filter.search().isEmpty()) {
             where.append("""

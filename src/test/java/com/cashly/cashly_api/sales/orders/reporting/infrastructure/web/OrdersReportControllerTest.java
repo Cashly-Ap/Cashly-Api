@@ -65,12 +65,14 @@ class OrdersReportControllerTest {
         List<OrderReportRow> orders = List.of();
 
         var filter = new OrderReportFilter(dateFrom, dateTo, customerId,
-                "PENDING", productId, categoryId);
+                java.util.List.of("PENDING"), java.util.List.of(productId),
+                java.util.List.of(categoryId));
         when(generateOrdersReportPdfUseCase.execute(filter, "SIMPLE"))
                 .thenReturn(pdfContent);
 
         ResponseEntity<byte[]> result = controller.getOrdersReportPdf(dateFrom,
-                dateTo, customerId, "PENDING", productId, categoryId, "SIMPLE");
+                dateTo, customerId, java.util.List.of("PENDING"), java.util.List.of(productId),
+                java.util.List.of(categoryId), "SIMPLE");
 
         assertEquals(MediaType.APPLICATION_PDF,
                 result.getHeaders().getContentType());

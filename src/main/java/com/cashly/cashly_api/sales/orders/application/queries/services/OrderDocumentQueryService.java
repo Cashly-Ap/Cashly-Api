@@ -37,9 +37,8 @@ public class OrderDocumentQueryService implements OrderDocumentQuery {
     }
     public List<OrderDocumentRow> findAll(OrderDocumentFilter filter) {
         return listQuery.execute(filter.dateFrom(), filter.dateTo(),
-                filter.customerId(),
-                filter.status() == null ? null : java.util.List.of(filter.status()), filter.productId(),
-                filter.categoryId(), "createdAt", "desc").stream()
+                filter.customerId(), filter.statuses(), filter.productIds(),
+                filter.categoryIds(), "createdAt", "desc").stream()
                 .map(data -> new OrderDocumentRow(data.id(), data.orderNumber(),
                         data.customerName(), data.status(), data.subtotal(),
                         data.createdAt(), data.lineCount(), data.invoiceId()))

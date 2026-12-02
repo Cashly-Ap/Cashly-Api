@@ -4,19 +4,29 @@ import com.cashly.cashly_api.inventory.warehouses.stock.domain.valueobjects.Move
 
 import java.util.UUID;
 
-public record StockMovementFilter(UUID warehouseId, UUID productId,
-        MovementType movementType, String search, int page, int size,
-        StockMovementGroupBy groupBy) {
+public record StockMovementFilter(java.util.List<UUID> warehouseIds,
+        java.util.List<UUID> productIds, java.util.List<UUID> categoryIds,
+        java.util.List<MovementType> movementTypes, String search, int page,
+        int size, StockMovementGroupBy groupBy) {
     private static final int MAX_PAGE_SIZE = 100;
     private static final int MAX_SEARCH_LENGTH = 200;
 
-    public StockMovementFilter(UUID warehouseId, UUID productId,
-            MovementType movementType, int page, int size) {
-        this(warehouseId, productId, movementType, null, page, size,
-                StockMovementGroupBy.NONE);
+    public StockMovementFilter(java.util.List<UUID> warehouseIds,
+            java.util.List<UUID> productIds, java.util.List<UUID> categoryIds,
+            java.util.List<MovementType> movementTypes, int page, int size) {
+        this(warehouseIds, productIds, categoryIds, movementTypes, null, page,
+                size, StockMovementGroupBy.NONE);
     }
 
     public StockMovementFilter {
+        warehouseIds = warehouseIds == null ? java.util.List.of()
+                : java.util.List.copyOf(warehouseIds);
+        productIds = productIds == null ? java.util.List.of()
+                : java.util.List.copyOf(productIds);
+        categoryIds = categoryIds == null ? java.util.List.of()
+                : java.util.List.copyOf(categoryIds);
+        movementTypes = movementTypes == null ? java.util.List.of()
+                : java.util.List.copyOf(movementTypes);
         groupBy = groupBy == null ? StockMovementGroupBy.NONE : groupBy;
         if (page < 0) {
             throw new IllegalArgumentException("Page must be zero or greater");

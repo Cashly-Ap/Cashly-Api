@@ -59,12 +59,13 @@ public class PurchaseRepositoryAdapter implements PurchaseRepository {
     @Override
     public List<Purchase> findAllWithFilters(LocalDate dateFrom,
             LocalDate dateTo, UUID supplierId, Collection<String> statuses,
-            UUID productId, UUID categoryId, String orderBy, String orderDir) {
+            Collection<UUID> productIds, Collection<UUID> categoryIds,
+            String orderBy, String orderDir) {
         LocalDateTime from = dateFrom != null ? dateFrom.atStartOfDay() : null;
         LocalDateTime to = dateTo != null ? dateTo.atTime(23, 59, 59) : null;
 
         List<PurchaseEntity> entities = jpaRepository.findAllWithFilters(from,
-                to, supplierId, statuses, productId, categoryId);
+                to, supplierId, statuses, productIds, categoryIds);
 
         boolean desc = "desc".equalsIgnoreCase(orderDir);
         Comparator<PurchaseEntity> comparator = switch (orderBy) {
@@ -90,13 +91,13 @@ public class PurchaseRepositoryAdapter implements PurchaseRepository {
     @Override
     public PageResponse<Purchase> findPageWithFilters(LocalDate dateFrom,
             LocalDate dateTo, UUID supplierId, Collection<String> statuses,
-            String search, UUID productId, UUID categoryId, int page, int size,
-            String orderBy, String orderDir) {
+            String search, Collection<UUID> productIds, Collection<UUID> categoryIds,
+            int page, int size, String orderBy, String orderDir) {
         LocalDateTime from = dateFrom != null ? dateFrom.atStartOfDay() : null;
         LocalDateTime to = dateTo != null ? dateTo.atTime(23, 59, 59) : null;
         Page<PurchaseEntity> result = jpaRepository.findPageWithFilters(from,
-                to, supplierId, statuses, searchPattern(search), productId,
-                categoryId, PageRequest.of(page, size,
+                to, supplierId, statuses, searchPattern(search), productIds,
+                categoryIds, PageRequest.of(page, size,
                         sort(orderBy, orderDir)));
         if (result.isEmpty()) {
             return new PageResponse<>(List.of(), result.getTotalElements(),

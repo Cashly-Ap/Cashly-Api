@@ -79,7 +79,7 @@ public class ReceivablesController {
     public ResponseEntity<PageResponse<?>> getCustomerInvoices(
             @PathVariable UUID id,
             @RequestParam(required = false) String search,
-            @RequestParam(required = false) String status,
+            @RequestParam(required = false) java.util.List<String> status,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
         PageResponse<?> response = getCustomerInvoicesUseCase.execute(id,

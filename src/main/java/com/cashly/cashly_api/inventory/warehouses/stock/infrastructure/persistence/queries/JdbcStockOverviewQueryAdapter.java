@@ -39,13 +39,20 @@ public class JdbcStockOverviewQueryAdapter
     public StockOverviewResponse search(StockOverviewFilter filter) {
         var parameters = new MapSqlParameterSource();
         var where = new StringBuilder(" WHERE 1 = 1 ");
-        if (filter.warehouseId() != null) {
-            where.append(" AND ws.warehouse_id = :warehouseId ");
-            parameters.addValue("warehouseId", bytes(filter.warehouseId()));
+        if (!filter.warehouseIds().isEmpty()) {
+            where.append(" AND ws.warehouse_id IN (:warehouseIds) ");
+            parameters.addValue("warehouseIds", filter.warehouseIds().stream()
+                    .map(JdbcStockOverviewQueryAdapter::bytes).toList());
         }
-        if (filter.categoryId() != null) {
-            where.append(" AND p.category_id = :categoryId ");
-            parameters.addValue("categoryId", bytes(filter.categoryId()));
+        if (!filter.categoryIds().isEmpty()) {
+            where.append(" AND p.category_id IN (:categoryIds) ");
+            parameters.addValue("categoryIds", filter.categoryIds().stream()
+                    .map(JdbcStockOverviewQueryAdapter::bytes).toList());
+        }
+        if (!filter.productIds().isEmpty()) {
+            where.append(" AND p.id IN (:productIds) ");
+            parameters.addValue("productIds", filter.productIds().stream()
+                    .map(JdbcStockOverviewQueryAdapter::bytes).toList());
         }
         if (!filter.search().isEmpty()) {
             where.append("""

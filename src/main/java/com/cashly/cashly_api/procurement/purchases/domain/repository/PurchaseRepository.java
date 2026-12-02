@@ -15,13 +15,14 @@ public interface PurchaseRepository {
     Purchase save(Purchase purchase);
     Optional<Purchase> findById(PurchaseId id);
     List<Purchase> findAllWithFilters(LocalDate dateFrom, LocalDate dateTo,
-            UUID supplierId, Collection<String> statuses, UUID productId,
-            UUID categoryId, String orderBy, String orderDir);
+            UUID supplierId, Collection<String> statuses,
+            Collection<UUID> productIds, Collection<UUID> categoryIds,
+            String orderBy, String orderDir);
 
     PageResponse<Purchase> findPageWithFilters(LocalDate dateFrom,
             LocalDate dateTo, UUID supplierId, Collection<String> statuses,
-            String search, UUID productId, UUID categoryId, int page, int size,
-            String orderBy, String orderDir);
+            String search, Collection<UUID> productIds, Collection<UUID> categoryIds,
+            int page, int size, String orderBy, String orderDir);
     int getNextSequenceForYear(int year);
     void deleteById(PurchaseId id);
     boolean existsBySupplierId(UUID supplierId);

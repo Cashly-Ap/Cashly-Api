@@ -37,9 +37,8 @@ public class QuoteDocumentQueryService implements QuoteDocumentQuery {
     }
     public List<QuoteDocumentRow> findAll(QuoteDocumentFilter filter) {
         return listQuery.execute(filter.dateFrom(), filter.dateTo(),
-                filter.customerId(),
-                filter.status() == null ? null : java.util.List.of(filter.status()), filter.productId(),
-                filter.categoryId(), "createdAt", "desc").stream()
+                filter.customerId(), filter.statuses(), filter.productIds(),
+                filter.categoryIds(), "createdAt", "desc").stream()
                 .map(data -> new QuoteDocumentRow(data.id(), data.quoteNumber(),
                         data.customerName(), data.status(), data.subtotal(),
                         data.createdAt()))

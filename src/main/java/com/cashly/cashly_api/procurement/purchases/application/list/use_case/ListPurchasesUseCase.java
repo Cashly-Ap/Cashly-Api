@@ -29,19 +29,19 @@ public class ListPurchasesUseCase {
     }
 
     public List<PurchaseListResponse> execute(LocalDate fromDate,
-            LocalDate toDate, UUID supplierId, List<String> statuses, UUID productId,
-            UUID categoryId, String orderBy, String orderDir) {
-        return query(fromDate, toDate, supplierId, statuses(statuses), productId,
-                categoryId, orderBy, orderDir);
+            LocalDate toDate, UUID supplierId, List<String> statuses, Collection<UUID> productIds,
+            Collection<UUID> categoryIds, String orderBy, String orderDir) {
+        return query(fromDate, toDate, supplierId, statuses(statuses), productIds,
+                categoryIds, orderBy, orderDir);
     }
 
     public List<PurchaseListResponse> execute(LocalDate fromDate,
-            LocalDate toDate, UUID supplierId, List<String> statuses, UUID productId,
-            UUID categoryId, String orderBy, String orderDir,
+            LocalDate toDate, UUID supplierId, List<String> statuses, Collection<UUID> productIds,
+            Collection<UUID> categoryIds, String orderBy, String orderDir,
             DocumentAction action) {
         if (action == null)
-            return execute(fromDate, toDate, supplierId, statuses, productId,
-                    categoryId, orderBy, orderDir);
+            return execute(fromDate, toDate, supplierId, statuses, productIds,
+                    categoryIds, orderBy, orderDir);
         var eligibleStatuses = switch (action) {
             case EDIT, CONFIRM, DELETE -> DEFAULT_STATUSES;
             case CANCEL -> CANCELLABLE_STATUSES;
@@ -53,17 +53,17 @@ public class ListPurchasesUseCase {
                 && statuses.stream().noneMatch(eligibleStatuses::contains)) {
             return List.of();
         }
-        return query(fromDate, toDate, supplierId, eligibleStatuses, productId,
-                categoryId, orderBy, orderDir);
+        return query(fromDate, toDate, supplierId, eligibleStatuses, productIds,
+                categoryIds, orderBy, orderDir);
     }
 
     public PageResponse<PurchaseListResponse> executePage(LocalDate fromDate,
-            LocalDate toDate, UUID supplierId, List<String> statuses, UUID productId,
-            UUID categoryId, String search, int page, int size, String orderBy,
+            LocalDate toDate, UUID supplierId, List<String> statuses, Collection<UUID> productIds,
+            Collection<UUID> categoryIds, String search, int page, int size, String orderBy,
             String orderDir, DocumentAction action) {
         if (action != null) {
             List<PurchaseListResponse> all = execute(fromDate, toDate,
-                    supplierId, statuses, productId, categoryId, orderBy,
+                    supplierId, statuses, productIds, categoryIds, orderBy,
                     orderDir, action).stream()
                     .filter(purchase -> matchesSearch(search,
                             purchase.purchaseNumber(),
@@ -73,7 +73,7 @@ public class ListPurchasesUseCase {
         }
         PageResponse<Purchase> purchases = purchaseRepository
                 .findPageWithFilters(fromDate, toDate, supplierId,
-                        statuses(statuses), search, productId, categoryId, page,
+                        statuses(statuses), search, productIds, categoryIds, page,
                         size, orderBy, orderDir);
         List<PurchaseListResponse> content = purchases.content().stream()
                 .map(PurchaseMapper::toListResponse).toList();
@@ -93,10 +93,11 @@ public class ListPurchasesUseCase {
 
     private List<PurchaseListResponse> query(LocalDate fromDate,
             LocalDate toDate, UUID supplierId, Collection<String> statuses,
-            UUID productId, UUID categoryId, String orderBy, String orderDir) {
+            Collection<UUID> productIds, Collection<UUID> categoryIds,
+            String orderBy, String orderDir) {
         return purchaseRepository
                 .findAllWithFilters(fromDate, toDate, supplierId, statuses,
-                        productId, categoryId, orderBy, orderDir)
+                        productIds, categoryIds, orderBy, orderDir)
                 .stream().map(PurchaseMapper::toListResponse).toList();
     }
 

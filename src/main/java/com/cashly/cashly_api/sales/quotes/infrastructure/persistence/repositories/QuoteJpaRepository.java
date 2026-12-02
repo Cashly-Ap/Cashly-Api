@@ -22,9 +22,9 @@ public interface QuoteJpaRepository
 
     default List<QuoteJpaEntity> findAllWithFilters(Instant dateFrom,
             Instant dateTo, UUID customerId, Collection<String> statuses,
-            UUID productId, UUID categoryId) {
+            Collection<UUID> productIds, Collection<UUID> categoryIds) {
         return findAllWithFilters(dateFrom, dateTo, customerId, statuses,
-                productId, categoryId, java.util.Set.of(new UUID(0, 0)));
+                productIds, categoryIds, java.util.Set.of(new UUID(0, 0)));
     }
 
     boolean existsByQuoteNumber(String quoteNumber);
@@ -58,13 +58,13 @@ public interface QuoteJpaRepository
             AND (:dateTo IS NULL OR q.createdAt <= :dateTo)
             AND (:customerId IS NULL OR q.customerId = :customerId)
             AND (:statuses IS NULL OR q.status IN :statuses)
-            AND (:productId IS NULL OR EXISTS (
-                SELECT 1 FROM QuoteLineJpaEntity ql WHERE ql.quote = q AND ql.productId = :productId
+            AND (:productIds IS NULL OR EXISTS (
+                SELECT 1 FROM QuoteLineJpaEntity ql WHERE ql.quote = q AND ql.productId IN :productIds
             ))
-            AND (:categoryId IS NULL OR EXISTS (
+            AND (:categoryIds IS NULL OR EXISTS (
                 SELECT 1 FROM QuoteLineJpaEntity ql2 LEFT JOIN ql2.categorySnapshot categorySnapshot
                 WHERE ql2.quote = q AND
-                (categorySnapshot.categoryId = :categoryId OR ql2.productId IN :currentCategoryProductIds)
+                (categorySnapshot.categoryId IN :categoryIds OR ql2.productId IN :currentCategoryProductIds)
             ))
             """)
     List<QuoteJpaEntity> findAllWithFilters(
@@ -72,8 +72,8 @@ public interface QuoteJpaRepository
             @Param("dateTo") Instant dateTo,
             @Param("customerId") UUID customerId,
             @Param("statuses") Collection<String> statuses,
-            @Param("productId") UUID productId,
-            @Param("categoryId") UUID categoryId,
+            @Param("productIds") Collection<UUID> productIds,
+            @Param("categoryIds") Collection<UUID> categoryIds,
             @Param("currentCategoryProductIds") java.util.Set<UUID> currentCategoryProductIds);
 
     @Query(value = """
@@ -82,13 +82,13 @@ public interface QuoteJpaRepository
             AND (:dateTo IS NULL OR q.createdAt <= :dateTo)
             AND (:customerId IS NULL OR q.customerId = :customerId)
             AND (:statuses IS NULL OR q.status IN :statuses)
-            AND (:productId IS NULL OR EXISTS (
-                SELECT 1 FROM QuoteLineJpaEntity ql WHERE ql.quote = q AND ql.productId = :productId
+            AND (:productIds IS NULL OR EXISTS (
+                SELECT 1 FROM QuoteLineJpaEntity ql WHERE ql.quote = q AND ql.productId IN :productIds
             ))
-            AND (:categoryId IS NULL OR EXISTS (
+            AND (:categoryIds IS NULL OR EXISTS (
                 SELECT 1 FROM QuoteLineJpaEntity ql2 LEFT JOIN ql2.categorySnapshot categorySnapshot
                 WHERE ql2.quote = q AND
-                (categorySnapshot.categoryId = :categoryId OR ql2.productId IN :currentCategoryProductIds)
+                (categorySnapshot.categoryId IN :categoryIds OR ql2.productId IN :currentCategoryProductIds)
             ))
             AND (:search IS NULL OR :search = '' OR LOWER(q.quoteNumber) LIKE :search
                 OR LOWER(q.customerName) LIKE :search OR LOWER(q.customerRif) LIKE :search)
@@ -98,13 +98,13 @@ public interface QuoteJpaRepository
             AND (:dateTo IS NULL OR q.createdAt <= :dateTo)
             AND (:customerId IS NULL OR q.customerId = :customerId)
             AND (:statuses IS NULL OR q.status IN :statuses)
-            AND (:productId IS NULL OR EXISTS (
-                SELECT 1 FROM QuoteLineJpaEntity ql WHERE ql.quote = q AND ql.productId = :productId
+            AND (:productIds IS NULL OR EXISTS (
+                SELECT 1 FROM QuoteLineJpaEntity ql WHERE ql.quote = q AND ql.productId IN :productIds
             ))
-            AND (:categoryId IS NULL OR EXISTS (
+            AND (:categoryIds IS NULL OR EXISTS (
                 SELECT 1 FROM QuoteLineJpaEntity ql2 LEFT JOIN ql2.categorySnapshot categorySnapshot
                 WHERE ql2.quote = q AND
-                (categorySnapshot.categoryId = :categoryId OR ql2.productId IN :currentCategoryProductIds)
+                (categorySnapshot.categoryId IN :categoryIds OR ql2.productId IN :currentCategoryProductIds)
             ))
             AND (:search IS NULL OR :search = '' OR LOWER(q.quoteNumber) LIKE :search
                 OR LOWER(q.customerName) LIKE :search OR LOWER(q.customerRif) LIKE :search)
@@ -114,8 +114,8 @@ public interface QuoteJpaRepository
             @Param("dateTo") Instant dateTo,
             @Param("customerId") UUID customerId,
             @Param("statuses") Collection<String> statuses,
-            @Param("productId") UUID productId,
-            @Param("categoryId") UUID categoryId,
+            @Param("productIds") Collection<UUID> productIds,
+            @Param("categoryIds") Collection<UUID> categoryIds,
             @Param("currentCategoryProductIds") java.util.Set<UUID> currentCategoryProductIds,
             @Param("search") String search, Pageable pageable);
 
@@ -135,13 +135,13 @@ public interface QuoteJpaRepository
             AND (:dateTo IS NULL OR q.createdAt <= :dateTo)
             AND (:customerId IS NULL OR q.customerId = :customerId)
             AND (:status IS NULL OR q.status = :status)
-            AND (:productId IS NULL OR EXISTS (
-                SELECT 1 FROM QuoteLineJpaEntity ql WHERE ql.quote = q AND ql.productId = :productId
+            AND (:productIds IS NULL OR EXISTS (
+                SELECT 1 FROM QuoteLineJpaEntity ql WHERE ql.quote = q AND ql.productId IN :productIds
             ))
-            AND (:categoryId IS NULL OR EXISTS (
+            AND (:categoryIds IS NULL OR EXISTS (
                 SELECT 1 FROM QuoteLineJpaEntity ql2 LEFT JOIN ql2.categorySnapshot categorySnapshot
                 WHERE ql2.quote = q AND
-                (categorySnapshot.categoryId = :categoryId OR ql2.productId IN :currentCategoryProductIds)
+                (categorySnapshot.categoryId IN :categoryIds OR ql2.productId IN :currentCategoryProductIds)
             ))
             """)
     List<QuoteJpaEntity> findAllEligibleForDeletion(
@@ -149,7 +149,7 @@ public interface QuoteJpaRepository
             @Param("dateTo") Instant dateTo,
             @Param("customerId") UUID customerId,
             @Param("status") String status,
-            @Param("productId") UUID productId,
-            @Param("categoryId") UUID categoryId,
+            @Param("productIds") Collection<UUID> productIds,
+            @Param("categoryIds") Collection<UUID> categoryIds,
             @Param("currentCategoryProductIds") java.util.Set<UUID> currentCategoryProductIds);
 }

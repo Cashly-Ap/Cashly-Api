@@ -52,11 +52,10 @@ public class GetStockMovementsUseCase {
 
     @Transactional(readOnly = true)
     public StockMovementsResponse execute(StockMovementFilter filter) {
-        if (filter.warehouseId() != null) {
-            warehouseRepository.findById(filter.warehouseId())
-                    .orElseThrow(() -> new WarehouseNotFoundException(
-                            filter.warehouseId()));
-        }
+        filter.warehouseIds().forEach(warehouseId -> warehouseRepository
+                .findById(warehouseId)
+                .orElseThrow(() -> new WarehouseNotFoundException(
+                        warehouseId)));
         return movementQueryGateway.search(filter);
     }
 

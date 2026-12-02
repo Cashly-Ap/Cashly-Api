@@ -14,6 +14,7 @@ import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import java.nio.ByteBuffer;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -97,8 +98,8 @@ class JdbcStockMovementQueryAdapterTest {
     @Test
     void loadsGlobalMovementsOrderedNewestFirstWithCorrectPagination() {
         StockMovementsResponse response = adapter
-                .search(new StockMovementFilter(null, null, null, null, 0, 2,
-                        StockMovementGroupBy.NONE));
+                .search(new StockMovementFilter(null, null, null, null, null, 0,
+                        2, StockMovementGroupBy.NONE));
 
         assertThat(response.groupBy()).isEqualTo(StockMovementGroupBy.NONE);
         assertThat(response.groups()).isNull();
@@ -117,8 +118,8 @@ class JdbcStockMovementQueryAdapterTest {
                 .isEqualTo("Motors");
 
         StockMovementsResponse second = adapter
-                .search(new StockMovementFilter(null, null, null, null, 1, 2,
-                        StockMovementGroupBy.NONE));
+                .search(new StockMovementFilter(null, null, null, null, null, 1,
+                        2, StockMovementGroupBy.NONE));
 
         assertThat(second.movements().content()).hasSize(2);
         assertThat(second.movements().content()).extracting(
@@ -130,8 +131,8 @@ class JdbcStockMovementQueryAdapterTest {
     @Test
     void summarizesEveryMatchingMovementWithEntryExitAndNetQuantities() {
         StockMovementsResponse response = adapter
-                .search(new StockMovementFilter(null, null, null, null, 0, 20,
-                        StockMovementGroupBy.NONE));
+                .search(new StockMovementFilter(null, null, null, null, null, 0,
+                        20, StockMovementGroupBy.NONE));
 
         assertThat(response.summary().movementCount()).isEqualTo(4);
         assertThat(response.summary().productCount()).isEqualTo(2);
@@ -141,8 +142,8 @@ class JdbcStockMovementQueryAdapterTest {
         assertThat(response.summary().netQuantity()).isEqualByComparingTo("13");
 
         StockMovementsResponse filtered = adapter
-                .search(new StockMovementFilter(alpha, null, null, null, 0, 20,
-                        StockMovementGroupBy.NONE));
+                .search(new StockMovementFilter(List.of(alpha), null, null,
+                        null, null, 0, 20, StockMovementGroupBy.NONE));
 
         assertThat(filtered.summary().movementCount()).isEqualTo(3);
         assertThat(filtered.summary().productCount()).isEqualTo(2);
@@ -155,8 +156,8 @@ class JdbcStockMovementQueryAdapterTest {
     @Test
     void publishesWarehouseAndProductOptionsForTheFilterSelectors() {
         StockMovementsResponse response = adapter
-                .search(new StockMovementFilter(alpha, null, null, null, 0, 20,
-                        StockMovementGroupBy.NONE));
+                .search(new StockMovementFilter(List.of(alpha), null, null,
+                        null, null, 0, 20, StockMovementGroupBy.NONE));
 
         assertThat(response.warehouses()).extracting(option -> option.name())
                 .containsExactly("Alpha", "Beta");
@@ -173,8 +174,8 @@ class JdbcStockMovementQueryAdapterTest {
     @Test
     void filtersGlobalMovementsByWarehouse() {
         StockMovementsResponse response = adapter
-                .search(new StockMovementFilter(alpha, null, null, null, 0, 20,
-                        StockMovementGroupBy.NONE));
+                .search(new StockMovementFilter(List.of(alpha), null, null,
+                        null, null, 0, 20, StockMovementGroupBy.NONE));
 
         assertThat(response.movements().totalElements()).isEqualTo(3);
         assertThat(response.movements().content()).extracting(
@@ -185,8 +186,9 @@ class JdbcStockMovementQueryAdapterTest {
     @Test
     void filtersGlobalMovementsByMovementType() {
         StockMovementsResponse response = adapter
-                .search(new StockMovementFilter(null, null, MovementType.EXIT,
-                        null, 0, 20, StockMovementGroupBy.NONE));
+                .search(new StockMovementFilter(null, null, null,
+                        List.of(MovementType.EXIT), null, 0, 20,
+                        StockMovementGroupBy.NONE));
 
         assertThat(response.movements().totalElements()).isEqualTo(1);
         assertThat(response.movements().content().getFirst().movementType())
@@ -198,28 +200,28 @@ class JdbcStockMovementQueryAdapterTest {
     @Test
     void filtersGlobalMovementsByProductAndSearchesNamesCodesAndWarehouses() {
         assertThat(adapter
-                .search(new StockMovementFilter(null, bolt, null, null, 0, 20,
-                        StockMovementGroupBy.NONE))
+                .search(new StockMovementFilter(null, List.of(bolt), null, null,
+                        null, 0, 20, StockMovementGroupBy.NONE))
                 .movements().totalElements()).isEqualTo(1);
         assertThat(adapter
-                .search(new StockMovementFilter(null, null, null, "b-100", 0,
-                        20, StockMovementGroupBy.NONE))
+                .search(new StockMovementFilter(null, null, null, null, "b-100",
+                        0, 20, StockMovementGroupBy.NONE))
                 .movements().totalElements()).isEqualTo(1);
         assertThat(adapter
-                .search(new StockMovementFilter(null, null, null, "  BETA  ", 0,
-                        20, StockMovementGroupBy.NONE))
+                .search(new StockMovementFilter(null, null, null, null,
+                        "  BETA  ", 0, 20, StockMovementGroupBy.NONE))
                 .movements().totalElements()).isEqualTo(1);
         assertThat(adapter
-                .search(new StockMovementFilter(null, null, null, "apple", 0, 20,
-                        StockMovementGroupBy.NONE))
+                .search(new StockMovementFilter(null, null, null, null, "apple",
+                        0, 20, StockMovementGroupBy.NONE))
                 .movements().totalElements()).isEqualTo(3);
     }
 
     @Test
     void groupsByProductWithServerSidePaginationAndCompleteChildren() {
         StockMovementsResponse first = adapter
-                .search(new StockMovementFilter(null, null, null, null, 0, 1,
-                        StockMovementGroupBy.PRODUCT));
+                .search(new StockMovementFilter(null, null, null, null, null, 0,
+                        1, StockMovementGroupBy.PRODUCT));
 
         assertThat(first.movements()).isNull();
         assertThat(first.groups().totalElements()).isEqualTo(2);
@@ -242,8 +244,8 @@ class JdbcStockMovementQueryAdapterTest {
                 movement -> movement.categoryName()).containsOnly("Motors");
 
         StockMovementsResponse second = adapter
-                .search(new StockMovementFilter(null, null, null, null, 1, 1,
-                        StockMovementGroupBy.PRODUCT));
+                .search(new StockMovementFilter(null, null, null, null, null, 1,
+                        1, StockMovementGroupBy.PRODUCT));
 
         assertThat(second.groups().content()).hasSize(1);
         assertThat(second.groups().content().getFirst().id())
@@ -262,8 +264,8 @@ class JdbcStockMovementQueryAdapterTest {
     @Test
     void groupsByWarehouseWithAllMatchingMovements() {
         StockMovementsResponse response = adapter
-                .search(new StockMovementFilter(null, null, null, null, 0, 10,
-                        StockMovementGroupBy.WAREHOUSE));
+                .search(new StockMovementFilter(null, null, null, null, null, 0,
+                        10, StockMovementGroupBy.WAREHOUSE));
 
         assertThat(response.movements()).isNull();
         assertThat(response.groups().totalElements()).isEqualTo(2);
@@ -288,8 +290,8 @@ class JdbcStockMovementQueryAdapterTest {
     @Test
     void groupsByMovementTypeAndKeepsFiltersAppliedToCountsAndChildren() {
         StockMovementsResponse response = adapter
-                .search(new StockMovementFilter(null, null, null, null, 0, 2,
-                        StockMovementGroupBy.MOVEMENT_TYPE));
+                .search(new StockMovementFilter(null, null, null, null, null, 0,
+                        2, StockMovementGroupBy.MOVEMENT_TYPE));
 
         assertThat(response.groups().totalElements()).isEqualTo(3);
         assertThat(response.groups().totalPages()).isEqualTo(2);
@@ -304,8 +306,9 @@ class JdbcStockMovementQueryAdapterTest {
         assertThat(entryGroup.items()).hasSize(2);
 
         StockMovementsResponse filtered = adapter
-                .search(new StockMovementFilter(alpha, null, MovementType.ENTRY,
-                        null, 0, 10, StockMovementGroupBy.MOVEMENT_TYPE));
+                .search(new StockMovementFilter(List.of(alpha), null, null,
+                        List.of(MovementType.ENTRY), null, 0, 10,
+                        StockMovementGroupBy.MOVEMENT_TYPE));
 
         assertThat(filtered.groups().totalElements()).isEqualTo(1);
         assertThat(filtered.groups().content().getFirst().items()).hasSize(2);
@@ -318,8 +321,8 @@ class JdbcStockMovementQueryAdapterTest {
     @Test
     void returnsEmptyResponsesForMissingResults() {
         StockMovementsResponse flat = adapter
-                .search(new StockMovementFilter(null, null, null, "missing", 0,
-                        10, StockMovementGroupBy.NONE));
+                .search(new StockMovementFilter(null, null, null, null,
+                        "missing", 0, 10, StockMovementGroupBy.NONE));
 
         assertThat(flat.movements().content()).isEmpty();
         assertThat(flat.movements().totalElements()).isZero();
@@ -335,8 +338,8 @@ class JdbcStockMovementQueryAdapterTest {
         assertThat(flat.products()).hasSize(2);
 
         StockMovementsResponse grouped = adapter
-                .search(new StockMovementFilter(null, null, null, "missing", 0,
-                        10, StockMovementGroupBy.WAREHOUSE));
+                .search(new StockMovementFilter(null, null, null, null,
+                        "missing", 0, 10, StockMovementGroupBy.WAREHOUSE));
 
         assertThat(grouped.groups().content()).isEmpty();
         assertThat(grouped.groups().totalElements()).isZero();
@@ -353,20 +356,20 @@ class JdbcStockMovementQueryAdapterTest {
                 LocalDateTime.of(2026, 1, 5, 10, 0));
 
         assertThat(adapter
-                .search(new StockMovementFilter(null, null, null, "%", 0, 20,
-                        StockMovementGroupBy.NONE))
+                .search(new StockMovementFilter(null, null, null, null, "%", 0,
+                        20, StockMovementGroupBy.NONE))
                 .movements().totalElements()).isEqualTo(1);
         assertThat(adapter
-                .search(new StockMovementFilter(null, null, null, "   ", 0, 20,
-                        StockMovementGroupBy.NONE))
+                .search(new StockMovementFilter(null, null, null, null, "   ", 0,
+                        20, StockMovementGroupBy.NONE))
                 .movements().totalElements()).isEqualTo(5);
     }
 
     @Test
     void appliesEveryFilterTogetherToCountsGroupsAndChildren() {
         StockMovementsResponse byProduct = adapter
-                .search(new StockMovementFilter(alpha, apple,
-                        MovementType.ADJUSTMENT, "apple", 0, 1,
+                .search(new StockMovementFilter(List.of(alpha), List.of(apple),
+                        null, List.of(MovementType.ADJUSTMENT), "apple", 0, 1,
                         StockMovementGroupBy.PRODUCT));
 
         assertThat(byProduct.groups().totalElements()).isEqualTo(1);
@@ -384,8 +387,8 @@ class JdbcStockMovementQueryAdapterTest {
         assertThat(byProduct.summary().exitQuantity()).isZero();
 
         StockMovementsResponse byWarehouse = adapter
-                .search(new StockMovementFilter(alpha, apple,
-                        MovementType.ENTRY, "APP", 0, 1,
+                .search(new StockMovementFilter(List.of(alpha), List.of(apple),
+                        null, List.of(MovementType.ENTRY), "APP", 0, 1,
                         StockMovementGroupBy.WAREHOUSE));
 
         assertThat(byWarehouse.groups().totalElements()).isEqualTo(1);
@@ -399,8 +402,8 @@ class JdbcStockMovementQueryAdapterTest {
     @Test
     void returnsEmptyGroupsForOutOfRangePagesWithoutLosingCounts() {
         StockMovementsResponse beyond = adapter
-                .search(new StockMovementFilter(null, null, null, null, 5, 2,
-                        StockMovementGroupBy.WAREHOUSE));
+                .search(new StockMovementFilter(null, null, null, null, null, 5,
+                        2, StockMovementGroupBy.WAREHOUSE));
 
         assertThat(beyond.groups().content()).isEmpty();
         assertThat(beyond.groups().totalElements()).isEqualTo(2);

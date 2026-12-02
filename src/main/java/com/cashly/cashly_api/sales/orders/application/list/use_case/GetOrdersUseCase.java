@@ -27,23 +27,24 @@ public class GetOrdersUseCase {
     }
 
     public List<OrderListResponse> execute(LocalDate dateFrom, LocalDate dateTo,
-            UUID customerId, List<String> statuses, UUID productId, UUID categoryId,
+            UUID customerId, List<String> statuses, List<UUID> productIds,
+            List<UUID> categoryIds,
             String orderBy, String orderDir) {
-        var currentCategoryProductIds = categoryId == null
-                ? java.util.Set.<UUID>of()
-                : products.findProductIdsByCurrentCategory(categoryId);
+        var currentCategoryProductIds = currentCategoryProductIds(categoryIds);
         return orderRepository
                 .findAllWithFilters(dateFrom, dateTo, customerId, normalize(statuses),
-                        productId, categoryId, currentCategoryProductIds,
+                        normalizeIds(productIds), normalizeIds(categoryIds),
+                        currentCategoryProductIds,
                         orderBy, orderDir)
                 .stream().map(OrderMapper::toListResponse).toList();
     }
     public List<OrderListResponse> execute(LocalDate dateFrom, LocalDate dateTo,
-            UUID customerId, List<String> statuses, UUID productId, UUID categoryId,
+            UUID customerId, List<String> statuses, List<UUID> productIds,
+            List<UUID> categoryIds,
             String orderBy, String orderDir, DocumentAction action) {
         if (action == null)
-            return execute(dateFrom, dateTo, customerId, statuses, productId,
-                    categoryId, orderBy, orderDir);
+            return execute(dateFrom, dateTo, customerId, statuses, productIds,
+                    categoryIds, orderBy, orderDir);
         String eligibleStatus = switch (action) {
             case EDIT, CONFIRM -> "DRAFT";
             case CANCEL, CONVERT_TO_INVOICE -> "CONFIRMED";
@@ -57,26 +58,25 @@ public class GetOrdersUseCase {
             return List.of();
         }
         return execute(dateFrom, dateTo, customerId, List.of(eligibleStatus),
-                productId, categoryId, orderBy, orderDir);
+                productIds, categoryIds, orderBy, orderDir);
     }
 
     public PageResponse<OrderListResponse> executePage(LocalDate dateFrom,
-            LocalDate dateTo, UUID customerId, List<String> statuses, UUID productId,
-            UUID categoryId, String search, int page, int size, String orderBy,
+            LocalDate dateTo, UUID customerId, List<String> statuses, List<UUID> productIds,
+            List<UUID> categoryIds, String search, int page, int size, String orderBy,
             String orderDir, DocumentAction action) {
         if (action != null) {
             List<OrderListResponse> all = execute(dateFrom, dateTo, customerId,
-                    statuses, productId, categoryId, orderBy, orderDir, action)
+                    statuses, productIds, categoryIds, orderBy, orderDir, action)
                     .stream().filter(order -> matchesSearch(search,
                             order.orderNumber(), order.customerName()))
                     .toList();
             return PageResponses.page(all, page, size);
         }
-        var currentCategoryProductIds = categoryId == null
-                ? java.util.Set.<UUID>of()
-                : products.findProductIdsByCurrentCategory(categoryId);
+        var currentCategoryProductIds = currentCategoryProductIds(categoryIds);
         PageResponse<Order> orders = orderRepository.findPageWithFilters(
-                dateFrom, dateTo, customerId, normalize(statuses), productId, categoryId,
+                dateFrom, dateTo, customerId, normalize(statuses),
+                normalizeIds(productIds), normalizeIds(categoryIds),
                 currentCategoryProductIds, search, page, size, orderBy,
                 orderDir);
         List<OrderListResponse> content = orders.content().stream()
@@ -84,6 +84,22 @@ public class GetOrdersUseCase {
         return new PageResponse<>(content, orders.totalElements(),
                 orders.totalPages(), orders.size(), orders.number(),
                 orders.first(), orders.last(), content.isEmpty());
+    }
+
+    private java.util.Set<UUID> currentCategoryProductIds(
+            List<UUID> categoryIds) {
+        if (categoryIds == null || categoryIds.isEmpty()) {
+            return java.util.Set.of();
+        }
+        java.util.Set<UUID> ids = new java.util.HashSet<>();
+        categoryIds.forEach(id -> ids.addAll(
+                products.findProductIdsByCurrentCategory(id)));
+        return ids;
+    }
+
+    private static java.util.Collection<UUID> normalizeIds(
+            List<UUID> ids) {
+        return ids == null || ids.isEmpty() ? null : ids;
     }
 
     private static java.util.Collection<String> normalize(List<String> statuses) {

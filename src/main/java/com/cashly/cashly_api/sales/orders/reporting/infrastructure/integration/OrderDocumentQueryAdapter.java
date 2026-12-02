@@ -32,8 +32,8 @@ public class OrderDocumentQueryAdapter implements OrderReportQueryGateway {
     public List<OrderReportRow> findAll(OrderReportFilter filter) {
         return query
                 .findAll(new OrderDocumentFilter(filter.dateFrom(),
-                        filter.dateTo(), filter.customerId(), filter.status(),
-                        filter.productId(), filter.categoryId()))
+                        filter.dateTo(), filter.customerId(), filter.statuses(),
+                        filter.productIds(), filter.categoryIds()))
                 .stream()
                 .map(data -> new OrderReportRow(data.id(), data.orderNumber(),
                         data.customerName(), data.status(), data.subtotal(),

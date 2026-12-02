@@ -663,7 +663,8 @@ class ReceivablesRepositoryAdapterTest {
                     .getResultList();
 
             PageResponse<CustomerInvoiceDebtResponse> result = adapter
-                    .findCustomerInvoices(customerId, null, "PENDING", 0, 10);
+                    .findCustomerInvoices(customerId, null, List.of("PENDING"),
+                            0, 10);
 
             assertThat(result.content()).hasSize(1);
             assertThat(result.totalElements()).isEqualTo(1L);
@@ -694,7 +695,8 @@ class ReceivablesRepositoryAdapterTest {
                     .getResultList();
 
             PageResponse<CustomerInvoiceDebtResponse> result = adapter
-                    .findCustomerInvoices(customerId, null, "RETURNED", 0, 10);
+                    .findCustomerInvoices(customerId, null,
+                            List.of("RETURNED"), 0, 10);
 
             assertThat(result.content()).hasSize(1);
             assertThat(result.content().get(0).status())
@@ -717,7 +719,8 @@ class ReceivablesRepositoryAdapterTest {
                     .getResultList();
 
             PageResponse<CustomerInvoiceDebtResponse> result = adapter
-                    .findCustomerInvoices(customerId, "300", "PAID", 0, 10);
+                    .findCustomerInvoices(customerId, "300", List.of("PAID"), 0,
+                            10);
 
             assertThat(result.content()).hasSize(1);
             assertThat(result.content().get(0).invoiceNumber())
@@ -743,7 +746,8 @@ class ReceivablesRepositoryAdapterTest {
                     .getResultList();
 
             PageResponse<CustomerInvoiceDebtResponse> result = adapter
-                    .findCustomerInvoices(customerId, null, "CANCELLED", 0, 10);
+                    .findCustomerInvoices(customerId, null,
+                            List.of("CANCELLED"), 0, 10);
 
             assertThat(result.content()).hasSize(1);
             assertThat(result.content().get(0).invoiceNumber())
@@ -768,8 +772,8 @@ class ReceivablesRepositoryAdapterTest {
                     .getResultList();
 
             PageResponse<CustomerInvoiceDebtResponse> result = adapter
-                    .findCustomerInvoices(customerId, null, "PARTIAL_RETURN", 0,
-                            10);
+                    .findCustomerInvoices(customerId, null,
+                            List.of("PARTIAL_RETURN"), 0, 10);
 
             assertThat(result.content()).hasSize(1);
             assertThat(result.content().get(0).invoiceNumber())
@@ -793,7 +797,8 @@ class ReceivablesRepositoryAdapterTest {
                     .getResultList();
 
             PageResponse<CustomerInvoiceDebtResponse> result = adapter
-                    .findCustomerInvoices(customerId, null, "PARTIAL", 0, 10);
+                    .findCustomerInvoices(customerId, null, List.of("PARTIAL"),
+                            0, 10);
 
             assertThat(result.content()).hasSize(1);
             assertThat(result.content().get(0).invoiceNumber())
@@ -821,7 +826,8 @@ class ReceivablesRepositoryAdapterTest {
                     .getResultList();
 
             PageResponse<CustomerInvoiceDebtResponse> result = adapter
-                    .findCustomerInvoices(customerId, null, "UNKNOWN", 0, 10);
+                    .findCustomerInvoices(customerId, null, List.of("UNKNOWN"),
+                            0, 10);
 
             assertThat(result.content()).hasSize(1);
             assertThat(result.content().get(0).invoiceNumber())
