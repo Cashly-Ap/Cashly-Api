@@ -75,7 +75,7 @@ public class ProductController {
     @PreAuthorize("hasAuthority('CATALOG_PRODUCTS_VIEW_LIST')")
     public ResponseEntity<PageResponse<ProductListResponse>> getAll(
             @RequestParam(required = false) String search,
-            @RequestParam(required = false) UUID categoryId,
+            @RequestParam(required = false) List<UUID> categoryId,
             @RequestParam(required = false) Boolean active,
             @RequestParam(required = false) Boolean composite,
             @RequestParam(defaultValue = "0") int page,
@@ -91,7 +91,7 @@ public class ProductController {
     @PreAuthorize("hasAuthority('CATALOG_PRODUCTS_VIEW_LIST')")
     public ResponseEntity<PageResponse<ProductListResponse>> getLowStock(
             @RequestParam(required = false) String search,
-            @RequestParam(required = false) UUID categoryId,
+            @RequestParam(required = false) List<UUID> categoryId,
             @RequestParam(required = false) Boolean active,
             @RequestParam(required = false) Boolean composite,
             @RequestParam(defaultValue = "0") int page,
@@ -102,7 +102,7 @@ public class ProductController {
                 categoryId, active, composite, page, size, orderBy, orderDir));
     }
 
-    public ResponseEntity<PageResponse<ProductListResponse>> getAll(String search, UUID categoryId,
+    public ResponseEntity<PageResponse<ProductListResponse>> getAll(String search, List<UUID> categoryId,
             Boolean active, Boolean composite, int page, int size, String orderBy, String orderDir) {
         return getAll(search, categoryId, active, composite, page, size, orderBy, orderDir, null);
     }

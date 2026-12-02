@@ -45,7 +45,7 @@ public class AuditController {
             @RequestParam(required = false) UUID entityId,
             @RequestParam(required = false) String module,
             @RequestParam(required = false) List<String> action,
-            @RequestParam(required = false) UUID actorId,
+            @RequestParam(required = false) List<UUID> actorId,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
             @RequestParam(defaultValue = "0") int page,
@@ -55,7 +55,8 @@ public class AuditController {
                     "audit.errors.invalidPageSize", maxPageSize);
         }
         AuditFilter filter = new AuditFilter(parseEntityType(entityType),
-                entityId, module, parseActions(action), actorId, from, to, page,
+                entityId, module, parseActions(action),
+                actorId == null ? List.of() : actorId, from, to, page,
                 size);
         return ResponseEntity.ok(queries.find(filter));
     }

@@ -67,13 +67,14 @@ class InvoicesReportControllerTest {
         List<InvoiceReportRow> invoices = List.of();
 
         InvoiceReportFilter filter = new InvoiceReportFilter(dateFrom, dateTo,
-                customerId, status, productId, categoryId);
+                customerId, status, java.util.List.of(productId),
+                java.util.List.of(categoryId));
         when(generateInvoicesReportPdfUseCase.execute(filter, "SIMPLE"))
                 .thenReturn(pdfContent);
 
         ResponseEntity<byte[]> result = controller.getInvoicesReportPdf(
-                dateFrom, dateTo, customerId, status, productId, categoryId,
-                "SIMPLE");
+                dateFrom, dateTo, customerId, status, java.util.List.of(productId),
+                java.util.List.of(categoryId), "SIMPLE");
 
         assertEquals(MediaType.APPLICATION_PDF,
                 result.getHeaders().getContentType());

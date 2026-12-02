@@ -53,8 +53,8 @@ class GetQuotesUseCaseTest {
                         BigDecimal.ONE, BigDecimal.TEN)),
                 Instant.now(), Instant.now());
 
-        when(quoteRepository.findAllWithFilters(null, null, null, null, null,
-                null, java.util.Set.of(), "createdAt", "desc"))
+        when(quoteRepository.findAllWithFilters(null, null, null,
+                List.of("DRAFT"), null, null, java.util.Set.of(), "createdAt", "desc"))
                 .thenReturn(List.of(quote));
 
         List<QuoteListResponse> responses = getQuotesUseCase.execute(null, null,
@@ -67,15 +67,15 @@ class GetQuotesUseCaseTest {
         assertEquals("Customer", response.customerName());
         assertEquals("DRAFT", response.status());
         assertEquals(quote.getCreatedByName(), response.createdByName());
-        verify(quoteRepository).findAllWithFilters(null, null, null, null, null,
-                null, java.util.Set.of(), "createdAt", "desc");
+        verify(quoteRepository).findAllWithFilters(null, null, null,
+                List.of("DRAFT"), null, null, java.util.Set.of(), "createdAt", "desc");
     }
 
     @Test
     @DisplayName("should return empty list when no quotes exist")
     void shouldReturnEmptyListWhenNoQuotes() {
-        when(quoteRepository.findAllWithFilters(null, null, null, null, null,
-                null, java.util.Set.of(), "createdAt", "desc"))
+        when(quoteRepository.findAllWithFilters(null, null, null,
+                List.of("DRAFT"), null, null, java.util.Set.of(), "createdAt", "desc"))
                 .thenReturn(List.of());
 
         List<QuoteListResponse> responses = getQuotesUseCase.execute(null, null,
@@ -85,43 +85,43 @@ class GetQuotesUseCaseTest {
     }
     @Test
     void shouldQueryOnlyEligibleRecordsForEdit() {
-        getQuotesUseCase.execute(null, null, null, "ALL", null, null,
+        getQuotesUseCase.execute(null, null, null, List.of("ALL"), null, null,
                 "createdAt", "desc",
                 com.cashly.cashly_api.shared.domain.valueobjects.DocumentAction.EDIT);
-        verify(quoteRepository).findAllWithFilters(null, null, null, "DRAFT",
+        verify(quoteRepository).findAllWithFilters(null, null, null, List.of("DRAFT"),
                 null, null, java.util.Set.of(), "createdAt", "desc");
     }
 
     @Test
     void shouldQueryOnlyEligibleRecordsForConvertToOrder() {
-        getQuotesUseCase.execute(null, null, null, "ALL", null, null,
+        getQuotesUseCase.execute(null, null, null, List.of("ALL"), null, null,
                 "createdAt", "desc",
                 com.cashly.cashly_api.shared.domain.valueobjects.DocumentAction.CONVERT_TO_ORDER);
-        verify(quoteRepository).findAllWithFilters(null, null, null, "DRAFT",
+        verify(quoteRepository).findAllWithFilters(null, null, null, List.of("DRAFT"),
                 null, null, java.util.Set.of(), "createdAt", "desc");
     }
 
     @Test
     void shouldQueryOnlyEligibleRecordsForConvertToInvoice() {
-        getQuotesUseCase.execute(null, null, null, "ALL", null, null,
+        getQuotesUseCase.execute(null, null, null, List.of("ALL"), null, null,
                 "createdAt", "desc",
                 com.cashly.cashly_api.shared.domain.valueobjects.DocumentAction.CONVERT_TO_INVOICE);
-        verify(quoteRepository).findAllWithFilters(null, null, null, "DRAFT",
+        verify(quoteRepository).findAllWithFilters(null, null, null, List.of("DRAFT"),
                 null, null, java.util.Set.of(), "createdAt", "desc");
     }
 
     @Test
     void shouldQueryOnlyEligibleRecordsForCancel() {
-        getQuotesUseCase.execute(null, null, null, "ALL", null, null,
+        getQuotesUseCase.execute(null, null, null, List.of("ALL"), null, null,
                 "createdAt", "desc",
                 com.cashly.cashly_api.shared.domain.valueobjects.DocumentAction.CANCEL);
-        verify(quoteRepository).findAllWithFilters(null, null, null, "DRAFT",
+        verify(quoteRepository).findAllWithFilters(null, null, null, List.of("DRAFT"),
                 null, null, java.util.Set.of(), "createdAt", "desc");
     }
 
     @Test
     void shouldReturnEmptyWhenRequestedStatusCannotPerformAction() {
-        var result = getQuotesUseCase.execute(null, null, null, "CANCELLED",
+        var result = getQuotesUseCase.execute(null, null, null, List.of("CANCELLED"),
                 null, null, "createdAt", "desc",
                 com.cashly.cashly_api.shared.domain.valueobjects.DocumentAction.EDIT);
         assertTrue(result.isEmpty());

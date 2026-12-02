@@ -14,17 +14,17 @@ public interface OrderRepository {
     Order save(Order order);
     Optional<Order> findById(OrderId id);
     List<Order> findAllWithFilters(LocalDate dateFrom, LocalDate dateTo,
-            UUID customerId, String status, UUID productId, UUID categoryId,
+            UUID customerId, java.util.Collection<String> statuses, UUID productId, UUID categoryId,
             java.util.Set<UUID> currentCategoryProductIds, String orderBy,
             String orderDir);
     PageResponse<Order> findPageWithFilters(LocalDate dateFrom, LocalDate dateTo,
-            UUID customerId, String status, UUID productId, UUID categoryId,
+            UUID customerId, java.util.Collection<String> statuses, UUID productId, UUID categoryId,
             java.util.Set<UUID> currentCategoryProductIds, String search,
             int page, int size, String orderBy, String orderDir);
     default List<Order> findAllWithFilters(LocalDate dateFrom, LocalDate dateTo,
-            UUID customerId, String status, UUID productId, UUID categoryId,
+            UUID customerId, java.util.Collection<String> statuses, UUID productId, UUID categoryId,
             String orderBy, String orderDir) {
-        return findAllWithFilters(dateFrom, dateTo, customerId, status,
+        return findAllWithFilters(dateFrom, dateTo, customerId, statuses,
                 productId, categoryId, java.util.Set.of(), orderBy, orderDir);
     }
     int getNextSequenceForYear(int year);

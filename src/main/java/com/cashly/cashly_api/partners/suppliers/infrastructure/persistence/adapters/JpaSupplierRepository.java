@@ -70,9 +70,11 @@ public class JpaSupplierRepository implements SupplierRepository {
     }
 
     @Override
-    public PageResponse<Supplier> findAllWithFilters(String search, String type,
-            Boolean active, String state, int page, int size, String orderBy,
-            String orderDir) {
+    public PageResponse<Supplier> findAllWithFilters(String search,
+            java.util.Collection<String> types, Boolean active,
+            java.util.Collection<String> states,
+            java.util.Collection<String> municipalities, int page, int size,
+            String orderBy, String orderDir) {
         String field = ALLOWED_ORDER_BY.contains(orderBy)
                 ? orderBy
                 : "legalName";
@@ -82,7 +84,9 @@ public class JpaSupplierRepository implements SupplierRepository {
         PageRequest pageable = PageRequest.of(page, size, sort);
 
         Page<SupplierEntity> result = springDataRepository
-                .findAllWithFilters(search, type, active, state, pageable);
+                .findAllWithFilters(search, emptyToNull(types), active,
+                        emptyToNull(states), emptyToNull(municipalities),
+                        pageable);
 
         Page<Supplier> mapped = result.map(SupplierEntity::toDomain);
         return PageResponseMapper.from(mapped);
@@ -101,5 +105,10 @@ public class JpaSupplierRepository implements SupplierRepository {
     @Override
     public long getNextCode() {
         return springDataRepository.findMaxCode().orElse(0L) + 1;
+    }
+
+    private static java.util.Collection<String> emptyToNull(
+            java.util.Collection<String> values) {
+        return values == null || values.isEmpty() ? null : values;
     }
 }

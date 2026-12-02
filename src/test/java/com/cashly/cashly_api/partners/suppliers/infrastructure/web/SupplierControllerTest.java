@@ -86,15 +86,16 @@ class SupplierControllerTest {
         PageResponse<SupplierListResponse> pageResponse = new PageResponse<>(
                 List.of(supplier), 1L, 1, 10, 0, true, true, false);
 
-        when(listSuppliersUseCase.execute(any(), any(), any(), any(), anyInt(),
-                anyInt(), anyString(), anyString(), any())).thenReturn(pageResponse);
+        when(listSuppliersUseCase.execute(any(), any(), any(), any(), any(),
+                anyInt(), anyInt(), anyString(), anyString(), any())).thenReturn(pageResponse);
 
         ResponseEntity<PageResponse<SupplierListResponse>> result = supplierController
-                .getAll(null, null, null, null, 0, 10, "legalName", "asc");
+                .getAll(null, null, null, null, null, 0, 10, "legalName",
+                        "asc");
 
         assertEquals(HttpStatus.OK, result.getStatusCode());
         assertEquals(1, result.getBody().content().size());
-        verify(listSuppliersUseCase).execute(null, null, null, null, 0, 10,
+        verify(listSuppliersUseCase).execute(null, null, null, null, null, 0, 10,
                 "legalName", "asc", null);
     }
 
@@ -104,15 +105,16 @@ class SupplierControllerTest {
         PageResponse<SupplierListResponse> emptyPage = new PageResponse<>(
                 List.of(), 0L, 0, 10, 0, true, true, true);
 
-        when(listSuppliersUseCase.execute(any(), any(), any(), any(), anyInt(),
-                anyInt(), anyString(), anyString(), any())).thenReturn(emptyPage);
+        when(listSuppliersUseCase.execute(any(), any(), any(), any(), any(),
+                anyInt(), anyInt(), anyString(), anyString(), any())).thenReturn(emptyPage);
 
         ResponseEntity<PageResponse<SupplierListResponse>> result = supplierController
-                .getAll(null, null, null, null, 0, 10, "legalName", "asc");
+                .getAll(null, null, null, null, null, 0, 10, "legalName",
+                        "asc");
 
         assertEquals(HttpStatus.OK, result.getStatusCode());
         assertTrue(result.getBody().content().isEmpty());
-        verify(listSuppliersUseCase).execute(null, null, null, null, 0, 10,
+        verify(listSuppliersUseCase).execute(null, null, null, null, null, 0, 10,
                 "legalName", "asc", null);
     }
 

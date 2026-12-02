@@ -412,8 +412,8 @@ class JpaProductRepositoryTest {
             when(mappedPage.isLast()).thenReturn(true);
             when(mappedPage.isEmpty()).thenReturn(false);
 
-            when(springDataRepository.findAllWithFilters(any(), any(), any(),
-                    any(), any(PageRequest.class))).thenReturn(entityPage);
+            when(springDataRepository.findAllWithFilters(any(), anyBoolean(), any(),
+                    any(), any(), any(PageRequest.class))).thenReturn(entityPage);
 
             PageResponse<Product> result = adapter.findAllWithFilters(null,
                     null, null, null, 0, 20, "name", "asc");
@@ -421,8 +421,8 @@ class JpaProductRepositoryTest {
             assertNotNull(result);
             assertEquals(1, result.totalElements());
             assertEquals(1, result.content().size());
-            verify(springDataRepository).findAllWithFilters(any(), any(), any(),
-                    any(), any(PageRequest.class));
+            verify(springDataRepository).findAllWithFilters(any(), anyBoolean(), any(),
+                    any(), any(), any(PageRequest.class));
         }
 
         @SuppressWarnings("unchecked")
@@ -441,8 +441,8 @@ class JpaProductRepositoryTest {
             when(mappedPage.isLast()).thenReturn(true);
             when(mappedPage.isEmpty()).thenReturn(true);
 
-            when(springDataRepository.findAllWithFilters(any(), any(), any(),
-                    any(), any(PageRequest.class))).thenReturn(entityPage);
+            when(springDataRepository.findAllWithFilters(any(), anyBoolean(), any(),
+                    any(), any(), any(PageRequest.class))).thenReturn(entityPage);
 
             PageResponse<Product> result = adapter.findAllWithFilters(
                     "NonExistent", null, true, false, 0, 20, "name", "asc");
@@ -450,8 +450,8 @@ class JpaProductRepositoryTest {
             assertNotNull(result);
             assertTrue(result.empty());
             assertTrue(result.content().isEmpty());
-            verify(springDataRepository).findAllWithFilters(any(), any(), any(),
-                    any(), any(PageRequest.class));
+            verify(springDataRepository).findAllWithFilters(any(), anyBoolean(), any(),
+                    any(), any(), any(PageRequest.class));
         }
 
         @Test
@@ -471,8 +471,8 @@ class JpaProductRepositoryTest {
 
             ArgumentCaptor<PageRequest> pageCaptor = ArgumentCaptor
                     .forClass(PageRequest.class);
-            when(springDataRepository.findAllWithFilters(any(), any(), any(),
-                    any(), pageCaptor.capture())).thenReturn(entityPage);
+            when(springDataRepository.findAllWithFilters(any(), anyBoolean(), any(),
+                    any(), any(), pageCaptor.capture())).thenReturn(entityPage);
 
             PageResponse<Product> result = adapter.findAllWithFilters(null,
                     null, null, null, 0, 20, "invalid", "asc");
@@ -500,8 +500,8 @@ class JpaProductRepositoryTest {
 
             ArgumentCaptor<PageRequest> pageCaptor = ArgumentCaptor
                     .forClass(PageRequest.class);
-            when(springDataRepository.findAllWithFilters(any(), any(), any(),
-                    any(), pageCaptor.capture())).thenReturn(entityPage);
+            when(springDataRepository.findAllWithFilters(any(), anyBoolean(), any(),
+                    any(), any(), pageCaptor.capture())).thenReturn(entityPage);
 
             PageResponse<Product> result = adapter.findAllWithFilters(null,
                     null, null, null, 0, 20, "name", "desc");

@@ -30,11 +30,12 @@ public class ListSuppliersUseCase {
 
     @Transactional(readOnly = true)
     public PageResponse<SupplierListResponse> execute(String search,
-            String type, Boolean active, String state, int page, int size,
-            String orderBy, String orderDir) {
+            List<String> types, Boolean active, List<String> states,
+            List<String> municipalities, int page, int size, String orderBy,
+            String orderDir) {
         PageResponse<Supplier> supplierPage = supplierRepository
-                .findAllWithFilters(search, type, active, state, page, size,
-                        orderBy, orderDir);
+                .findAllWithFilters(search, types, active, states,
+                        municipalities, page, size, orderBy, orderDir);
 
         Set<UUID> supplierIds = supplierPage.content().stream()
                 .map(supplier -> supplier.getId().getValue())
@@ -55,10 +56,15 @@ public class ListSuppliersUseCase {
                 supplierPage.number(), supplierPage.first(),
                 supplierPage.last(), supplierPage.empty());
     }
-    public PageResponse<SupplierListResponse> execute(String search, String type, Boolean active, String state,
-            int page, int size, String orderBy, String orderDir, DocumentAction action) {
-        if (action != DocumentAction.DELETE) return execute(search, type, active, state, page, size, orderBy, orderDir);
-        var all = execute(search, type, active, state, 0, Integer.MAX_VALUE, orderBy, orderDir);
+    public PageResponse<SupplierListResponse> execute(String search,
+            List<String> types, Boolean active, List<String> states,
+            List<String> municipalities, int page, int size, String orderBy,
+            String orderDir, DocumentAction action) {
+        if (action != DocumentAction.DELETE)
+            return execute(search, types, active, states, municipalities,
+                    page, size, orderBy, orderDir);
+        var all = execute(search, types, active, states, municipalities, 0,
+                Integer.MAX_VALUE, orderBy, orderDir);
         return PageResponses.filterAndPage(all.content(), supplier -> !supplier.hasPurchases(), page, size);
     }
 }

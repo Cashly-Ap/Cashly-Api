@@ -24,8 +24,8 @@ public interface InvoiceRepository {
     }
 
     List<ReportRow> findReportRows(LocalDate dateFrom, LocalDate dateTo,
-            UUID customerId, List<String> statuses, UUID productId,
-            UUID categoryId);
+            UUID customerId, List<String> statuses, List<UUID> productIds,
+            List<UUID> categoryIds);
 
     List<InvoiceHeader> findHeaders(UUID customerId, List<String> statuses);
     List<InvoiceHeader> findAllHeaders();

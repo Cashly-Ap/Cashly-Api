@@ -17,6 +17,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/suppliers")
@@ -53,23 +54,27 @@ public class SupplierController {
     @PreAuthorize("hasAuthority('CONTACTS_SUPPLIERS_VIEW_LIST')")
     public ResponseEntity<PageResponse<SupplierListResponse>> getAll(
             @RequestParam(required = false) String search,
-            @RequestParam(required = false) String type,
+            @RequestParam(required = false) List<String> type,
             @RequestParam(required = false) Boolean active,
-            @RequestParam(required = false) String state,
+            @RequestParam(required = false) List<String> state,
+            @RequestParam(required = false) List<String> municipality,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(defaultValue = "legalName") String orderBy,
             @RequestParam(defaultValue = "asc") String orderDir,
             @RequestParam(required = false) DocumentAction action) {
         PageResponse<SupplierListResponse> suppliers = listSuppliersUseCase
-                .execute(search, type, active, state, page, size, orderBy,
-                        orderDir, action);
+                .execute(search, type, active, state, municipality, page, size,
+                        orderBy, orderDir, action);
         return ResponseEntity.ok(suppliers);
     }
 
-    public ResponseEntity<PageResponse<SupplierListResponse>> getAll(String search, String type,
-            Boolean active, String state, int page, int size, String orderBy, String orderDir) {
-        return getAll(search, type, active, state, page, size, orderBy, orderDir, null);
+    public ResponseEntity<PageResponse<SupplierListResponse>> getAll(String search,
+            List<String> type, Boolean active, List<String> state,
+            List<String> municipality, int page, int size, String orderBy,
+            String orderDir) {
+        return getAll(search, type, active, state, municipality, page, size,
+                orderBy, orderDir, null);
     }
 
     @GetMapping("/{id}")

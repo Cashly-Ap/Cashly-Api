@@ -112,7 +112,7 @@ class OrderHistoricalCategoryMySqlIT {
         var historicalOrders = orders.findAllWithFilters(null, null, null, null,
                 null, historicalCategoryId, Set.of(new UUID(0, 0)));
         var historicalQuotes = quotes.findAllWithFilters(null, null, customerId,
-                "ALL", null, historicalCategoryId, Set.of(new UUID(0, 0)));
+                java.util.List.of("ALL"), null, historicalCategoryId, Set.of(new UUID(0, 0)));
 
         assertThat(historicalOrders).extracting(order -> order.getId())
                 .containsExactly(orderId);

@@ -81,9 +81,11 @@ public class JpaCustomerRepository implements CustomerRepository {
 
     @Override
     public PageResponse<Customer> findAllWithFilters(String search, String rif,
-            String type, Boolean active, String state, String municipality,
-            String postalCode, Boolean hasActiveWarehouse, int page, int size,
-            String orderBy, String orderDir) {
+            java.util.Collection<String> types, Boolean active,
+            java.util.Collection<String> states,
+            java.util.Collection<String> municipalities, String postalCode,
+            Boolean hasActiveWarehouse, int page, int size, String orderBy,
+            String orderDir) {
         String field = ALLOWED_ORDER_BY.contains(orderBy)
                 ? orderBy
                 : "legalName";
@@ -93,8 +95,9 @@ public class JpaCustomerRepository implements CustomerRepository {
         PageRequest pageable = PageRequest.of(page, size, sort);
 
         Page<CustomerEntity> result = springDataRepository.findAllWithFilters(
-                search, rif, type, active, state, municipality, postalCode,
-                hasActiveWarehouse, pageable);
+                search, rif, emptyToNull(types), active, emptyToNull(states),
+                emptyToNull(municipalities), postalCode, hasActiveWarehouse,
+                pageable);
 
         Page<Customer> mapped = result.map(CustomerEntity::toDomain);
         return PageResponseMapper.from(mapped);
@@ -131,5 +134,10 @@ public class JpaCustomerRepository implements CustomerRepository {
     @Override
     public long getNextCode() {
         return springDataRepository.findMaxCode().orElse(0L) + 1;
+    }
+
+    private static java.util.Collection<String> emptyToNull(
+            java.util.Collection<String> values) {
+        return values == null || values.isEmpty() ? null : values;
     }
 }

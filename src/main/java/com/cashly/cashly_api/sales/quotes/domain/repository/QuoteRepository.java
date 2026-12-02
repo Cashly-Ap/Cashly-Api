@@ -14,12 +14,12 @@ public interface QuoteRepository {
     Optional<Quote> findById(UUID id);
     List<Quote> findAll();
     List<Quote> findAllWithFilters(LocalDate dateFrom, LocalDate dateTo,
-            UUID customerId, String status, UUID productId, UUID categoryId,
+            UUID customerId, java.util.Collection<String> statuses, UUID productId, UUID categoryId,
             java.util.Set<UUID> currentCategoryProductIds, String orderBy,
             String orderDir);
 
     PageResponse<Quote> findPageWithFilters(LocalDate dateFrom,
-            LocalDate dateTo, UUID customerId, String status, UUID productId,
+            LocalDate dateTo, UUID customerId, java.util.Collection<String> statuses, UUID productId,
             UUID categoryId, java.util.Set<UUID> currentCategoryProductIds,
             String search, int page, int size, String orderBy,
             String orderDir);
@@ -32,7 +32,7 @@ public interface QuoteRepository {
             LocalDate dateTo, UUID customerId, String status, UUID productId,
             UUID categoryId, java.util.Set<UUID> currentCategoryProductIds,
             String orderBy, String orderDir) {
-        return findAllWithFilters(dateFrom, dateTo, customerId, status,
+        return findAllWithFilters(dateFrom, dateTo, customerId, List.of(status),
                 productId, categoryId, currentCategoryProductIds, orderBy,
                 orderDir);
     }
@@ -45,9 +45,9 @@ public interface QuoteRepository {
         return findById(id);
     }
     default List<Quote> findAllWithFilters(LocalDate dateFrom, LocalDate dateTo,
-            UUID customerId, String status, UUID productId, UUID categoryId,
+            UUID customerId, java.util.Collection<String> statuses, UUID productId, UUID categoryId,
             String orderBy, String orderDir) {
-        return findAllWithFilters(dateFrom, dateTo, customerId, status,
+        return findAllWithFilters(dateFrom, dateTo, customerId, statuses,
                 productId, categoryId, java.util.Set.of(), orderBy, orderDir);
     }
     boolean existsByQuoteNumber(QuoteNumber quoteNumber);

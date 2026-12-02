@@ -14,7 +14,7 @@ class ListPurchasesActionFilterTest {
 
     @Test
     void shouldQueryDraftAndConfirmedPurchasesForCancellation() {
-        useCase.execute(null, null, null, "ALL", null, null, "createdAt",
+        useCase.execute(null, null, null, java.util.List.of("ALL"), null, null, "createdAt",
                 "desc", DocumentAction.CANCEL);
         verify(repository).findAllWithFilters(null, null, null,
                 java.util.List.of("DRAFT", "CONFIRMED"), null, null,
@@ -34,7 +34,7 @@ class ListPurchasesActionFilterTest {
 
     @Test
     void shouldNotQueryAnIncompatibleStatus() {
-        assertTrue(useCase.execute(null, null, null, "CANCELLED", null, null,
+        assertTrue(useCase.execute(null, null, null, java.util.List.of("CANCELLED"), null, null,
                 "createdAt", "desc", DocumentAction.CANCEL).isEmpty());
         verifyNoInteractions(repository);
     }

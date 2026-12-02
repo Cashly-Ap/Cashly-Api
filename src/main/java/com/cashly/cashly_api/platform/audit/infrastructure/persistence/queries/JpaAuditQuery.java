@@ -120,9 +120,9 @@ public class JpaAuditQuery implements AuditQueryPort {
             params.put("actions", filter.actions().stream()
                     .map(AuditAction::name).toList());
         }
-        if (filter.actorId() != null) {
-            where.append(" and e.actorId = :actorId");
-            params.put("actorId", filter.actorId());
+        if (!filter.actorIds().isEmpty()) {
+            where.append(" and e.actorId in :actorIds");
+            params.put("actorIds", filter.actorIds());
         }
         if (filter.from() != null) {
             where.append(" and e.occurredAt >= :from");

@@ -163,21 +163,21 @@ public interface InvoiceJpaRepository
             AND (:dateTo IS NULL OR i.createdAt <= :dateTo)
             AND (:customerId IS NULL OR i.customerId = :customerId)
             AND (:statuses IS NULL OR i.status IN :statuses)
-            AND (:productId IS NULL OR EXISTS (
+            AND (:productIds IS NULL OR EXISTS (
                 SELECT 1 FROM InvoiceLineEntity il WHERE il.invoice = i
-                AND il.productId = :productId))
-            AND (:categoryId IS NULL OR EXISTS (
+                AND il.productId IN :productIds))
+            AND (:categoryIds IS NULL OR EXISTS (
                 SELECT 1 FROM InvoiceLineEntity il2 WHERE il2.invoice = i
                 AND il2.productId IN (SELECT p.id FROM ProductEntity p
-                    WHERE p.categoryId = :categoryId)))
+                    WHERE p.categoryId IN :categoryIds)))
             ORDER BY i.createdAt DESC
             """)
     List<Object[]> findReportRows(@Param("dateFrom") LocalDateTime dateFrom,
             @Param("dateTo") LocalDateTime dateTo,
             @Param("customerId") UUID customerId,
             @Param("statuses") List<String> statuses,
-            @Param("productId") UUID productId,
-            @Param("categoryId") UUID categoryId);
+            @Param("productIds") List<UUID> productIds,
+            @Param("categoryIds") List<UUID> categoryIds);
 
     @org.springframework.data.jpa.repository.Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("UPDATE InvoiceEntity i SET i.status = :status WHERE i.id IN :ids")

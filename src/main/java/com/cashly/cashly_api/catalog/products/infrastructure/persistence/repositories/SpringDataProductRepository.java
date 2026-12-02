@@ -32,12 +32,13 @@ public interface SpringDataProductRepository
             WHERE (:search IS NULL
                    OR LOWER(p.name) LIKE LOWER(CONCAT('%', :search, '%'))
                    OR LOWER(p.code) LIKE LOWER(CONCAT('%', :search, '%')))
-            AND (:categoryId IS NULL OR p.categoryId = :categoryId)
+            AND (:allCategories = TRUE OR p.categoryId IN :categoryIds)
             AND (:active IS NULL OR p.active = :active)
             AND (:composite IS NULL OR p.composite = :composite)
             """)
     Page<ProductEntity> findAllWithFilters(@Param("search") String search,
-            @Param("categoryId") UUID categoryId,
+            @Param("allCategories") boolean allCategories,
+            @Param("categoryIds") java.util.Collection<UUID> categoryIds,
             @Param("active") Boolean active,
             @Param("composite") Boolean composite, Pageable pageable);
 
@@ -46,7 +47,7 @@ public interface SpringDataProductRepository
             WHERE (:search IS NULL
                    OR LOWER(p.name) LIKE LOWER(CONCAT('%', :search, '%'))
                    OR LOWER(p.code) LIKE LOWER(CONCAT('%', :search, '%')))
-            AND (:categoryId IS NULL OR p.category_id = :categoryId)
+            AND (:allCategories = TRUE OR p.category_id IN (:categoryIds))
             AND (:active IS NULL OR p.active = :active)
             AND (:composite IS NULL OR p.composite = :composite)
             AND EXISTS (
@@ -60,7 +61,7 @@ public interface SpringDataProductRepository
             WHERE (:search IS NULL
                    OR LOWER(p.name) LIKE LOWER(CONCAT('%', :search, '%'))
                    OR LOWER(p.code) LIKE LOWER(CONCAT('%', :search, '%')))
-            AND (:categoryId IS NULL OR p.category_id = :categoryId)
+            AND (:allCategories = TRUE OR p.category_id IN (:categoryIds))
             AND (:active IS NULL OR p.active = :active)
             AND (:composite IS NULL OR p.composite = :composite)
             AND EXISTS (
@@ -71,7 +72,8 @@ public interface SpringDataProductRepository
             )
             """, nativeQuery = true)
     Page<ProductEntity> findAllLowStock(@Param("search") String search,
-            @Param("categoryId") UUID categoryId,
+            @Param("allCategories") boolean allCategories,
+            @Param("categoryIds") java.util.Collection<UUID> categoryIds,
             @Param("active") Boolean active,
             @Param("composite") Boolean composite, Pageable pageable);
 

@@ -108,32 +108,38 @@ public class JpaProductRepository implements ProductRepository {
 
     @Override
     public PageResponse<Product> findAllWithFilters(String search,
-            UUID categoryId, Boolean active, Boolean composite, int page,
-            int size, String orderBy, String orderDir) {
+            java.util.List<UUID> categoryIds, Boolean active, Boolean composite,
+            int page, int size, String orderBy, String orderDir) {
         String field = ALLOWED_ORDER_BY.contains(orderBy) ? orderBy : "name";
         Sort sort = "desc".equalsIgnoreCase(orderDir)
                 ? Sort.by(field).descending()
                 : Sort.by(field).ascending();
         PageRequest pageable = PageRequest.of(page, size, sort);
+        boolean allCategories = categoryIds == null || categoryIds.isEmpty();
 
         Page<ProductEntity> result = springDataRepository.findAllWithFilters(
-                search, categoryId, active, composite, pageable);
+                search, allCategories,
+                allCategories ? java.util.List.of(new UUID(0, 0)) : categoryIds,
+                active, composite, pageable);
 
         Page<Product> mapped = result.map(ProductEntity::toDomain);
         return PageResponseMapper.from(mapped);
     }
 
     @Override
-    public PageResponse<Product> findAllLowStock(String search, UUID categoryId,
-            Boolean active, Boolean composite, int page, int size,
-            String orderBy, String orderDir) {
+    public PageResponse<Product> findAllLowStock(String search,
+            java.util.List<UUID> categoryIds, Boolean active, Boolean composite,
+            int page, int size, String orderBy, String orderDir) {
         String field = ALLOWED_ORDER_BY.contains(orderBy) ? orderBy : "name";
         Sort sort = "desc".equalsIgnoreCase(orderDir)
                 ? Sort.by(field).descending()
                 : Sort.by(field).ascending();
         PageRequest pageable = PageRequest.of(page, size, sort);
+        boolean allCategories = categoryIds == null || categoryIds.isEmpty();
         Page<ProductEntity> result = springDataRepository.findAllLowStock(search,
-                categoryId, active, composite, pageable);
+                allCategories,
+                allCategories ? java.util.List.of(new UUID(0, 0)) : categoryIds,
+                active, composite, pageable);
         return PageResponseMapper.from(result.map(ProductEntity::toDomain));
     }
 

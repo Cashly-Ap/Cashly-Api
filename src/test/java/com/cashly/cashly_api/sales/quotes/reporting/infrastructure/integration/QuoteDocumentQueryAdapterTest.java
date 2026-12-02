@@ -31,7 +31,8 @@ class QuoteDocumentQueryAdapterTest {
         when(source.createdAt()).thenReturn(date);
 
         when(list.execute(filter.dateFrom(), filter.dateTo(),
-                filter.customerId(), filter.status(), filter.productId(),
+                filter.customerId(),
+                java.util.List.of(filter.status()), filter.productId(),
                 filter.categoryId(), "createdAt", "desc"))
                 .thenReturn(List.of(source));
         var result = adapter.findAll(filter);
@@ -45,7 +46,8 @@ class QuoteDocumentQueryAdapterTest {
 
         assertThrows(UnsupportedOperationException.class, result::clear);
         verify(list).execute(filter.dateFrom(), filter.dateTo(),
-                filter.customerId(), filter.status(), filter.productId(),
+                filter.customerId(),
+                java.util.List.of(filter.status()), filter.productId(),
                 filter.categoryId(), "createdAt", "desc");
     }
     @Test

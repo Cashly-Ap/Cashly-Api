@@ -39,8 +39,8 @@ public class InvoiceDocumentQueryService implements InvoiceDocumentQuery {
 
     public List<InvoiceDocumentRow> findAll(InvoiceDocumentFilter filter) {
         return invoices.findReportRows(filter.dateFrom(), filter.dateTo(),
-                filter.customerId(), filter.statuses(), filter.productId(),
-                filter.categoryId()).stream()
+                filter.customerId(), filter.statuses(), filter.productIds(),
+                filter.categoryIds()).stream()
                 .map(row -> new InvoiceDocumentRow(row.id(), row.number(),
                         row.customerName(), row.paymentType(),
                         (int) row.lineCount(), row.status(), row.total(),

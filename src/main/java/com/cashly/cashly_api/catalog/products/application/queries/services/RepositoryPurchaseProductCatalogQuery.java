@@ -17,7 +17,10 @@ public class RepositoryPurchaseProductCatalogQuery
     @Override
     public PageResponse<Entry> find(String search, UUID categoryId, int page,
             int size) {
-        var result = products.findAllWithFilters(search, categoryId, true,
+        var categoryIds = categoryId == null
+                ? java.util.List.<UUID>of()
+                : java.util.List.of(categoryId);
+        var result = products.findAllWithFilters(search, categoryIds, true,
                 false, page, size, "name", "asc");
         var content = result.content().stream()
                 .map(product -> new Entry(product.getId(), product.getCode(),

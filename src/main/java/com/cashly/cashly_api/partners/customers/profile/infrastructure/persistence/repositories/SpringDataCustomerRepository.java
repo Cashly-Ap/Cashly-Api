@@ -31,13 +31,13 @@ public interface SpringDataCustomerRepository
             SELECT c FROM CustomerEntity c
             WHERE (:search IS NULL OR LOWER(c.legalName) LIKE LOWER(CONCAT('%', :search, '%')) OR LOWER(c.rif) LIKE LOWER(CONCAT('%', :search, '%')))
             AND (:rif IS NULL OR LOWER(c.rif) LIKE LOWER(CONCAT('%', :rif, '%')))
-            AND (:type IS NULL OR c.type = :type)
+            AND (:types IS NULL OR c.type IN :types)
             AND (:active IS NULL OR c.active = :active)
-            AND (:state IS NULL OR EXISTS (
-                SELECT 1 FROM CustomerAddressEntity ca WHERE ca.customerId = c.id AND LOWER(ca.state) LIKE LOWER(CONCAT('%', :state, '%'))
+            AND (:states IS NULL OR EXISTS (
+                SELECT 1 FROM CustomerAddressEntity ca WHERE ca.customerId = c.id AND ca.state IN :states
             ))
-            AND (:municipality IS NULL OR EXISTS (
-                SELECT 1 FROM CustomerAddressEntity ca WHERE ca.customerId = c.id AND LOWER(ca.municipality) LIKE LOWER(CONCAT('%', :municipality, '%'))
+            AND (:municipalities IS NULL OR EXISTS (
+                SELECT 1 FROM CustomerAddressEntity ca WHERE ca.customerId = c.id AND ca.municipality IN :municipalities
             ))
             AND (:postalCode IS NULL OR EXISTS (
                 SELECT 1 FROM CustomerAddressEntity ca WHERE ca.customerId = c.id AND ca.postalCode = :postalCode
@@ -49,9 +49,11 @@ public interface SpringDataCustomerRepository
             ))
             """)
     Page<CustomerEntity> findAllWithFilters(@Param("search") String search,
-            @Param("rif") String rif, @Param("type") String type,
-            @Param("active") Boolean active, @Param("state") String state,
-            @Param("municipality") String municipality,
+            @Param("rif") String rif,
+            @Param("types") java.util.Collection<String> types,
+            @Param("active") Boolean active,
+            @Param("states") java.util.Collection<String> states,
+            @Param("municipalities") java.util.Collection<String> municipalities,
             @Param("postalCode") String postalCode,
             @Param("hasActiveWarehouse") Boolean hasActiveWarehouse,
             Pageable pageable);

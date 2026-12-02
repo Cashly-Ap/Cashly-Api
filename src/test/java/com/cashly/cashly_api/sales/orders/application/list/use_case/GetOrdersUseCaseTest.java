@@ -60,8 +60,8 @@ class GetOrdersUseCaseTest {
 
         assertNotNull(result);
         assertEquals(2, result.size());
-        verify(orderRepository).findAllWithFilters(null, null, null, null, null,
-                null, Set.of(), null, null);
+        verify(orderRepository).findAllWithFilters(null, null, null,
+                List.of("DRAFT"), null, null, Set.of(), null, null);
     }
 
     @Test
@@ -78,11 +78,11 @@ class GetOrdersUseCaseTest {
         when(orderRepository.findAllWithFilters(any(), any(), any(), any(),
                 any(), any(), anySet(), any(), any())).thenReturn(List.of());
 
-        getOrdersUseCase.execute(dateFrom, dateTo, customerId, status,
+        getOrdersUseCase.execute(dateFrom, dateTo, customerId, List.of(status),
                 productId, categoryId, "createdAt", "desc");
 
         verify(orderRepository).findAllWithFilters(dateFrom, dateTo, customerId,
-                status, productId, categoryId, Set.of(), "createdAt", "desc");
+                List.of(status), productId, categoryId, Set.of(), "createdAt", "desc");
     }
 
     @Test
@@ -111,8 +111,8 @@ class GetOrdersUseCaseTest {
                 customerId, null, null, null, null, null);
 
         assertEquals(1, result.size());
-        verify(orderRepository).findAllWithFilters(null, null, customerId, null,
-                null, null, Set.of(), null, null);
+        verify(orderRepository).findAllWithFilters(null, null, customerId,
+                List.of("DRAFT"), null, null, Set.of(), null, null);
     }
 
     @Test
@@ -120,11 +120,11 @@ class GetOrdersUseCaseTest {
         when(orderRepository.findAllWithFilters(any(), any(), any(), any(),
                 any(), any(), anySet(), any(), any())).thenReturn(List.of());
 
-        getOrdersUseCase.execute(null, null, null, "CONFIRMED", null, null,
+        getOrdersUseCase.execute(null, null, null, List.of("CONFIRMED"), null, null,
                 null, null);
 
         verify(orderRepository).findAllWithFilters(null, null, null,
-                "CONFIRMED", null, null, Set.of(), null, null);
+                List.of("CONFIRMED"), null, null, Set.of(), null, null);
     }
 
     private Order buildOrder(UUID id, UUID customerId, OrderStatus status) {
@@ -137,45 +137,45 @@ class GetOrdersUseCaseTest {
     }
     @Test
     void shouldQueryOnlyEligibleRecordsForEdit() {
-        getOrdersUseCase.execute(null, null, null, "ALL", null, null,
+        getOrdersUseCase.execute(null, null, null, List.of("ALL"), null, null,
                 "createdAt", "desc",
                 com.cashly.cashly_api.shared.domain.valueobjects.DocumentAction.EDIT);
-        verify(orderRepository).findAllWithFilters(null, null, null, "DRAFT",
+        verify(orderRepository).findAllWithFilters(null, null, null, List.of("DRAFT"),
                 null, null, java.util.Set.of(), "createdAt", "desc");
     }
 
     @Test
     void shouldQueryOnlyEligibleRecordsForConfirm() {
-        getOrdersUseCase.execute(null, null, null, "ALL", null, null,
+        getOrdersUseCase.execute(null, null, null, List.of("ALL"), null, null,
                 "createdAt", "desc",
                 com.cashly.cashly_api.shared.domain.valueobjects.DocumentAction.CONFIRM);
-        verify(orderRepository).findAllWithFilters(null, null, null, "DRAFT",
+        verify(orderRepository).findAllWithFilters(null, null, null, List.of("DRAFT"),
                 null, null, java.util.Set.of(), "createdAt", "desc");
     }
 
     @Test
     void shouldQueryOnlyEligibleRecordsForCancel() {
-        getOrdersUseCase.execute(null, null, null, "ALL", null, null,
+        getOrdersUseCase.execute(null, null, null, List.of("ALL"), null, null,
                 "createdAt", "desc",
                 com.cashly.cashly_api.shared.domain.valueobjects.DocumentAction.CANCEL);
         verify(orderRepository).findAllWithFilters(null, null, null,
-                "CONFIRMED", null, null, java.util.Set.of(), "createdAt",
+                List.of("CONFIRMED"), null, null, java.util.Set.of(), "createdAt",
                 "desc");
     }
 
     @Test
     void shouldQueryOnlyEligibleRecordsForConvertToInvoice() {
-        getOrdersUseCase.execute(null, null, null, "ALL", null, null,
+        getOrdersUseCase.execute(null, null, null, List.of("ALL"), null, null,
                 "createdAt", "desc",
                 com.cashly.cashly_api.shared.domain.valueobjects.DocumentAction.CONVERT_TO_INVOICE);
         verify(orderRepository).findAllWithFilters(null, null, null,
-                "CONFIRMED", null, null, java.util.Set.of(), "createdAt",
+                List.of("CONFIRMED"), null, null, java.util.Set.of(), "createdAt",
                 "desc");
     }
 
     @Test
     void shouldReturnEmptyWhenRequestedStatusCannotPerformAction() {
-        var result = getOrdersUseCase.execute(null, null, null, "CANCELLED",
+        var result = getOrdersUseCase.execute(null, null, null, List.of("CANCELLED"),
                 null, null, "createdAt", "desc",
                 com.cashly.cashly_api.shared.domain.valueobjects.DocumentAction.EDIT);
         assertTrue(result.isEmpty());

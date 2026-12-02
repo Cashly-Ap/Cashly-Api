@@ -27,22 +27,22 @@ public class GetOrdersUseCase {
     }
 
     public List<OrderListResponse> execute(LocalDate dateFrom, LocalDate dateTo,
-            UUID customerId, String status, UUID productId, UUID categoryId,
+            UUID customerId, List<String> statuses, UUID productId, UUID categoryId,
             String orderBy, String orderDir) {
         var currentCategoryProductIds = categoryId == null
                 ? java.util.Set.<UUID>of()
                 : products.findProductIdsByCurrentCategory(categoryId);
         return orderRepository
-                .findAllWithFilters(dateFrom, dateTo, customerId, status,
+                .findAllWithFilters(dateFrom, dateTo, customerId, normalize(statuses),
                         productId, categoryId, currentCategoryProductIds,
                         orderBy, orderDir)
                 .stream().map(OrderMapper::toListResponse).toList();
     }
     public List<OrderListResponse> execute(LocalDate dateFrom, LocalDate dateTo,
-            UUID customerId, String status, UUID productId, UUID categoryId,
+            UUID customerId, List<String> statuses, UUID productId, UUID categoryId,
             String orderBy, String orderDir, DocumentAction action) {
         if (action == null)
-            return execute(dateFrom, dateTo, customerId, status, productId,
+            return execute(dateFrom, dateTo, customerId, statuses, productId,
                     categoryId, orderBy, orderDir);
         String eligibleStatus = switch (action) {
             case EDIT, CONFIRM -> "DRAFT";
@@ -51,21 +51,22 @@ public class GetOrdersUseCase {
             default -> throw new IllegalArgumentException(
                     "Unsupported order action: " + action);
         };
-        if (status != null && !status.isBlank() && !"ALL".equals(status)
-                && !eligibleStatus.equals(status)) {
+        if (statuses != null && !statuses.isEmpty()
+                && !statuses.contains("ALL")
+                && !statuses.contains(eligibleStatus)) {
             return List.of();
         }
-        return execute(dateFrom, dateTo, customerId, eligibleStatus, productId,
-                categoryId, orderBy, orderDir);
+        return execute(dateFrom, dateTo, customerId, List.of(eligibleStatus),
+                productId, categoryId, orderBy, orderDir);
     }
 
     public PageResponse<OrderListResponse> executePage(LocalDate dateFrom,
-            LocalDate dateTo, UUID customerId, String status, UUID productId,
+            LocalDate dateTo, UUID customerId, List<String> statuses, UUID productId,
             UUID categoryId, String search, int page, int size, String orderBy,
             String orderDir, DocumentAction action) {
         if (action != null) {
             List<OrderListResponse> all = execute(dateFrom, dateTo, customerId,
-                    status, productId, categoryId, orderBy, orderDir, action)
+                    statuses, productId, categoryId, orderBy, orderDir, action)
                     .stream().filter(order -> matchesSearch(search,
                             order.orderNumber(), order.customerName()))
                     .toList();
@@ -75,7 +76,7 @@ public class GetOrdersUseCase {
                 ? java.util.Set.<UUID>of()
                 : products.findProductIdsByCurrentCategory(categoryId);
         PageResponse<Order> orders = orderRepository.findPageWithFilters(
-                dateFrom, dateTo, customerId, status, productId, categoryId,
+                dateFrom, dateTo, customerId, normalize(statuses), productId, categoryId,
                 currentCategoryProductIds, search, page, size, orderBy,
                 orderDir);
         List<OrderListResponse> content = orders.content().stream()
@@ -83,6 +84,16 @@ public class GetOrdersUseCase {
         return new PageResponse<>(content, orders.totalElements(),
                 orders.totalPages(), orders.size(), orders.number(),
                 orders.first(), orders.last(), content.isEmpty());
+    }
+
+    private static java.util.Collection<String> normalize(List<String> statuses) {
+        if (statuses == null) {
+            return List.of("DRAFT");
+        }
+        if (statuses.isEmpty() || statuses.contains("ALL")) {
+            return null;
+        }
+        return statuses;
     }
 
     private static boolean matchesSearch(String search, String... values) {

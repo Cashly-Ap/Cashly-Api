@@ -54,21 +54,23 @@ class ListCustomersUseCaseTest {
                 1, 10, 0, true, true, false);
 
         when(customerRepository.findAllWithFilters(eq("search"), eq("J-123"),
-                eq("BUSINESS"), eq(true), isNull(), isNull(), isNull(),
-                isNull(), eq(0), eq(10), isNull(), isNull())).thenReturn(page);
+                eq(List.of("BUSINESS")), eq(true), isNull(), isNull(),
+                isNull(), isNull(), eq(0), eq(10), isNull(), isNull()))
+                .thenReturn(page);
         when(mapper.toListResponse(eq(customer), anyBoolean()))
                 .thenReturn(listResponse);
 
         PageResponse<CustomerListResponse> response = useCase.execute("search",
-                "J-123", "BUSINESS", true, null, null, null, null, 0, 10, null,
-                null);
+                "J-123", List.of("BUSINESS"), true, null, null, null, null, 0,
+                10, null, null);
 
         assertNotNull(response);
         assertEquals(1, response.content().size());
         assertEquals(1L, response.totalElements());
         assertEquals("Test", response.content().get(0).alias());
         verify(customerRepository).findAllWithFilters("search", "J-123",
-                "BUSINESS", true, null, null, null, null, 0, 10, null, null);
+                List.of("BUSINESS"), true, null, null, null, null, 0, 10, null,
+                null);
     }
 
     @Test

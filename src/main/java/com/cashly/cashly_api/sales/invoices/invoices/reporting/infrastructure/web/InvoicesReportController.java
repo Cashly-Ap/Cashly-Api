@@ -47,8 +47,8 @@ public class InvoicesReportController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateTo,
             @RequestParam(required = false) UUID customerId,
             @RequestParam(required = false) List<String> status,
-            @RequestParam(required = false) UUID productId,
-            @RequestParam(required = false) UUID categoryId,
+            @RequestParam(required = false) List<UUID> productId,
+            @RequestParam(required = false) List<UUID> categoryId,
             @RequestParam(defaultValue = "SIMPLE") String mode) {
 
         InvoiceReportFilter filter = new InvoiceReportFilter(dateFrom, dateTo,

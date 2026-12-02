@@ -63,8 +63,9 @@ class ProductPersistenceQueriesMySqlIT {
 
     @Test
     void shouldExecuteProductFilterComponentReferenceAndCatalogUsageQueriesAgainstMysql() {
-        var filtered = products.findAllWithFilters("active", categoryId, true,
-                false, PageRequest.of(0, 1));
+        var filtered = products.findAllWithFilters("active", false,
+                java.util.List.of(categoryId), true, false,
+                PageRequest.of(0, 1));
         var activeProducts = products.findAllForOrder(null, categoryId, null,
                 PageRequest.of(0, 10));
         var withStock = products.findAllForOrderWithStock(null, categoryId,

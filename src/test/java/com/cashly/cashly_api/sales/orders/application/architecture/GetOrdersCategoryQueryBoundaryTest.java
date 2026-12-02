@@ -25,7 +25,8 @@ class GetOrdersCategoryQueryBoundaryTest {
         new GetOrdersUseCase(orders, catalog).execute(null, null, null, null,
                 null, categoryId, null, null);
 
-        verify(orders).findAllWithFilters(null, null, null, null, null,
-                categoryId, Set.of(productId), null, null);
+        verify(orders).findAllWithFilters(null, null, null,
+                java.util.List.of("DRAFT"), null, categoryId,
+                Set.of(productId), null, null);
     }
 }

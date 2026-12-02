@@ -21,9 +21,9 @@ public interface QuoteJpaRepository
             JpaRepository<QuoteJpaEntity, UUID> {
 
     default List<QuoteJpaEntity> findAllWithFilters(Instant dateFrom,
-            Instant dateTo, UUID customerId, String status,
+            Instant dateTo, UUID customerId, Collection<String> statuses,
             UUID productId, UUID categoryId) {
-        return findAllWithFilters(dateFrom, dateTo, customerId, status,
+        return findAllWithFilters(dateFrom, dateTo, customerId, statuses,
                 productId, categoryId, java.util.Set.of(new UUID(0, 0)));
     }
 
@@ -57,7 +57,7 @@ public interface QuoteJpaRepository
             WHERE (:dateFrom IS NULL OR q.createdAt >= :dateFrom)
             AND (:dateTo IS NULL OR q.createdAt <= :dateTo)
             AND (:customerId IS NULL OR q.customerId = :customerId)
-            AND (:status = 'ALL' OR q.status = :status OR (:status IS NULL AND q.status = 'DRAFT'))
+            AND (:statuses IS NULL OR q.status IN :statuses)
             AND (:productId IS NULL OR EXISTS (
                 SELECT 1 FROM QuoteLineJpaEntity ql WHERE ql.quote = q AND ql.productId = :productId
             ))
@@ -71,7 +71,8 @@ public interface QuoteJpaRepository
             @Param("dateFrom") Instant dateFrom,
             @Param("dateTo") Instant dateTo,
             @Param("customerId") UUID customerId,
-            @Param("status") String status, @Param("productId") UUID productId,
+            @Param("statuses") Collection<String> statuses,
+            @Param("productId") UUID productId,
             @Param("categoryId") UUID categoryId,
             @Param("currentCategoryProductIds") java.util.Set<UUID> currentCategoryProductIds);
 
@@ -80,7 +81,7 @@ public interface QuoteJpaRepository
             WHERE (:dateFrom IS NULL OR q.createdAt >= :dateFrom)
             AND (:dateTo IS NULL OR q.createdAt <= :dateTo)
             AND (:customerId IS NULL OR q.customerId = :customerId)
-            AND (:status = 'ALL' OR q.status = :status OR (:status IS NULL AND q.status = 'DRAFT'))
+            AND (:statuses IS NULL OR q.status IN :statuses)
             AND (:productId IS NULL OR EXISTS (
                 SELECT 1 FROM QuoteLineJpaEntity ql WHERE ql.quote = q AND ql.productId = :productId
             ))
@@ -96,7 +97,7 @@ public interface QuoteJpaRepository
             WHERE (:dateFrom IS NULL OR q.createdAt >= :dateFrom)
             AND (:dateTo IS NULL OR q.createdAt <= :dateTo)
             AND (:customerId IS NULL OR q.customerId = :customerId)
-            AND (:status = 'ALL' OR q.status = :status OR (:status IS NULL AND q.status = 'DRAFT'))
+            AND (:statuses IS NULL OR q.status IN :statuses)
             AND (:productId IS NULL OR EXISTS (
                 SELECT 1 FROM QuoteLineJpaEntity ql WHERE ql.quote = q AND ql.productId = :productId
             ))
@@ -112,7 +113,8 @@ public interface QuoteJpaRepository
             @Param("dateFrom") Instant dateFrom,
             @Param("dateTo") Instant dateTo,
             @Param("customerId") UUID customerId,
-            @Param("status") String status, @Param("productId") UUID productId,
+            @Param("statuses") Collection<String> statuses,
+            @Param("productId") UUID productId,
             @Param("categoryId") UUID categoryId,
             @Param("currentCategoryProductIds") java.util.Set<UUID> currentCategoryProductIds,
             @Param("search") String search, Pageable pageable);
@@ -132,7 +134,7 @@ public interface QuoteJpaRepository
             AND (:dateFrom IS NULL OR q.createdAt >= :dateFrom)
             AND (:dateTo IS NULL OR q.createdAt <= :dateTo)
             AND (:customerId IS NULL OR q.customerId = :customerId)
-            AND (:status = 'ALL' OR :status IS NULL OR q.status = :status)
+            AND (:status IS NULL OR q.status = :status)
             AND (:productId IS NULL OR EXISTS (
                 SELECT 1 FROM QuoteLineJpaEntity ql WHERE ql.quote = q AND ql.productId = :productId
             ))

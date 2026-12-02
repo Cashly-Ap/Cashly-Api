@@ -13,7 +13,7 @@ public record AuditFilter(
         UUID entityId,
         String module,
         Set<AuditAction> actions,
-        UUID actorId,
+        java.util.List<UUID> actorIds,
         LocalDate from,
         LocalDate to,
         int page,
@@ -41,6 +41,8 @@ public record AuditFilter(
                     MAX_PAGE_SIZE);
         }
         actions = actions == null ? Set.of() : Set.copyOf(actions);
+        actorIds = actorIds == null ? java.util.List.of()
+                : java.util.List.copyOf(actorIds);
         module = normalizedModule;
     }
 

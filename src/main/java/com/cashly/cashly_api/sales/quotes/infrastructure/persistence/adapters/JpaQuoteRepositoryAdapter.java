@@ -84,16 +84,16 @@ public class JpaQuoteRepositoryAdapter implements QuoteRepository {
 
     @Override
     public List<Quote> findAllWithFilters(LocalDate dateFrom, LocalDate dateTo,
-            UUID customerId, String status, UUID productId, UUID categoryId,
+            UUID customerId, java.util.Collection<String> statuses, UUID productId, UUID categoryId,
             java.util.Set<UUID> currentCategoryProductIds, String orderBy,
             String orderDir) {
         Instant from = startOfDay(dateFrom);
         Instant to = endOfDay(dateTo);
 
         List<QuoteJpaEntity> entities = currentCategoryProductIds.isEmpty()
-                ? jpaRepository.findAllWithFilters(from, to, customerId, status,
+                ? jpaRepository.findAllWithFilters(from, to, customerId, statuses,
                         productId, categoryId)
-                : jpaRepository.findAllWithFilters(from, to, customerId, status,
+                : jpaRepository.findAllWithFilters(from, to, customerId, statuses,
                         productId, categoryId, currentCategoryProductIds);
 
         boolean desc = "desc".equalsIgnoreCase(orderDir);
@@ -120,7 +120,7 @@ public class JpaQuoteRepositoryAdapter implements QuoteRepository {
     @Override
     @Transactional(readOnly = true)
     public PageResponse<Quote> findPageWithFilters(LocalDate dateFrom,
-            LocalDate dateTo, UUID customerId, String status, UUID productId,
+            LocalDate dateTo, UUID customerId, java.util.Collection<String> statuses, UUID productId,
             UUID categoryId, java.util.Set<UUID> currentCategoryProductIds,
             String search, int page, int size, String orderBy,
             String orderDir) {
@@ -130,7 +130,7 @@ public class JpaQuoteRepositoryAdapter implements QuoteRepository {
                 ? java.util.Set.of(new UUID(0, 0))
                 : currentCategoryProductIds;
         Page<QuoteJpaEntity> result = jpaRepository.findPageWithFilters(from,
-                to, customerId, status, productId, categoryId,
+                to, customerId, statuses, productId, categoryId,
                 categoryProductIds, searchPattern(search),
                 PageRequest.of(page, size, sort(orderBy, orderDir)));
         if (result.isEmpty()) {

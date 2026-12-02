@@ -20,9 +20,11 @@ public interface CustomerRepository {
     boolean hasAssociatedRecords(CustomerId id);
     Set<UUID> findIdsWithAssociatedRecords(Set<UUID> ids);
     PageResponse<Customer> findAllWithFilters(String search, String rif,
-            String type, Boolean active, String state, String municipality,
-            String postalCode, Boolean hasActiveWarehouse, int page, int size,
-            String orderBy, String orderDir);
+            java.util.Collection<String> types, Boolean active,
+            java.util.Collection<String> states,
+            java.util.Collection<String> municipalities, String postalCode,
+            Boolean hasActiveWarehouse, int page, int size, String orderBy,
+            String orderDir);
     void delete(CustomerId id);
     boolean existsById(CustomerId id);
     boolean isActive(CustomerId id);

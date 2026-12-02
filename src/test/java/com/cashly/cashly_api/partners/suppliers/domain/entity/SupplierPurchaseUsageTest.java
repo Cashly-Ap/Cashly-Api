@@ -76,12 +76,12 @@ class SupplierPurchaseUsageTest {
         when(usage.findSupplierIdsWithPurchases(Set.of(id, otherId)))
                 .thenReturn(Set.of(id));
         SupplierMapper mapper = mock(SupplierMapper.class);
-        when(suppliers.findAllWithFilters(null, null, null, null, 1, 2, "code",
-                "asc"))
+        when(suppliers.findAllWithFilters(null, null, null, null, null, 1, 2,
+                "code", "asc"))
                 .thenReturn(new PageResponse<>(List.of(first, second), 5, 3, 2,
                         1, false, false, false));
         var result = new ListSuppliersUseCase(suppliers, mapper, usage)
-                .execute(null, null, null, null, 1, 2, "code", "asc");
+                .execute(null, null, null, null, null, 1, 2, "code", "asc");
         verify(mapper).toListResponse(first, true);
         verify(mapper).toListResponse(second, false);
         verify(usage).findSupplierIdsWithPurchases(Set.of(id, otherId));
@@ -109,13 +109,13 @@ class SupplierPurchaseUsageTest {
     }
     @Test
     void shouldAvoidPurchaseQueriesForEmptyListing() {
-        when(suppliers.findAllWithFilters(null, null, null, null, 0, 10, "code",
-                "asc"))
+        when(suppliers.findAllWithFilters(null, null, null, null, null, 0, 10,
+                "code", "asc"))
                 .thenReturn(new PageResponse<>(List.of(), 0, 0, 10, 0, true,
                         true, true));
         var result = new ListSuppliersUseCase(suppliers,
                 mock(SupplierMapper.class), usage)
-                .execute(null, null, null, null, 0, 10, "code", "asc");
+                .execute(null, null, null, null, null, 0, 10, "code", "asc");
         assertTrue(result.empty());
         verifyNoInteractions(usage);
     }

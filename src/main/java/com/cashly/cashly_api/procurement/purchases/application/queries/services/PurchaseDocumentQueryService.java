@@ -39,7 +39,8 @@ public class PurchaseDocumentQueryService implements PurchaseDocumentQuery {
     }
     public List<PurchaseDocumentRow> findAll(PurchaseDocumentFilter filter) {
         return listQuery.execute(filter.dateFrom(), filter.dateTo(),
-                filter.supplierId(), filter.status(), filter.productId(),
+                filter.supplierId(),
+                filter.status() == null ? null : java.util.List.of(filter.status()), filter.productId(),
                 filter.categoryId(), "createdAt", "desc").stream()
                 .map(data -> new PurchaseDocumentRow(data.id(),
                         data.purchaseNumber(), data.supplierName(),

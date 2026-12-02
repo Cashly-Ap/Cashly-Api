@@ -169,7 +169,8 @@ class AuditPersistenceMySqlIT {
     private AuditFilter filter(UUID entityId, Set<AuditAction> actions,
             UUID actorId, LocalDate from, LocalDate to, int page, int size) {
         return new AuditFilter(AuditEntityType.INVOICE, entityId, null, actions,
-                actorId, from, to, page, size);
+                actorId == null ? null : java.util.List.of(actorId), from, to,
+                page, size);
     }
 
     private AuditEvent event(UUID entityId, String label, AuditAction action,

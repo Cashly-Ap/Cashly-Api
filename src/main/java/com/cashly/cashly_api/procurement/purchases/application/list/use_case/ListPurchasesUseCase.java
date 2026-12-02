@@ -29,18 +29,18 @@ public class ListPurchasesUseCase {
     }
 
     public List<PurchaseListResponse> execute(LocalDate fromDate,
-            LocalDate toDate, UUID supplierId, String status, UUID productId,
+            LocalDate toDate, UUID supplierId, List<String> statuses, UUID productId,
             UUID categoryId, String orderBy, String orderDir) {
-        return query(fromDate, toDate, supplierId, statuses(status), productId,
+        return query(fromDate, toDate, supplierId, statuses(statuses), productId,
                 categoryId, orderBy, orderDir);
     }
 
     public List<PurchaseListResponse> execute(LocalDate fromDate,
-            LocalDate toDate, UUID supplierId, String status, UUID productId,
+            LocalDate toDate, UUID supplierId, List<String> statuses, UUID productId,
             UUID categoryId, String orderBy, String orderDir,
             DocumentAction action) {
         if (action == null)
-            return execute(fromDate, toDate, supplierId, status, productId,
+            return execute(fromDate, toDate, supplierId, statuses, productId,
                     categoryId, orderBy, orderDir);
         var eligibleStatuses = switch (action) {
             case EDIT, CONFIRM, DELETE -> DEFAULT_STATUSES;
@@ -48,8 +48,9 @@ public class ListPurchasesUseCase {
             default -> throw new IllegalArgumentException(
                     "Unsupported purchase action: " + action);
         };
-        if (status != null && !status.isBlank() && !"ALL".equals(status)
-                && !eligibleStatuses.contains(status)) {
+        if (statuses != null && !statuses.isEmpty()
+                && !statuses.contains("ALL")
+                && statuses.stream().noneMatch(eligibleStatuses::contains)) {
             return List.of();
         }
         return query(fromDate, toDate, supplierId, eligibleStatuses, productId,
@@ -57,12 +58,12 @@ public class ListPurchasesUseCase {
     }
 
     public PageResponse<PurchaseListResponse> executePage(LocalDate fromDate,
-            LocalDate toDate, UUID supplierId, String status, UUID productId,
+            LocalDate toDate, UUID supplierId, List<String> statuses, UUID productId,
             UUID categoryId, String search, int page, int size, String orderBy,
             String orderDir, DocumentAction action) {
         if (action != null) {
             List<PurchaseListResponse> all = execute(fromDate, toDate,
-                    supplierId, status, productId, categoryId, orderBy,
+                    supplierId, statuses, productId, categoryId, orderBy,
                     orderDir, action).stream()
                     .filter(purchase -> matchesSearch(search,
                             purchase.purchaseNumber(),
@@ -72,7 +73,7 @@ public class ListPurchasesUseCase {
         }
         PageResponse<Purchase> purchases = purchaseRepository
                 .findPageWithFilters(fromDate, toDate, supplierId,
-                        statuses(status), search, productId, categoryId, page,
+                        statuses(statuses), search, productId, categoryId, page,
                         size, orderBy, orderDir);
         List<PurchaseListResponse> content = purchases.content().stream()
                 .map(PurchaseMapper::toListResponse).toList();
@@ -99,12 +100,12 @@ public class ListPurchasesUseCase {
                 .stream().map(PurchaseMapper::toListResponse).toList();
     }
 
-    private Collection<String> statuses(String status) {
-        if (status == null || status.isBlank())
+    private Collection<String> statuses(List<String> statuses) {
+        if (statuses == null)
             return DEFAULT_STATUSES;
-        if ("ALL".equals(status))
+        if (statuses.isEmpty() || statuses.contains("ALL"))
             return ALL_STATUSES;
-        return List.of(status);
+        return statuses;
     }
 
 }

@@ -27,14 +27,16 @@ public class ListCustomersUseCase {
 
     @Transactional(readOnly = true)
     public PageResponse<CustomerListResponse> execute(String search, String rif,
-            String type, Boolean active, String state, String municipality,
-            String postalCode, Boolean hasActiveWarehouse, int page, int size,
-            String orderBy, String orderDir) {
+            java.util.List<String> types, Boolean active,
+            java.util.List<String> states,
+            java.util.List<String> municipalities, String postalCode,
+            Boolean hasActiveWarehouse, int page, int size, String orderBy,
+            String orderDir) {
         Boolean effectiveActive = active != null ? active : true;
         PageResponse<Customer> customerPage = customerRepository
-                .findAllWithFilters(search, rif, type, effectiveActive, state,
-                        municipality, postalCode, hasActiveWarehouse, page,
-                        size, orderBy, orderDir);
+                .findAllWithFilters(search, rif, types, effectiveActive,
+                        states, municipalities, postalCode, hasActiveWarehouse,
+                        page, size, orderBy, orderDir);
 
         Set<UUID> idsWithRecords = customerRepository
                 .findIdsWithAssociatedRecords(customerPage.content().stream()
@@ -51,13 +53,18 @@ public class ListCustomersUseCase {
                 customerPage.number(), customerPage.first(),
                 customerPage.last(), customerPage.empty());
     }
-    public PageResponse<CustomerListResponse> execute(String search, String rif, String type, Boolean active,
-            String state, String municipality, String postalCode, Boolean hasActiveWarehouse,
-            int page, int size, String orderBy, String orderDir, DocumentAction action) {
-        if (action != DocumentAction.DELETE) return execute(search, rif, type, active, state, municipality,
-                postalCode, hasActiveWarehouse, page, size, orderBy, orderDir);
-        var all = execute(search, rif, type, active, state, municipality, postalCode,
-                hasActiveWarehouse, 0, Integer.MAX_VALUE, orderBy, orderDir);
+    public PageResponse<CustomerListResponse> execute(String search, String rif,
+            java.util.List<String> types, Boolean active,
+            java.util.List<String> states,
+            java.util.List<String> municipalities, String postalCode,
+            Boolean hasActiveWarehouse, int page, int size, String orderBy,
+            String orderDir, DocumentAction action) {
+        if (action != DocumentAction.DELETE) return execute(search, rif, types,
+                active, states, municipalities, postalCode, hasActiveWarehouse,
+                page, size, orderBy, orderDir);
+        var all = execute(search, rif, types, active, states, municipalities,
+                postalCode, hasActiveWarehouse, 0, Integer.MAX_VALUE, orderBy,
+                orderDir);
         return PageResponses.filterAndPage(all.content(), CustomerListResponse::deletable, page, size);
     }
 }

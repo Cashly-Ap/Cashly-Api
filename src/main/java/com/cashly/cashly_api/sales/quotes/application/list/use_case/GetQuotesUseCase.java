@@ -26,22 +26,22 @@ public class GetQuotesUseCase {
     }
 
     public List<QuoteListResponse> execute(LocalDate dateFrom, LocalDate dateTo,
-            UUID customerId, String status, UUID productId, UUID categoryId,
+            UUID customerId, List<String> statuses, UUID productId, UUID categoryId,
             String orderBy, String orderDir) {
         var currentCategoryProductIds = categoryId == null
                 ? java.util.Set.<UUID>of()
                 : products.findProductIdsByCurrentCategory(categoryId);
         return quoteRepository
-                .findAllWithFilters(dateFrom, dateTo, customerId, status,
+                .findAllWithFilters(dateFrom, dateTo, customerId, normalize(statuses),
                         productId, categoryId, currentCategoryProductIds,
                         orderBy, orderDir)
                 .stream().map(QuoteMapper::toListResponse).toList();
     }
     public List<QuoteListResponse> execute(LocalDate dateFrom, LocalDate dateTo,
-            UUID customerId, String status, UUID productId, UUID categoryId,
+            UUID customerId, List<String> statuses, UUID productId, UUID categoryId,
             String orderBy, String orderDir, DocumentAction action) {
         if (action == null)
-            return execute(dateFrom, dateTo, customerId, status, productId,
+            return execute(dateFrom, dateTo, customerId, statuses, productId,
                     categoryId, orderBy, orderDir);
         String eligibleStatus = switch (action) {
             case EDIT, CANCEL, CONVERT_TO_ORDER, CONVERT_TO_INVOICE,
@@ -49,8 +49,9 @@ public class GetQuotesUseCase {
             default -> throw new IllegalArgumentException(
                     "Unsupported quote action: " + action);
         };
-        if (status != null && !status.isBlank() && !"ALL".equals(status)
-                && !eligibleStatus.equals(status)) {
+        if (statuses != null && !statuses.isEmpty()
+                && !statuses.contains("ALL")
+                && !statuses.contains(eligibleStatus)) {
             return List.of();
         }
         if (action == DocumentAction.DELETE) {
@@ -62,17 +63,17 @@ public class GetQuotesUseCase {
                     currentCategoryProductIds, orderBy, orderDir).stream()
                     .map(QuoteMapper::toListResponse).toList();
         }
-        return execute(dateFrom, dateTo, customerId, eligibleStatus, productId,
-                categoryId, orderBy, orderDir);
+        return execute(dateFrom, dateTo, customerId, List.of(eligibleStatus),
+                productId, categoryId, orderBy, orderDir);
     }
 
     public PageResponse<QuoteListResponse> executePage(LocalDate dateFrom,
-            LocalDate dateTo, UUID customerId, String status, UUID productId,
+            LocalDate dateTo, UUID customerId, List<String> statuses, UUID productId,
             UUID categoryId, String search, int page, int size, String orderBy,
             String orderDir, DocumentAction action) {
         if (action != null) {
             List<QuoteListResponse> all = execute(dateFrom, dateTo, customerId,
-                    status, productId, categoryId, orderBy, orderDir, action)
+                    statuses, productId, categoryId, orderBy, orderDir, action)
                     .stream().filter(quote -> matchesSearch(search,
                             quote.quoteNumber(), quote.customerName(),
                             quote.customerRif()))
@@ -83,7 +84,7 @@ public class GetQuotesUseCase {
                 ? java.util.Set.<UUID>of()
                 : products.findProductIdsByCurrentCategory(categoryId);
         PageResponse<Quote> quotes = quoteRepository.findPageWithFilters(
-                dateFrom, dateTo, customerId, status, productId, categoryId,
+                dateFrom, dateTo, customerId, normalize(statuses), productId, categoryId,
                 currentCategoryProductIds, search, page, size, orderBy,
                 orderDir);
         List<QuoteListResponse> content = quotes.content().stream()
@@ -91,6 +92,16 @@ public class GetQuotesUseCase {
         return new PageResponse<>(content, quotes.totalElements(),
                 quotes.totalPages(), quotes.size(), quotes.number(),
                 quotes.first(), quotes.last(), content.isEmpty());
+    }
+
+    private static java.util.Collection<String> normalize(List<String> statuses) {
+        if (statuses == null) {
+            return List.of("DRAFT");
+        }
+        if (statuses.isEmpty() || statuses.contains("ALL")) {
+            return null;
+        }
+        return statuses;
     }
 
     private static boolean matchesSearch(String search, String... values) {

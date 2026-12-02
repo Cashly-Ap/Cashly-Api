@@ -30,10 +30,10 @@ public class ListProductsUseCase {
 
     @Transactional(readOnly = true)
     public PageResponse<ProductListResponse> execute(String search,
-            UUID categoryId, Boolean active, Boolean composite, int page,
+            List<UUID> categoryIds, Boolean active, Boolean composite, int page,
             int size, String orderBy, String orderDir) {
         PageResponse<com.cashly.cashly_api.catalog.products.domain.entity.Product> result = productRepository
-                .findAllWithFilters(search, categoryId, active, composite, page,
+                .findAllWithFilters(search, categoryIds, active, composite, page,
                         size, orderBy, orderDir);
 
         Set<UUID> productIds = result.content().stream().map(
@@ -61,10 +61,10 @@ public class ListProductsUseCase {
 
     @Transactional(readOnly = true)
     public PageResponse<ProductListResponse> executeLowStock(String search,
-            UUID categoryId, Boolean active, Boolean composite, int page,
+            List<UUID> categoryIds, Boolean active, Boolean composite, int page,
             int size, String orderBy, String orderDir) {
         PageResponse<com.cashly.cashly_api.catalog.products.domain.entity.Product> result = productRepository
-                .findAllLowStock(search, categoryId, active, composite, page,
+                .findAllLowStock(search, categoryIds, active, composite, page,
                         size, orderBy, orderDir);
         Set<UUID> productIds = result.content().stream().map(
                 com.cashly.cashly_api.catalog.products.domain.entity.Product::getId)
@@ -86,9 +86,9 @@ public class ListProductsUseCase {
                 result.first(), result.last(), result.empty());
     }
 
-    public PageResponse<ProductListResponse> execute(String search, UUID categoryId, Boolean active, Boolean composite, int page, int size, String orderBy, String orderDir, DocumentAction action) {
-        if (action != DocumentAction.DELETE) return execute(search, categoryId, active, composite, page, size, orderBy, orderDir);
-        var all = execute(search, categoryId, active, composite, 0, Integer.MAX_VALUE, orderBy, orderDir);
+    public PageResponse<ProductListResponse> execute(String search, List<UUID> categoryIds, Boolean active, Boolean composite, int page, int size, String orderBy, String orderDir, DocumentAction action) {
+        if (action != DocumentAction.DELETE) return execute(search, categoryIds, active, composite, page, size, orderBy, orderDir);
+        var all = execute(search, categoryIds, active, composite, 0, Integer.MAX_VALUE, orderBy, orderDir);
         return PageResponses.filterAndPage(all.content(), ProductListResponse::deletable, page, size);
     }
 }

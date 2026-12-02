@@ -19,6 +19,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -59,10 +60,10 @@ public class CustomerController {
     public ResponseEntity<PageResponse<CustomerListResponse>> getAll(
             @RequestParam(required = false) String search,
             @RequestParam(required = false) String rif,
-            @RequestParam(required = false) String type,
+            @RequestParam(required = false) List<String> type,
             @RequestParam(required = false) Boolean active,
-            @RequestParam(required = false) String state,
-            @RequestParam(required = false) String municipality,
+            @RequestParam(required = false) List<String> state,
+            @RequestParam(required = false) List<String> municipality,
             @RequestParam(required = false) String postalCode,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
@@ -76,8 +77,9 @@ public class CustomerController {
     }
 
     public ResponseEntity<PageResponse<CustomerListResponse>> getAll(String search, String rif,
-            String type, Boolean active, String state, String municipality, String postalCode,
-            int page, int size, String orderBy, String orderDir) {
+            List<String> type, Boolean active, List<String> state,
+            List<String> municipality, String postalCode, int page, int size,
+            String orderBy, String orderDir) {
         return getAll(search, rif, type, active, state, municipality, postalCode, page, size,
                 orderBy, orderDir, null);
     }
@@ -90,8 +92,9 @@ public class CustomerController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
         PageResponse<CustomerListResponse> customers = listCustomersUseCase
-                .execute(search, null, type, true, null, null, null, true, page,
-                        size, "legalName", "asc");
+                .execute(search, null, type == null ? null : List.of(type), true,
+                        null, null, null, true, page, size, "legalName",
+                        "asc");
         return ResponseEntity.ok(customers);
     }
 

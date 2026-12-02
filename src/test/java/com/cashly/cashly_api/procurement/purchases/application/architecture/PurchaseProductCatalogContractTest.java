@@ -25,7 +25,7 @@ class PurchaseProductCatalogContractTest {
         var product = Product.reconstitute(productId, "P-1", "Tea", null,
                 categoryId, false, true, null, new BigDecimal("9.25"),
                 List.of(), List.of(), LocalDateTime.now(), LocalDateTime.now());
-        when(products.findAllWithFilters("tea", categoryId, true, false, 1, 20,
+        when(products.findAllWithFilters("tea", List.of(categoryId), true, false, 1, 20,
                 "name", "asc"))
                 .thenReturn(new PageResponse<>(List.of(product), 25, 2, 20, 1,
                         false, true, false));
@@ -39,7 +39,7 @@ class PurchaseProductCatalogContractTest {
         assertEquals(new BigDecimal("9.25"),
                 result.content().getFirst().purchasePrice());
         assertEquals(25, result.totalElements());
-        verify(products).findAllWithFilters("tea", categoryId, true, false, 1,
+        verify(products).findAllWithFilters("tea", List.of(categoryId), true, false, 1,
                 20, "name", "asc");
         when(categories.findById(categoryId)).thenReturn(Optional
                 .of(new ProductCategoryQuery.Entry(categoryId, "Drinks")));

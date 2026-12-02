@@ -77,7 +77,7 @@ public class PurchaseController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fromDate,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate toDate,
             @RequestParam(required = false) UUID supplierId,
-            @RequestParam(required = false) String status,
+            @RequestParam(required = false) List<String> status,
             @RequestParam(required = false) UUID productId,
             @RequestParam(required = false) UUID categoryId,
             @RequestParam(required = false) String search,
@@ -93,7 +93,7 @@ public class PurchaseController {
 
     public ResponseEntity<PageResponse<PurchaseListResponse>> getAll(
             LocalDate fromDate, LocalDate toDate, UUID supplierId,
-            String status, UUID productId, UUID categoryId, String orderBy,
+            List<String> status, UUID productId, UUID categoryId, String orderBy,
             String orderDir) {
         return getAll(fromDate, toDate, supplierId, status, productId,
                 categoryId, null, 0, 100, orderBy, orderDir, null);

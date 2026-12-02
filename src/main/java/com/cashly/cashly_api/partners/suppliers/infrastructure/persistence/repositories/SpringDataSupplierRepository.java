@@ -20,13 +20,19 @@ public interface SpringDataSupplierRepository
     @Query("""
             SELECT s FROM SupplierEntity s
             WHERE (:search IS NULL OR LOWER(s.legalName) LIKE LOWER(CONCAT('%', :search, '%')) OR LOWER(s.rif) LIKE LOWER(CONCAT('%', :search, '%')))
-            AND (:type IS NULL OR s.type = :type)
+            AND (:types IS NULL OR s.type IN :types)
             AND (:active IS NULL OR s.active = :active)
-            AND (:state IS NULL OR EXISTS (
-                SELECT 1 FROM SupplierAddressEntity sa WHERE sa.supplierId = s.id AND LOWER(sa.state) LIKE LOWER(CONCAT('%', :state, '%'))
+            AND (:states IS NULL OR EXISTS (
+                SELECT 1 FROM SupplierAddressEntity sa WHERE sa.supplierId = s.id AND sa.state IN :states
+            ))
+            AND (:municipalities IS NULL OR EXISTS (
+                SELECT 1 FROM SupplierAddressEntity sa WHERE sa.supplierId = s.id AND sa.municipality IN :municipalities
             ))
             """)
     Page<SupplierEntity> findAllWithFilters(@Param("search") String search,
-            @Param("type") String type, @Param("active") Boolean active,
-            @Param("state") String state, Pageable pageable);
+            @Param("types") java.util.Collection<String> types,
+            @Param("active") Boolean active,
+            @Param("states") java.util.Collection<String> states,
+            @Param("municipalities") java.util.Collection<String> municipalities,
+            Pageable pageable);
 }

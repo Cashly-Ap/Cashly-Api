@@ -37,7 +37,7 @@ public class InvoiceDocumentQueryAdapter implements InvoiceReportQueryGateway {
         return query
                 .findAll(new InvoiceDocumentFilter(filter.dateFrom(),
                         filter.dateTo(), filter.customerId(), filter.statuses(),
-                        filter.productId(), filter.categoryId()))
+                        filter.productIds(), filter.categoryIds()))
                 .stream()
                 .map(invoice -> new InvoiceReportRow(invoice.id(),
                         invoice.invoiceNumber(), invoice.customerName(),

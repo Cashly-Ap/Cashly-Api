@@ -93,13 +93,15 @@ public class InvoiceRepositoryAdapter implements InvoiceRepository {
 
     @Override
     public List<ReportRow> findReportRows(LocalDate dateFrom, LocalDate dateTo,
-            UUID customerId, List<String> statuses, UUID productId,
-            UUID categoryId) {
+            UUID customerId, List<String> statuses, List<UUID> productIds,
+            List<UUID> categoryIds) {
         LocalDateTime from = dateFrom != null ? dateFrom.atStartOfDay() : null;
         LocalDateTime to = dateTo != null ? dateTo.atTime(23, 59, 59) : null;
         var rows = jpaRepository.findReportRows(from, to, customerId,
                 (statuses == null || statuses.isEmpty()) ? null : statuses,
-                productId, categoryId);
+                (productIds == null || productIds.isEmpty()) ? null : productIds,
+                (categoryIds == null || categoryIds.isEmpty()) ? null
+                        : categoryIds);
         var lineCounts = new java.util.HashMap<UUID, Long>();
         if (!rows.isEmpty()) {
             var ids = rows.stream().map(row -> (UUID) row[0]).toList();
@@ -200,6 +202,7 @@ public class InvoiceRepositoryAdapter implements InvoiceRepository {
             case "subtotal" -> "subtotal";
             case "total" -> "subtotal";
             case "paymentType" -> "paymentType";
+            case "dueDate" -> "dueDate";
             default -> "createdAt";
         };
         Sort.Direction direction = "desc".equalsIgnoreCase(orderDir)
@@ -226,6 +229,8 @@ public class InvoiceRepositoryAdapter implements InvoiceRepository {
                                 : java.math.BigDecimal.ZERO));
             case "paymentType" ->
                 Comparator.comparing(InvoiceEntity::getPaymentType);
+            case "dueDate" -> Comparator.comparing(InvoiceEntity::getDueDate,
+                    Comparator.nullsLast(Comparator.naturalOrder()));
             default -> Comparator.comparing(InvoiceEntity::getCreatedAt);
         };
 

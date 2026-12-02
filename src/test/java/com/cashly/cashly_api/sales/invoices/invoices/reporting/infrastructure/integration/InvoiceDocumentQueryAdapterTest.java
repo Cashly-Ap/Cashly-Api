@@ -64,13 +64,13 @@ class InvoiceDocumentQueryAdapterTest {
     void listPreservesFiltersSortAndRowsWithoutRecalculatingTotals() {
         var filter = new InvoiceReportFilter(LocalDate.of(2026, 1, 1),
                 LocalDate.of(2026, 12, 31), UUID.randomUUID(), List.of("PAID"),
-                UUID.randomUUID(), UUID.randomUUID());
+                List.of(UUID.randomUUID()), List.of(UUID.randomUUID()));
         var date = LocalDateTime.of(2026, 1, 2, 10, 30);
         var source = new InvoiceRepository.ReportRow(UUID.randomUUID(), "INV02",
                 "Customer", "CASH", "PAID", new BigDecimal("31.25"), date, 2);
         when(list.findReportRows(filter.dateFrom(), filter.dateTo(),
-                filter.customerId(), filter.statuses(), filter.productId(),
-                filter.categoryId())).thenReturn(List.of(source));
+                filter.customerId(), filter.statuses(), filter.productIds(),
+                filter.categoryIds())).thenReturn(List.of(source));
         var rows = adapter.findAll(filter);
         var row = rows.getFirst();
         assertEquals(source.id(), row.id());
@@ -83,8 +83,8 @@ class InvoiceDocumentQueryAdapterTest {
         assertEquals(source.createdAt(), row.createdAt());
         assertThrows(UnsupportedOperationException.class, rows::clear);
         verify(list).findReportRows(filter.dateFrom(), filter.dateTo(),
-                filter.customerId(), filter.statuses(), filter.productId(),
-                filter.categoryId());
+                filter.customerId(), filter.statuses(), filter.productIds(),
+                filter.categoryIds());
     }
 
     @Test
