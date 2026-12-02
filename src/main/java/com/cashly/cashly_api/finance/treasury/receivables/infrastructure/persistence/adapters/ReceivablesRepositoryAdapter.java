@@ -542,6 +542,8 @@ public class ReceivablesRepositoryAdapter implements ReceivablesQueryGateway {
         if (search != null && !search.isBlank()) {
             dataQ.setParameter("search", "%" + search + "%");
         }
+        bindInvoiceFilterParams(dataQ, paymentType, dueStatus, returnStatus,
+                dateFrom, dateTo);
         dataQ.setFirstResult(page * size);
         dataQ.setMaxResults(size);
 
