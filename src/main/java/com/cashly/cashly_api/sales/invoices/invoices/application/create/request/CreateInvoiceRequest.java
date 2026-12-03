@@ -1,5 +1,6 @@
 package com.cashly.cashly_api.sales.invoices.invoices.application.create.request;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotEmpty;
@@ -13,9 +14,9 @@ import java.util.UUID;
 
 public record CreateInvoiceRequest(UUID orderId,
 
-        List<UUID> orderIds,
+        @JsonAlias("orders") List<UUID> orderIds,
 
-        List<UUID> quoteIds,
+        @JsonAlias("quotes") List<UUID> quoteIds,
 
         UUID customerId,
 

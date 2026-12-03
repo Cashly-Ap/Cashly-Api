@@ -36,6 +36,15 @@ public class LocalInvoiceOrderGateway implements InvoiceOrderGateway {
     }
 
     @Override
+    public void markAsInvoiced(UUID orderId, UUID invoiceId,
+            String invoiceNumber) {
+        var order = orders.findById(OrderId.of(orderId))
+                .orElseThrow(() -> new OrderNotFoundException(orderId));
+        order.markAsInvoiced(invoiceId, invoiceNumber);
+        orders.save(order);
+    }
+
+    @Override
     public void revertInvoiceLink(UUID orderId) {
         var order = orders.findById(OrderId.of(orderId))
                 .orElseThrow(() -> new OrderNotFoundException(orderId));

@@ -80,7 +80,6 @@ class GrantWarehouseAccessUseCaseTest {
                 warehouseId, grantedBy);
 
         assertNotNull(response);
-        assertEquals(customerId, response.customerId());
         assertEquals(warehouseId, response.warehouseId());
         assertEquals("Main Warehouse", response.warehouseName());
         verify(accessRepository).save(any(CustomerWarehouseAccess.class));

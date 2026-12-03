@@ -11,6 +11,8 @@ import com.cashly.cashly_api.sales.invoices.invoices.application.cancel.use_case
 import com.cashly.cashly_api.sales.invoices.invoices.application.confirm.use_case.ConfirmInvoiceUseCase;
 import com.cashly.cashly_api.sales.invoices.invoices.application.create.use_case.CreateInvoiceUseCase;
 import com.cashly.cashly_api.sales.invoices.invoices.application.delete.use_case.DeleteInvoiceUseCase;
+import com.cashly.cashly_api.sales.invoices.invoices.application.dto.response.InvoiceLinkedDocumentResponse;
+import com.cashly.cashly_api.sales.invoices.invoices.application.ports.out.InvoiceLinkedDocumentsQuery;
 import com.cashly.cashly_api.sales.invoices.invoices.application.duplicate.use_case.DuplicateInvoiceUseCase;
 import com.cashly.cashly_api.sales.invoices.invoices.application.get.use_case.GetInvoiceByIdUseCase;
 import com.cashly.cashly_api.sales.invoices.invoices.application.list.use_case.GetInvoicesUseCase;
@@ -41,6 +43,7 @@ public class InvoiceController {
     private final UpdateInvoiceUseCase updateInvoiceUseCase;
     private final ConfirmInvoiceUseCase confirmInvoiceUseCase;
     private final DeleteInvoiceUseCase deleteInvoiceUseCase;
+    private final InvoiceLinkedDocumentsQuery linkedDocuments;
 
     public InvoiceController(CreateInvoiceUseCase createInvoiceUseCase,
             GetInvoiceByIdUseCase getInvoiceByIdUseCase,
@@ -49,7 +52,8 @@ public class InvoiceController {
             DuplicateInvoiceUseCase duplicateInvoiceUseCase,
             UpdateInvoiceUseCase updateInvoiceUseCase,
             ConfirmInvoiceUseCase confirmInvoiceUseCase,
-            DeleteInvoiceUseCase deleteInvoiceUseCase) {
+            DeleteInvoiceUseCase deleteInvoiceUseCase,
+            InvoiceLinkedDocumentsQuery linkedDocuments) {
         this.createInvoiceUseCase = createInvoiceUseCase;
         this.getInvoiceByIdUseCase = getInvoiceByIdUseCase;
         this.getInvoicesUseCase = getInvoicesUseCase;
@@ -58,6 +62,7 @@ public class InvoiceController {
         this.updateInvoiceUseCase = updateInvoiceUseCase;
         this.confirmInvoiceUseCase = confirmInvoiceUseCase;
         this.deleteInvoiceUseCase = deleteInvoiceUseCase;
+        this.linkedDocuments = linkedDocuments;
     }
 
     @PostMapping
@@ -69,6 +74,28 @@ public class InvoiceController {
         InvoiceDetailResponse response = createInvoiceUseCase.execute(request,
                 userId);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @GetMapping("/{id}/linked-orders")
+    @PreAuthorize("hasAuthority('SALES_INVOICES_INVOICES_VIEW_DETAIL')")
+    public ResponseEntity<PageResponse<InvoiceLinkedDocumentResponse>> linkedOrders(
+            @PathVariable UUID id,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size,
+            @RequestParam(defaultValue = "createdAt,desc") String sort) {
+        return ResponseEntity.ok(linkedDocuments.findLinkedOrders(id, page,
+                Math.min(Math.max(size, 1), 100), sort));
+    }
+
+    @GetMapping("/{id}/linked-quotes")
+    @PreAuthorize("hasAuthority('SALES_INVOICES_INVOICES_VIEW_DETAIL')")
+    public ResponseEntity<PageResponse<InvoiceLinkedDocumentResponse>> linkedQuotes(
+            @PathVariable UUID id,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size,
+            @RequestParam(defaultValue = "createdAt,desc") String sort) {
+        return ResponseEntity.ok(linkedDocuments.findLinkedQuotes(id, page,
+                Math.min(Math.max(size, 1), 100), sort));
     }
 
     @GetMapping

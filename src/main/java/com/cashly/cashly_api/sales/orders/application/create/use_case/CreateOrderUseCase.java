@@ -8,6 +8,7 @@ import com.cashly.cashly_api.sales.orders.application.ports.out.OrderActorGatewa
 import com.cashly.cashly_api.sales.orders.application.ports.out.OrderCustomerGateway;
 import com.cashly.cashly_api.sales.orders.application.ports.out.OrderInventoryGateway;
 import com.cashly.cashly_api.sales.orders.application.ports.out.OrderProductCatalogGateway;
+import com.cashly.cashly_api.sales.orders.application.ports.out.OrderQuoteLinkGateway;
 import com.cashly.cashly_api.sales.orders.application.create.request.CreateOrderRequest;
 import com.cashly.cashly_api.sales.orders.application.dto.response.OrderDetailResponse;
 import com.cashly.cashly_api.sales.orders.application.mappers.OrderMapper;
@@ -31,12 +32,14 @@ public class CreateOrderUseCase {
     private final OrderProductCatalogGateway products;
     private final OrderActorGateway actors;
     private final OrderInventoryGateway inventory;
+    private final OrderQuoteLinkGateway quoteLinks;
 
     private final ActivityNotificationRecorder activityNotifications;
 
     public CreateOrderUseCase(OrderRepository orderRepository,
             OrderCustomerGateway customers, OrderProductCatalogGateway products,
             OrderActorGateway actors, OrderInventoryGateway inventory,
+            OrderQuoteLinkGateway quoteLinks,
             ActivityNotificationRecorder activityNotifications) {
         this.activityNotifications = activityNotifications != null
                 ? activityNotifications
@@ -46,6 +49,7 @@ public class CreateOrderUseCase {
         this.products = products;
         this.actors = actors;
         this.inventory = inventory;
+        this.quoteLinks = quoteLinks;
     }
 
     @Transactional
@@ -71,6 +75,9 @@ public class CreateOrderUseCase {
                 request.notes(), lines);
 
         Order saved = orderRepository.save(order);
+        quoteLinks.linkQuotes(saved.getId().value(),
+                saved.getOrderNumber().value(), customer.id(),
+                request.quoteIds());
         activityNotifications.record(ActivityEvent.of("SALES_ORDERS",
                 "CREATE", "ORDER", saved.getId().value(),
                 saved.getOrderNumber().value(), authenticatedUserId));

@@ -49,7 +49,8 @@ public class QuoteMapper {
                 quote.getOrderNumber(), quote.getInvoiceId(),
                 quote.getInvoiceNumber(), quote.getCancelledAt(),
                 quote.getCancelledReason(), quote.getCreatedAt(),
-                quote.getUpdatedAt(), lineResponses);
+                quote.getUpdatedAt(), lineResponses,
+                quote.getOrderId() != null, quote.getInvoiceId() != null);
     }
 
     private static QuoteLineDetailResponse toLineDetailResponse(QuoteLine line,

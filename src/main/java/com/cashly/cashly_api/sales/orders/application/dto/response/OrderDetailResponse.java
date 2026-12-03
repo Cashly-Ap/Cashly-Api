@@ -11,7 +11,23 @@ public record OrderDetailResponse(UUID id, String orderNumber, UUID customerId,
         UUID invoiceId, String invoiceNumber, LocalDateTime cancelledAt,
         String cancelledReason, LocalDateTime createdAt,
         LocalDateTime updatedAt, List<OrderLineDetailResponse> lines,
-        BigDecimal creditLimit, BigDecimal availableCredit) {
+        BigDecimal creditLimit, BigDecimal availableCredit,
+        boolean hasLinkedQuotes, boolean hasLinkedInvoices) {
+
+    public OrderDetailResponse(UUID id, String orderNumber, UUID customerId,
+            String customerName, String customerRif, UUID createdBy,
+            String createdByName, String status, String notes,
+            BigDecimal subtotal, UUID invoiceId, String invoiceNumber,
+            LocalDateTime cancelledAt, String cancelledReason,
+            LocalDateTime createdAt, LocalDateTime updatedAt,
+            List<OrderLineDetailResponse> lines, BigDecimal creditLimit,
+            BigDecimal availableCredit) {
+        this(id, orderNumber, customerId, customerName, customerRif, createdBy,
+                createdByName, status, notes, subtotal, invoiceId,
+                invoiceNumber, cancelledAt, cancelledReason, createdAt,
+                updatedAt, lines, creditLimit, availableCredit, false, false);
+    }
+
     public record OrderLineDetailResponse(UUID id, UUID productId,
             String productName, String productCode, BigDecimal quantity,
             BigDecimal unitPrice, BigDecimal lineTotal,

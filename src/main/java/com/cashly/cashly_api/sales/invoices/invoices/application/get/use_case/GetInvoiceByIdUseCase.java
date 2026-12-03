@@ -92,37 +92,13 @@ public class GetInvoiceByIdUseCase {
         List<InvoiceDetailResponse.ReturnDetail> returns = returnDetails
                 .findByInvoiceId(id).stream().map(this::toReturnDetail)
                 .toList();
-        List<InvoiceDetailResponse.LinkedDocument> linkedOrders = linkedOrders(
-                invoice);
-        List<InvoiceDetailResponse.LinkedDocument> linkedQuotes = linkedQuotes(
-                invoice);
+        boolean hasLinkedOrders = invoice.getOrderId() != null
+                || !invoice.getOrderIds().isEmpty();
+        boolean hasLinkedQuotes = !invoice.getQuoteIds().isEmpty();
         return InvoiceMapper.toDetailResponse(invoice, enrichmentMap,
                 productStocks, thisInvoiceAllocations, creditApplied,
-                debitApplied, notes, returns, linkedOrders, linkedQuotes);
-    }
-
-    private List<InvoiceDetailResponse.LinkedDocument> linkedOrders(
-            Invoice invoice) {
-        java.util.LinkedHashSet<UUID> ids = new java.util.LinkedHashSet<>(
-                invoice.getOrderIds());
-        if (invoice.getOrderId() != null) {
-            ids.add(invoice.getOrderId());
-        }
-        return ids.stream()
-                .map(id -> orders.findOrder(id))
-                .map(order -> new InvoiceDetailResponse.LinkedDocument(
-                        order.id(), order.number()))
-                .toList();
-    }
-
-    private List<InvoiceDetailResponse.LinkedDocument> linkedQuotes(
-            Invoice invoice) {
-        return invoice.getQuoteIds().stream()
-                .map(id -> quotes.findQuote(id))
-                .flatMap(java.util.Optional::stream)
-                .map(quote -> new InvoiceDetailResponse.LinkedDocument(
-                        quote.id(), quote.number()))
-                .toList();
+                debitApplied, notes, returns, hasLinkedOrders,
+                hasLinkedQuotes);
     }
 
     private InvoiceDetailResponse.NoteInfo toNoteInfo(

@@ -77,6 +77,13 @@ public class JpaQuoteRepositoryAdapter implements QuoteRepository {
 
     @Override
     @Transactional(readOnly = true)
+    public List<Quote> findByOrderId(UUID orderId) {
+        return jpaRepository.findByOrderIdWithLines(orderId).stream()
+                .map(mapper::toDomain).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<Quote> findAll() {
         return jpaRepository.findAllWithLines().stream().map(mapper::toDomain)
                 .toList();

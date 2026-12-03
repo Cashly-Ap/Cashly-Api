@@ -12,5 +12,19 @@ public record QuoteDetailResponse(UUID id, String quoteNumber, UUID customerId,
         BigDecimal subtotal, UUID orderId, String orderNumber, UUID invoiceId,
         String invoiceNumber, Instant cancelledAt, String cancelledReason,
         Instant createdAt, Instant updatedAt,
-        List<QuoteLineDetailResponse> lines) {
+        List<QuoteLineDetailResponse> lines, boolean hasLinkedOrder,
+        boolean hasLinkedInvoice) {
+
+    public QuoteDetailResponse(UUID id, String quoteNumber, UUID customerId,
+            String customerName, String customerRif, UUID createdBy,
+            String createdByName, String status, LocalDate expiryDate,
+            String notes, BigDecimal subtotal, UUID orderId, String orderNumber,
+            UUID invoiceId, String invoiceNumber, Instant cancelledAt,
+            String cancelledReason, Instant createdAt, Instant updatedAt,
+            List<QuoteLineDetailResponse> lines) {
+        this(id, quoteNumber, customerId, customerName, customerRif, createdBy,
+                createdByName, status, expiryDate, notes, subtotal, orderId,
+                orderNumber, invoiceId, invoiceNumber, cancelledAt,
+                cancelledReason, createdAt, updatedAt, lines, false, false);
+    }
 }

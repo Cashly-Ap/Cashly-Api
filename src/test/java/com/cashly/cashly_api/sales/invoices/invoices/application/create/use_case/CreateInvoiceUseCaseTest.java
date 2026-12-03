@@ -136,10 +136,8 @@ class CreateInvoiceUseCaseTest {
                         product.getId(), product.getName(), product.getCode()));
         InvoiceOrderGateway orderGateway = new com.cashly.cashly_api.sales.invoices.invoices.infrastructure.integration.LocalInvoiceOrderGateway(
                 orderRepository);
-        InvoiceQuoteGateway quoteGateway = quoteId -> quoteRepository
-                .findById(quoteId)
-                .map(quote -> new InvoiceQuoteGateway.Quote(quote.getId(),
-                        quote.getCustomerId(), quote.getStatus().name()));
+        InvoiceQuoteGateway quoteGateway = new com.cashly.cashly_api.sales.invoices.invoices.infrastructure.integration.LocalInvoiceQuoteGateway(
+                quoteRepository);
         createInvoiceUseCase = new CreateInvoiceUseCase(invoiceRepository,
                 orderGateway, customers, creditTerms, actors, catalog,
                 new com.cashly.cashly_api.sales.invoices.invoices.infrastructure.integration.LocalInventoryGatewayAdapter(
@@ -216,6 +214,61 @@ class CreateInvoiceUseCaseTest {
         assertNotNull(response);
         verify(invoiceRepository).save(any(Invoice.class));
         verify(activityNotifications).record(org.mockito.ArgumentMatchers.any());
+    }
+
+    @Test
+    void should_MarkAllLinkedOrdersAndQuotes_When_CreatingInvoice() {
+        UUID customerId = UUID.randomUUID();
+        UUID productId = UUID.randomUUID();
+        UUID authenticatedUserId = UUID.randomUUID();
+        UUID order1 = UUID.randomUUID();
+        UUID order2 = UUID.randomUUID();
+        UUID quoteId = UUID.randomUUID();
+
+        var quote = mock(com.cashly.cashly_api.sales.quotes.domain.entity.Quote.class);
+        when(quote.getId()).thenReturn(quoteId);
+        when(quote.getCustomerId()).thenReturn(customerId);
+        when(quote.getStatus()).thenReturn(
+                com.cashly.cashly_api.sales.quotes.domain.valueobjects.QuoteStatus.DRAFT);
+        var quoteNumber = mock(com.cashly.cashly_api.sales.quotes.domain.valueobjects.QuoteNumber.class);
+        when(quoteNumber.value()).thenReturn("QUO-2026-0001");
+        when(quote.getQuoteNumber()).thenReturn(quoteNumber);
+
+        when(orderRepository.findById(OrderId.of(order1)))
+                .thenReturn(Optional.of(buildOrder(order1, customerId)));
+        when(orderRepository.findById(OrderId.of(order2)))
+                .thenReturn(Optional.of(buildOrder(order2, customerId)));
+        when(quoteRepository.findById(quoteId))
+                .thenReturn(Optional.of(quote));
+        when(customerRepository.findById(new CustomerId(customerId)))
+                .thenReturn(Optional.of(buildCustomer(customerId)));
+        when(userRepository.findById(new UserId(authenticatedUserId)))
+                .thenReturn(Optional.of(buildUser(authenticatedUserId)));
+        when(productRepository.findById(productId))
+                .thenReturn(Optional.of(buildProduct(productId)));
+        when(invoiceRepository.getNextSequenceForYear(anyInt())).thenReturn(1);
+        when(invoiceRepository.save(any(Invoice.class)))
+                .thenAnswer(inv -> inv.getArgument(0));
+
+        var line = new CreateInvoiceRequest.InvoiceLineRequest(productId,
+                BigDecimal.ONE, BigDecimal.TEN, List.of());
+        var request = new CreateInvoiceRequest(null, List.of(order1, order2),
+                List.of(quoteId), customerId, null, "CASH", null, null, null,
+                null, null, List.of(line), null);
+
+        InvoiceDetailResponse response = createInvoiceUseCase.execute(request,
+                authenticatedUserId);
+
+        assertNotNull(response);
+        verify(orderRepository).save(argThat(order ->
+                order.getId().value().equals(order1)
+                        && order.getStatus().name().equals("INVOICED")
+                        && order.getInvoiceId() != null));
+        verify(orderRepository).save(argThat(order ->
+                order.getId().value().equals(order2)
+                        && order.getStatus().name().equals("INVOICED")));
+        verify(quote).markConvertedToInvoice(any(), any());
+        verify(quoteRepository).save(quote);
     }
 
     @Test

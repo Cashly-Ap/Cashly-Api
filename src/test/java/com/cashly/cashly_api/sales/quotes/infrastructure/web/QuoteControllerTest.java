@@ -4,6 +4,7 @@ import com.cashly.cashly_api.sales.quotes.application.cancel.request.CancelQuote
 import com.cashly.cashly_api.sales.quotes.application.create.request.CreateQuoteRequest;
 import com.cashly.cashly_api.sales.quotes.application.update.request.UpdateQuoteRequest;
 import com.cashly.cashly_api.sales.quotes.application.dto.response.QuoteDetailResponse;
+import com.cashly.cashly_api.sales.quotes.application.dto.response.QuoteLineDetailResponse;
 import com.cashly.cashly_api.sales.quotes.application.dto.response.QuoteListResponse;
 import com.cashly.cashly_api.sales.quotes.application.cancel.use_case.CancelQuoteUseCase;
 import com.cashly.cashly_api.sales.quotes.application.create.use_case.CreateQuoteUseCase;
@@ -141,6 +142,26 @@ class QuoteControllerTest {
         assertEquals(HttpStatus.OK, result.getStatusCode());
         assertEquals(id, result.getBody().id());
         verify(getQuoteByIdUseCase).execute(id);
+    }
+
+    @Test
+    @DisplayName("should return quote lines")
+    void should_return_quote_lines() {
+        UUID id = UUID.randomUUID();
+        var line = new QuoteLineDetailResponse(UUID.randomUUID(),
+                UUID.randomUUID(), "Product", "PRD-1", BigDecimal.ONE,
+                BigDecimal.TEN, BigDecimal.TEN, List.of(), List.of());
+        QuoteDetailResponse response = new QuoteDetailResponse(id, "2026-0001",
+                UUID.randomUUID(), "Customer", "J-12345678-9",
+                UUID.randomUUID(), "Creator", "DRAFT", LocalDate.now(), null,
+                BigDecimal.TEN, null, null, null, null, null, null,
+                Instant.now(), Instant.now(), List.of(line));
+        when(getQuoteByIdUseCase.execute(id)).thenReturn(response);
+
+        var result = quoteController.getLines(id);
+
+        assertEquals(HttpStatus.OK, result.getStatusCode());
+        assertEquals(List.of(line), result.getBody());
     }
 
     @Test

@@ -1,6 +1,7 @@
 package com.cashly.cashly_api.partners.customers.credit.infrastructure.web;
 
 import com.cashly.cashly_api.partners.customers.credit.application.dto.response.CreditStatusResponse;
+import com.cashly.cashly_api.partners.customers.credit.application.dto.response.CreditStatusSummaryResponse;
 import com.cashly.cashly_api.partners.customers.credit.application.dto.response.OverdueInvoiceResponse;
 import com.cashly.cashly_api.partners.customers.credit.application.status.use_case.GetCustomerCreditStatusUseCase;
 import com.cashly.cashly_api.partners.customers.credit.application.overdue.use_case.GetOverdueInvoicesUseCase;
@@ -27,11 +28,22 @@ public class CustomerCreditController {
 
     @GetMapping("/{customerId}/credit")
     @PreAuthorize("hasAuthority('FINANCE_TREASURY_RECEIVABLES_VIEW_DEBT')")
-    public ResponseEntity<CreditStatusResponse> getCreditStatus(
-            @PathVariable UUID customerId) {
+    public ResponseEntity<?> getCreditStatus(@PathVariable UUID customerId,
+            @RequestParam(required = false) String fields) {
+        if ("summary".equalsIgnoreCase(fields)) {
+            CreditStatusSummaryResponse summary = getCustomerCreditStatusUseCase
+                    .executeSummary(customerId);
+            return ResponseEntity.ok(summary);
+        }
         CreditStatusResponse response = getCustomerCreditStatusUseCase
                 .execute(customerId);
         return ResponseEntity.ok(response);
+    }
+
+    public ResponseEntity<CreditStatusResponse> getCreditStatus(
+            UUID customerId) {
+        return ResponseEntity
+                .ok(getCustomerCreditStatusUseCase.execute(customerId));
     }
 
     @GetMapping("/credit/overdue")

@@ -42,7 +42,9 @@ class DeleteOrderUseCaseUnitTest {
     @BeforeEach
     void setUp() {
         deleteOrderUseCase = new DeleteOrderUseCase(orderRepository,
-                warehouseStockRepository, org.mockito.Mockito.mock(com.cashly.cashly_api.platform.notifications.application.ports.in.ActivityNotificationRecorder.class));
+                warehouseStockRepository,
+                org.mockito.Mockito.mock(com.cashly.cashly_api.sales.orders.application.ports.out.OrderQuoteLinkGateway.class),
+                org.mockito.Mockito.mock(com.cashly.cashly_api.platform.notifications.application.ports.in.ActivityNotificationRecorder.class));
     }
 
     @Test

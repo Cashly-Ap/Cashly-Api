@@ -5,6 +5,7 @@ import com.cashly.cashly_api.platform.notifications.application.ports.in.Activit
 import com.cashly.cashly_api.platform.notifications.application.ports.in.ActivityNotificationRecorder;
 
 import com.cashly.cashly_api.sales.orders.application.ports.out.OrderInventoryGateway;
+import com.cashly.cashly_api.sales.orders.application.ports.out.OrderQuoteLinkGateway;
 import com.cashly.cashly_api.sales.orders.application.cancel.request.CancelOrderRequest;
 import com.cashly.cashly_api.sales.orders.application.dto.response.OrderDetailResponse;
 import com.cashly.cashly_api.sales.orders.application.mappers.OrderMapper;
@@ -22,17 +23,19 @@ public class CancelOrderUseCase {
 
     private final OrderRepository orderRepository;
     private final OrderInventoryGateway inventory;
+    private final OrderQuoteLinkGateway quoteLinks;
 
     private final ActivityNotificationRecorder activityNotifications;
 
     public CancelOrderUseCase(OrderRepository orderRepository,
-            OrderInventoryGateway inventory,
+            OrderInventoryGateway inventory, OrderQuoteLinkGateway quoteLinks,
             ActivityNotificationRecorder activityNotifications) {
         this.activityNotifications = activityNotifications != null
                 ? activityNotifications
                 : ActivityNotificationRecorder.NONE;
         this.orderRepository = orderRepository;
         this.inventory = inventory;
+        this.quoteLinks = quoteLinks;
     }
 
     @Transactional
@@ -46,6 +49,7 @@ public class CancelOrderUseCase {
         revertStockAllocations(order, previousStatus);
 
         Order saved = orderRepository.save(order);
+        quoteLinks.revertQuotes(saved.getId().value());
         activityNotifications.record(ActivityEvent.of("SALES_ORDERS",
                 "CANCEL", "ORDER", saved.getId().value(),
                 saved.getOrderNumber().value(), null));

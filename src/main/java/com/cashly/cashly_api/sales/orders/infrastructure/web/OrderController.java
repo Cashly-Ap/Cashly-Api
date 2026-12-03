@@ -6,7 +6,9 @@ import com.cashly.cashly_api.sales.orders.application.create.request.CreateOrder
 import com.cashly.cashly_api.sales.orders.application.update.request.UpdateOrderRequest;
 import com.cashly.cashly_api.sales.orders.application.convert_to_invoice.response.ConvertToInvoiceResponse;
 import com.cashly.cashly_api.sales.orders.application.dto.response.OrderDetailResponse;
+import com.cashly.cashly_api.sales.orders.application.dto.response.LinkedDocumentResponse;
 import com.cashly.cashly_api.sales.orders.application.dto.response.OrderListResponse;
+import com.cashly.cashly_api.sales.orders.application.ports.out.OrderLinkedDocumentsQuery;
 import com.cashly.cashly_api.sales.orders.application.cancel.use_case.CancelOrderUseCase;
 import com.cashly.cashly_api.sales.orders.application.confirm.use_case.ConfirmOrderUseCase;
 import com.cashly.cashly_api.sales.orders.application.convert_to_invoice.use_case.ConvertToInvoiceUseCase;
@@ -41,6 +43,7 @@ public class OrderController {
     private final CancelOrderUseCase cancelOrderUseCase;
     private final ConvertToInvoiceUseCase convertToInvoiceUseCase;
     private final DeleteOrderUseCase deleteOrderUseCase;
+    private final OrderLinkedDocumentsQuery linkedDocuments;
 
     public OrderController(CreateOrderUseCase createOrderUseCase,
             GetOrderByIdUseCase getOrderByIdUseCase,
@@ -49,7 +52,8 @@ public class OrderController {
             ConfirmOrderUseCase confirmOrderUseCase,
             CancelOrderUseCase cancelOrderUseCase,
             ConvertToInvoiceUseCase convertToInvoiceUseCase,
-            DeleteOrderUseCase deleteOrderUseCase) {
+            DeleteOrderUseCase deleteOrderUseCase,
+            OrderLinkedDocumentsQuery linkedDocuments) {
         this.createOrderUseCase = createOrderUseCase;
         this.getOrderByIdUseCase = getOrderByIdUseCase;
         this.getOrdersUseCase = getOrdersUseCase;
@@ -58,6 +62,7 @@ public class OrderController {
         this.cancelOrderUseCase = cancelOrderUseCase;
         this.convertToInvoiceUseCase = convertToInvoiceUseCase;
         this.deleteOrderUseCase = deleteOrderUseCase;
+        this.linkedDocuments = linkedDocuments;
     }
 
     @PostMapping
@@ -120,6 +125,28 @@ public class OrderController {
                     "Only CONFIRMED orders can be used to create invoices");
         }
         return ResponseEntity.ok(order.lines());
+    }
+
+    @GetMapping("/{id}/linked-quotes")
+    @PreAuthorize("hasAuthority('SALES_ORDERS_VIEW_DETAIL')")
+    public ResponseEntity<PageResponse<LinkedDocumentResponse>> linkedQuotes(
+            @PathVariable UUID id,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size,
+            @RequestParam(defaultValue = "createdAt,desc") String sort) {
+        return ResponseEntity.ok(linkedDocuments.findLinkedQuotes(id, page,
+                normalizeSize(size), sort));
+    }
+
+    @GetMapping("/{id}/linked-invoices")
+    @PreAuthorize("hasAuthority('SALES_ORDERS_VIEW_DETAIL')")
+    public ResponseEntity<PageResponse<LinkedDocumentResponse>> linkedInvoices(
+            @PathVariable UUID id,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size,
+            @RequestParam(defaultValue = "createdAt,desc") String sort) {
+        return ResponseEntity.ok(linkedDocuments.findLinkedInvoices(id, page,
+                normalizeSize(size), sort));
     }
 
     @PutMapping("/{id}")

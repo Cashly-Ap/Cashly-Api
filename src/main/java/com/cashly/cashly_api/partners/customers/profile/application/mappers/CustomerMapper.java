@@ -18,7 +18,8 @@ public class CustomerMapper {
                 customer.getCode().getValue(), customer.getAlias().getValue(),
                 customer.getLegalName().getValue(),
                 customer.getRif().getValue(), customer.getType().name(),
-                customer.isActive(), customer.getPaymentType(), deletable);
+                customer.isActive(), customer.getPaymentType(),
+                customer.getCreditDays().getValue(), deletable);
     }
 
     public CustomerDetailResponse toDetailResponse(Customer customer,

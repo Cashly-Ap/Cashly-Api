@@ -28,7 +28,8 @@ public class OrderMapper {
             Map<UUID, List<StockAvailabilityGateway.WarehouseStockInfo>> productStocks,
             Map<WarehouseProductKey, BigDecimal> thisOrderAllocations,
             java.math.BigDecimal creditLimit,
-            java.math.BigDecimal availableCredit) {
+            java.math.BigDecimal availableCredit, boolean hasLinkedQuotes,
+            boolean hasLinkedInvoices) {
         List<OrderDetailResponse.OrderLineDetailResponse> lineResponses = order
                 .getLines().stream().map(line -> toLineDetailResponse(line,
                         enrichmentMap, productStocks, thisOrderAllocations))
@@ -42,13 +43,25 @@ public class OrderMapper {
                 order.getInvoiceId(), order.getInvoiceNumber(),
                 order.getCancelledAt(), order.getCancelledReason(),
                 order.getCreatedAt(), order.getUpdatedAt(), lineResponses,
-                creditLimit, availableCredit);
+                creditLimit, availableCredit, hasLinkedQuotes,
+                hasLinkedInvoices);
     }
 
     public static OrderDetailResponse toDetailResponse(Order order,
             Map<WarehouseProductKey, WarehouseEnrichment> enrichmentMap,
             Map<UUID, List<StockAvailabilityGateway.WarehouseStockInfo>> productStocks) {
         return toDetailResponse(order, enrichmentMap, productStocks, Map.of());
+    }
+
+    public static OrderDetailResponse toDetailResponse(Order order,
+            Map<WarehouseProductKey, WarehouseEnrichment> enrichmentMap,
+            Map<UUID, List<StockAvailabilityGateway.WarehouseStockInfo>> productStocks,
+            Map<WarehouseProductKey, BigDecimal> thisOrderAllocations,
+            java.math.BigDecimal creditLimit,
+            java.math.BigDecimal availableCredit) {
+        return toDetailResponse(order, enrichmentMap, productStocks,
+                thisOrderAllocations, creditLimit, availableCredit, false,
+                false);
     }
 
     public static OrderDetailResponse toDetailResponse(Order order,

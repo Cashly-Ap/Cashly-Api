@@ -8,6 +8,7 @@ import com.cashly.cashly_api.sales.orders.application.update.request.UpdateOrder
 import com.cashly.cashly_api.sales.orders.application.dto.response.OrderDetailResponse;
 import com.cashly.cashly_api.sales.orders.application.ports.out.OrderInventoryGateway;
 import com.cashly.cashly_api.sales.orders.application.ports.out.OrderProductCatalogGateway;
+import com.cashly.cashly_api.sales.orders.application.ports.out.OrderQuoteLinkGateway;
 import com.cashly.cashly_api.sales.orders.application.mappers.OrderMapper;
 import com.cashly.cashly_api.sales.orders.domain.entity.Order;
 import com.cashly.cashly_api.sales.orders.domain.entity.OrderLine;
@@ -28,12 +29,14 @@ public class UpdateOrderUseCase {
     private final OrderRepository orderRepository;
     private final OrderProductCatalogGateway products;
     private final OrderInventoryGateway inventory;
+    private final OrderQuoteLinkGateway quoteLinks;
 
     private final ActivityNotificationRecorder activityNotifications;
 
     public UpdateOrderUseCase(OrderRepository orderRepository,
             OrderProductCatalogGateway products,
             OrderInventoryGateway inventory,
+            OrderQuoteLinkGateway quoteLinks,
             ActivityNotificationRecorder activityNotifications) {
         this.activityNotifications = activityNotifications != null
                 ? activityNotifications
@@ -41,6 +44,7 @@ public class UpdateOrderUseCase {
         this.orderRepository = orderRepository;
         this.products = products;
         this.inventory = inventory;
+        this.quoteLinks = quoteLinks;
     }
 
     @Transactional
@@ -71,6 +75,11 @@ public class UpdateOrderUseCase {
         order.update(request.notes(), lines);
 
         Order saved = orderRepository.save(order);
+        if (request.quoteIds() != null) {
+            quoteLinks.replaceQuotes(saved.getId().value(),
+                    saved.getOrderNumber().value(), saved.getCustomerId(),
+                    request.quoteIds());
+        }
         activityNotifications.record(ActivityEvent.of("SALES_ORDERS",
                 "EDIT", "ORDER", saved.getId().value(),
                 saved.getOrderNumber().value(), null));

@@ -15,7 +15,15 @@ public record CreateOrderRequest(
 
         @Size(max = 1000, message = "Notes must be at most 1000 characters") String notes,
 
-        @NotEmpty(message = "At least one order line is required") @Valid List<OrderLineRequest> lines) {
+        @NotEmpty(message = "At least one order line is required") @Valid List<OrderLineRequest> lines,
+
+        List<UUID> quoteIds) {
+
+    public CreateOrderRequest(UUID customerId, String notes,
+            List<OrderLineRequest> lines) {
+        this(customerId, notes, lines, List.of());
+    }
+
     public record OrderLineRequest(
             @NotNull(message = "Product is required") UUID productId,
 

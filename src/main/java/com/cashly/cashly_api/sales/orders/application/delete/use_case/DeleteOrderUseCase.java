@@ -6,6 +6,7 @@ import com.cashly.cashly_api.platform.notifications.application.ports.in.Activit
 
 import com.cashly.cashly_api.sales.orders.domain.entity.Order;
 import com.cashly.cashly_api.sales.orders.application.ports.out.OrderInventoryGateway;
+import com.cashly.cashly_api.sales.orders.application.ports.out.OrderQuoteLinkGateway;
 import com.cashly.cashly_api.sales.orders.domain.exceptions.OrderNotFoundException;
 import com.cashly.cashly_api.sales.orders.domain.repository.OrderRepository;
 import com.cashly.cashly_api.sales.orders.domain.valueobjects.OrderId;
@@ -18,17 +19,19 @@ public class DeleteOrderUseCase {
 
     private final OrderRepository orderRepository;
     private final OrderInventoryGateway inventory;
+    private final OrderQuoteLinkGateway quoteLinks;
 
     private final ActivityNotificationRecorder activityNotifications;
 
     public DeleteOrderUseCase(OrderRepository orderRepository,
-            OrderInventoryGateway inventory,
+            OrderInventoryGateway inventory, OrderQuoteLinkGateway quoteLinks,
             ActivityNotificationRecorder activityNotifications) {
         this.activityNotifications = activityNotifications != null
                 ? activityNotifications
                 : ActivityNotificationRecorder.NONE;
         this.orderRepository = orderRepository;
         this.inventory = inventory;
+        this.quoteLinks = quoteLinks;
     }
 
     @Transactional
@@ -38,6 +41,7 @@ public class DeleteOrderUseCase {
                 .orElseThrow(() -> new OrderNotFoundException(id));
 
         order.delete();
+        quoteLinks.revertQuotes(order.getId().value());
         revertStockAllocations(order);
 
         activityNotifications.record(ActivityEvent.of("SALES_ORDERS",

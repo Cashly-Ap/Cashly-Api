@@ -149,6 +149,34 @@ class OrderControllerTest {
     }
 
     @Test
+    @DisplayName("should return confirmed order lines")
+    void should_return_confirmed_order_lines() {
+        UUID id = UUID.randomUUID();
+        var line = mock(OrderDetailResponse.OrderLineDetailResponse.class);
+        OrderDetailResponse response = mock(OrderDetailResponse.class);
+        when(response.status()).thenReturn("CONFIRMED");
+        when(response.lines()).thenReturn(List.of(line));
+        when(getOrderByIdUseCase.execute(id)).thenReturn(response);
+
+        var result = orderController.getLines(id);
+
+        assertEquals(HttpStatus.OK, result.getStatusCode());
+        assertEquals(List.of(line), result.getBody());
+    }
+
+    @Test
+    @DisplayName("should reject lines for non-confirmed order")
+    void should_reject_lines_for_non_confirmed_order() {
+        UUID id = UUID.randomUUID();
+        OrderDetailResponse response = mock(OrderDetailResponse.class);
+        when(response.status()).thenReturn("DRAFT");
+        when(getOrderByIdUseCase.execute(id)).thenReturn(response);
+
+        assertThrows(IllegalStateException.class,
+                () -> orderController.getLines(id));
+    }
+
+    @Test
     @DisplayName("should update order and return 200")
     void should_update_order_and_return_200() {
         UUID id = UUID.randomUUID();

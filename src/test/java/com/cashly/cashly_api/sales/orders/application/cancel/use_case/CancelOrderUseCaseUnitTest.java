@@ -40,7 +40,9 @@ class CancelOrderUseCaseUnitTest {
 
     @BeforeEach
     void setUp() {
-        useCase = new CancelOrderUseCase(orders, inventory, activityNotifications);
+        useCase = new CancelOrderUseCase(orders, inventory,
+                org.mockito.Mockito.mock(com.cashly.cashly_api.sales.orders.application.ports.out.OrderQuoteLinkGateway.class),
+                activityNotifications);
     }
 
     @Test

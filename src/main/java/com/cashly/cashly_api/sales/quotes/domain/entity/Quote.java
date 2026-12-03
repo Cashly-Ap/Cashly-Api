@@ -137,11 +137,33 @@ public class Quote {
         touch();
     }
 
+    public void revertFromOrder() {
+        if (this.status != QuoteStatus.CONVERTED_TO_ORDER) {
+            throw new QuoteStateException(
+                    "Only quotes converted to order can be reverted");
+        }
+        this.status = QuoteStatus.DRAFT;
+        this.orderId = null;
+        this.orderNumber = null;
+        touch();
+    }
+
     public void markConvertedToInvoice(UUID invoiceId, String invoiceNumber) {
         assertCanTransition(QuoteStatus.CONVERTED_TO_INVOICE);
         this.status = QuoteStatus.CONVERTED_TO_INVOICE;
         this.invoiceId = invoiceId;
         this.invoiceNumber = invoiceNumber;
+        touch();
+    }
+
+    public void revertFromInvoiced() {
+        if (this.status != QuoteStatus.CONVERTED_TO_INVOICE) {
+            throw new QuoteStateException(
+                    "Only quotes converted to invoice can be reverted");
+        }
+        this.status = QuoteStatus.DRAFT;
+        this.invoiceId = null;
+        this.invoiceNumber = null;
         touch();
     }
 

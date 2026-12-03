@@ -79,6 +79,14 @@ public class JpaWarehouseRepository implements WarehouseRepository {
     }
 
     @Override
+    public java.util.List<WarehouseOption> findOptions(Boolean active) {
+        return springDataRepository.findOptions(active).stream()
+                .map(option -> new WarehouseOption(option.getId(),
+                        option.getName()))
+                .toList();
+    }
+
+    @Override
     public boolean hasActiveStock(UUID id) {
         return !findIdsWithActiveStock(Set.of(id)).isEmpty();
     }

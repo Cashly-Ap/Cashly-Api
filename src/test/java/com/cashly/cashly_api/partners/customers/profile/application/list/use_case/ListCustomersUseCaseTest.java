@@ -48,7 +48,7 @@ class ListCustomersUseCaseTest {
         Customer customer = CustomerTestHelper.buildCustomer(id);
         CustomerListResponse listResponse = new CustomerListResponse(
                 id.toString(), 1001L, "Test", "Test Corp", "J-12345678-9",
-                "BUSINESS", true, PaymentType.CASH, false);
+                "BUSINESS", true, PaymentType.CASH, 30, false);
 
         PageResponse<Customer> page = new PageResponse<>(List.of(customer), 1L,
                 1, 10, 0, true, true, false);

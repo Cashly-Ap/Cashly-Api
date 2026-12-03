@@ -51,7 +51,9 @@ class GetInvoiceByIdUseCaseUnitTest {
     @BeforeEach
     void setUp() {
         getInvoiceByIdUseCase = new GetInvoiceByIdUseCase(invoiceRepository,
-                stockEnrichmentService, noteDetails, returnDetails);
+                stockEnrichmentService, noteDetails, returnDetails,
+                mock(com.cashly.cashly_api.sales.invoices.invoices.application.ports.out.InvoiceOrderGateway.class),
+                mock(com.cashly.cashly_api.sales.invoices.invoices.application.ports.out.InvoiceQuoteGateway.class));
         lenient().when(noteDetails.findCreditNotes(any()))
                 .thenReturn(List.of());
         lenient().when(noteDetails.findDebitNotes(any())).thenReturn(List.of());

@@ -7,6 +7,7 @@ import com.cashly.cashly_api.sales.orders.domain.entity.OrderLine;
 import com.cashly.cashly_api.sales.orders.domain.exceptions.OrderNotFoundException;
 import com.cashly.cashly_api.sales.orders.domain.repository.OrderRepository;
 import com.cashly.cashly_api.sales.orders.domain.valueobjects.OrderId;
+import com.cashly.cashly_api.sales.orders.application.ports.out.OrderLinkedDocumentsQuery;
 import com.cashly.cashly_api.sales.orders.application.ports.out.StockAvailabilityGateway;
 import com.cashly.cashly_api.sales.orders.application.ports.out.CustomerCreditGateway;
 
@@ -21,13 +22,16 @@ public class GetOrderByIdUseCase {
     private final OrderRepository orderRepository;
     private final StockAvailabilityGateway stockEnrichmentService;
     private final CustomerCreditGateway creditGuard;
+    private final OrderLinkedDocumentsQuery linkedDocuments;
 
     public GetOrderByIdUseCase(OrderRepository orderRepository,
             StockAvailabilityGateway stockEnrichmentService,
-            CustomerCreditGateway creditGuard) {
+            CustomerCreditGateway creditGuard,
+            OrderLinkedDocumentsQuery linkedDocuments) {
         this.orderRepository = orderRepository;
         this.stockEnrichmentService = stockEnrichmentService;
         this.creditGuard = creditGuard;
+        this.linkedDocuments = linkedDocuments;
     }
 
     public OrderDetailResponse execute(UUID id) {
@@ -77,6 +81,8 @@ public class GetOrderByIdUseCase {
                 .getAllStockByProducts(order.getCustomerId(), productIds);
 
         return OrderMapper.toDetailResponse(order, enrichmentMap, productStocks,
-                thisOrderAllocations, creditLimit, availableCredit);
+                thisOrderAllocations, creditLimit, availableCredit,
+                linkedDocuments.hasLinkedQuotes(id),
+                linkedDocuments.hasLinkedInvoices(id));
     }
 }

@@ -9,10 +9,12 @@ import com.cashly.cashly_api.sales.invoices.invoices.domain.exceptions.InvoiceNo
 import com.cashly.cashly_api.sales.invoices.invoices.domain.repository.InvoiceRepository;
 import com.cashly.cashly_api.sales.invoices.invoices.domain.valueobjects.InvoiceId;
 import com.cashly.cashly_api.sales.invoices.invoices.application.ports.out.InvoiceOrderGateway;
+import com.cashly.cashly_api.sales.invoices.invoices.application.ports.out.InvoiceQuoteGateway;
 import com.cashly.cashly_api.sales.invoices.invoices.application.ports.out.InventoryGateway;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
+import java.util.LinkedHashSet;
 import java.util.UUID;
 import com.cashly.cashly_api.platform.audit.application.ports.in.Audited;
 
@@ -21,18 +23,21 @@ public class DeleteInvoiceUseCase {
 
     private final InvoiceRepository invoiceRepository;
     private final InvoiceOrderGateway orders;
+    private final InvoiceQuoteGateway quotes;
     private final InventoryGateway inventoryGateway;
 
     private final ActivityNotificationRecorder activityNotifications;
 
     public DeleteInvoiceUseCase(InvoiceRepository invoiceRepository,
-            InvoiceOrderGateway orders, InventoryGateway inventoryGateway,
+            InvoiceOrderGateway orders, InvoiceQuoteGateway quotes,
+            InventoryGateway inventoryGateway,
             ActivityNotificationRecorder activityNotifications) {
         this.activityNotifications = activityNotifications != null
                 ? activityNotifications
                 : ActivityNotificationRecorder.NONE;
         this.invoiceRepository = invoiceRepository;
         this.orders = orders;
+        this.quotes = quotes;
         this.inventoryGateway = inventoryGateway;
     }
 
@@ -43,7 +48,7 @@ public class DeleteInvoiceUseCase {
                 .orElseThrow(() -> new InvoiceNotFoundException(id));
 
         invoice.delete();
-        revertLinkedOrder(invoice);
+        revertLinkedDocuments(invoice);
         revertStockAllocations(invoice);
 
         activityNotifications.record(ActivityEvent.of("SALES_INVOICES_INVOICES",
@@ -52,9 +57,17 @@ public class DeleteInvoiceUseCase {
         invoiceRepository.deleteById(InvoiceId.of(id));
     }
 
-    private void revertLinkedOrder(Invoice invoice) {
+    private void revertLinkedDocuments(Invoice invoice) {
+        LinkedHashSet<UUID> orderIds = new LinkedHashSet<>(
+                invoice.getOrderIds());
         if (invoice.getOrderId() != null) {
-            orders.revertInvoiceLink(invoice.getOrderId());
+            orderIds.add(invoice.getOrderId());
+        }
+        for (UUID orderId : orderIds) {
+            orders.revertInvoiceLink(orderId);
+        }
+        for (UUID quoteId : invoice.getQuoteIds()) {
+            quotes.revertInvoiceLink(quoteId);
         }
     }
 

@@ -1,6 +1,7 @@
 package com.cashly.cashly_api.partners.customers.credit.application.status.use_case;
 
 import com.cashly.cashly_api.partners.customers.credit.application.dto.response.CreditStatusResponse;
+import com.cashly.cashly_api.partners.customers.credit.application.dto.response.CreditStatusSummaryResponse;
 import com.cashly.cashly_api.partners.customers.credit.application.ports.out.CreditValidationGateway;
 import jakarta.transaction.Transactional;
 
@@ -18,5 +19,15 @@ public class GetCustomerCreditStatusUseCase {
     @Transactional
     public CreditStatusResponse execute(UUID customerId) {
         return creditValidationGateway.getCreditStatus(customerId);
+    }
+
+    @Transactional
+    public CreditStatusSummaryResponse executeSummary(UUID customerId) {
+        CreditStatusResponse status = creditValidationGateway
+                .getCreditStatus(customerId);
+        return new CreditStatusSummaryResponse(status.customerId(),
+                status.creditLimit(), status.customerBalance(),
+                status.availableCredit(), status.hasOverdue(),
+                status.canCreateCreditInvoice());
     }
 }

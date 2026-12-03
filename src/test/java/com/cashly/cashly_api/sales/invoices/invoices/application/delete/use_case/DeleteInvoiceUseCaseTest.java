@@ -54,6 +54,7 @@ class DeleteInvoiceUseCaseTest {
         deleteInvoiceUseCase = new DeleteInvoiceUseCase(invoiceRepository,
                 new com.cashly.cashly_api.sales.invoices.invoices.infrastructure.integration.LocalInvoiceOrderGateway(
                         orderRepository),
+                mock(com.cashly.cashly_api.sales.invoices.invoices.application.ports.out.InvoiceQuoteGateway.class),
                 new com.cashly.cashly_api.sales.invoices.invoices.infrastructure.integration.LocalInventoryGatewayAdapter(
                         new com.cashly.cashly_api.inventory.warehouses.stock.application.invoices.services.InvoiceInventoryService(
                                 warehouseStockRepository,
@@ -149,6 +150,34 @@ class DeleteInvoiceUseCaseTest {
         deleteInvoiceUseCase.execute(id);
 
         verify(warehouseStockRepository).save(stock);
+    }
+
+    @Test
+    void should_RevertEveryLinkedOrderAndQuote_When_InvoiceHasMultipleSources() {
+        UUID id = UUID.randomUUID();
+        UUID order1 = UUID.randomUUID();
+        UUID order2 = UUID.randomUUID();
+        UUID quote1 = UUID.randomUUID();
+        Invoice invoice = Invoice.reconstitute(InvoiceId.of(id),
+                InvoiceNumber.of(2026, 1), UUID.randomUUID(), "Customer",
+                "J-12345678-9", UUID.randomUUID(), "User", null, null,
+                List.of(order1, order2), List.of(quote1), InvoiceStatus.DRAFT,
+                PaymentType.CASH, null, BigDecimal.ZERO, null, null, null,
+                List.of(), LocalDateTime.now(), LocalDateTime.now());
+        var orderGateway = mock(com.cashly.cashly_api.sales.invoices.invoices.application.ports.out.InvoiceOrderGateway.class);
+        var quoteGateway = mock(com.cashly.cashly_api.sales.invoices.invoices.application.ports.out.InvoiceQuoteGateway.class);
+        var useCase = new DeleteInvoiceUseCase(invoiceRepository, orderGateway,
+                quoteGateway, mock(com.cashly.cashly_api.sales.invoices.invoices.application.ports.out.InventoryGateway.class),
+                mock(com.cashly.cashly_api.platform.notifications.application.ports.in.ActivityNotificationRecorder.class));
+
+        when(invoiceRepository.findById(InvoiceId.of(id)))
+                .thenReturn(Optional.of(invoice));
+
+        useCase.execute(id);
+
+        verify(orderGateway).revertInvoiceLink(order1);
+        verify(orderGateway).revertInvoiceLink(order2);
+        verify(quoteGateway).revertInvoiceLink(quote1);
     }
 
     private Invoice buildInvoice(UUID id, InvoiceStatus status, UUID orderId) {

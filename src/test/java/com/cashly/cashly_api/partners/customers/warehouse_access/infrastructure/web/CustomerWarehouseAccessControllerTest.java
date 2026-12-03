@@ -42,7 +42,7 @@ class CustomerWarehouseAccessControllerTest {
         UUID customerId = UUID.randomUUID();
         List<CustomerWarehouseAccessResponse> responses = List
                 .of(new CustomerWarehouseAccessResponse(UUID.randomUUID(),
-                        customerId, UUID.randomUUID(), "Main Warehouse"));
+                        "Main Warehouse"));
 
         when(listCustomerWarehousesUseCase.execute(customerId))
                 .thenReturn(responses);
@@ -78,8 +78,8 @@ class CustomerWarehouseAccessControllerTest {
         UUID warehouseId = UUID.randomUUID();
         UUID grantedBy = UUID.randomUUID();
 
-        CustomerWarehouseAccessResponse response = new CustomerWarehouseAccessResponse(
-                UUID.randomUUID(), customerId, warehouseId, "Main Warehouse");
+        CustomerWarehouseAccessResponse response = new CustomerWarehouseAccessResponse(warehouseId,
+                "Main Warehouse");
 
         Authentication authentication = mock(Authentication.class);
         when(authentication.getName()).thenReturn(grantedBy.toString());
@@ -91,7 +91,6 @@ class CustomerWarehouseAccessControllerTest {
                 .grantAccess(customerId, warehouseId, authentication);
 
         assertEquals(HttpStatus.CREATED, result.getStatusCode());
-        assertEquals(customerId, result.getBody().customerId());
         assertEquals(warehouseId, result.getBody().warehouseId());
         verify(grantWarehouseAccessUseCase).execute(customerId, warehouseId,
                 grantedBy);

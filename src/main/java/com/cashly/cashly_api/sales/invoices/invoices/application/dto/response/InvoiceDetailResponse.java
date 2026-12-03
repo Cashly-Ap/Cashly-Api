@@ -16,7 +16,7 @@ public record InvoiceDetailResponse(UUID id, String invoiceNumber,
         LocalDateTime updatedAt, LocalDate issueDate, LocalDate dueDate,
         List<InvoiceLineDetailResponse> lines, BigDecimal returnedTotal,
         String returnStatus, List<ReturnDetail> returns,
-        List<LinkedDocument> linkedOrders, List<LinkedDocument> linkedQuotes) {
+        boolean hasLinkedOrders, boolean hasLinkedQuotes) {
     public InvoiceDetailResponse(UUID id, String invoiceNumber, UUID customerId,
             String customerName, String customerRif, UUID createdBy,
             String createdByName, UUID orderId, String orderNumber,
@@ -34,10 +34,7 @@ public record InvoiceDetailResponse(UUID id, String invoiceNumber,
                 createdAt, updatedAt,
                 createdAt != null ? createdAt.toLocalDate() : null,
                 createdAt != null ? createdAt.toLocalDate() : null, lines,
-                returnedTotal, returnStatus, returns, List.of(), List.of());
-    }
-
-    public record LinkedDocument(UUID id, String number) {
+                returnedTotal, returnStatus, returns, false, false);
     }
 
     public record NoteInfo(UUID id, String noteNumber, String type,

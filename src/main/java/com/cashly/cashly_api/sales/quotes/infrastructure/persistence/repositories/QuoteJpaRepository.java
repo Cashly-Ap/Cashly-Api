@@ -48,6 +48,9 @@ public interface QuoteJpaRepository
     @Query("SELECT DISTINCT q FROM QuoteJpaEntity q LEFT JOIN FETCH q.lines l LEFT JOIN FETCH l.categorySnapshot")
     List<QuoteJpaEntity> findAllWithLines();
 
+    @Query("SELECT DISTINCT q FROM QuoteJpaEntity q LEFT JOIN FETCH q.lines l LEFT JOIN FETCH l.categorySnapshot WHERE q.orderId = :orderId")
+    List<QuoteJpaEntity> findByOrderIdWithLines(@Param("orderId") UUID orderId);
+
     @Query("SELECT COALESCE(MAX(q.nextValue), 1) FROM QuoteNumberSequenceJpaEntity q WHERE q.year = :year")
     int findNextSequenceValueForYear(@Param("year") int year);
 

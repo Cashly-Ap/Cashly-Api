@@ -6,6 +6,7 @@ import java.util.UUID;
 
 public interface InvoiceOrderGateway {
     Order findOrder(UUID orderId);
+    void markAsInvoiced(UUID orderId, UUID invoiceId, String invoiceNumber);
     void revertInvoiceLink(UUID orderId);
 
     record Order(UUID id, String number, UUID customerId, String customerName,

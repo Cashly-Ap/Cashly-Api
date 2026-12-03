@@ -14,7 +14,7 @@ class OrderWarehouseReassignmentRemovalTest {
     void should_not_expose_standalone_warehouse_reassignment()
             throws Exception {
         var mvc = MockMvcBuilders.standaloneSetup(new OrderController(null,
-                null, null, null, null, null, null, null)).build();
+                null, null, null, null, null, null, null, null)).build();
 
         mvc.perform(put("/api/orders/" + UUID.randomUUID() + "/allocations")
                 .contentType(MediaType.APPLICATION_JSON)

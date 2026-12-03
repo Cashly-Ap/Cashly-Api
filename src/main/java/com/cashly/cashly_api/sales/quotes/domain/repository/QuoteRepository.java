@@ -12,6 +12,7 @@ import java.util.UUID;
 public interface QuoteRepository {
     Quote save(Quote quote);
     Optional<Quote> findById(UUID id);
+    List<Quote> findByOrderId(UUID orderId);
     List<Quote> findAll();
     List<Quote> findAllWithFilters(LocalDate dateFrom, LocalDate dateTo,
             UUID customerId, java.util.Collection<String> statuses,

@@ -50,7 +50,9 @@ class UpdateOrderUseCaseUnitTest {
     @BeforeEach
     void setUp() {
         updateOrderUseCase = new UpdateOrderUseCase(orderRepository,
-                productRepository, warehouseStockRepository, org.mockito.Mockito.mock(com.cashly.cashly_api.platform.notifications.application.ports.in.ActivityNotificationRecorder.class));
+                productRepository, warehouseStockRepository,
+                org.mockito.Mockito.mock(com.cashly.cashly_api.sales.orders.application.ports.out.OrderQuoteLinkGateway.class),
+                org.mockito.Mockito.mock(com.cashly.cashly_api.platform.notifications.application.ports.in.ActivityNotificationRecorder.class));
     }
 
     @Test

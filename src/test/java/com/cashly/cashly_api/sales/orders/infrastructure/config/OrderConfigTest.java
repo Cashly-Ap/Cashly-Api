@@ -43,19 +43,26 @@ class OrderConfigTest {
         OrderConfig config = new OrderConfig();
 
         assertNotNull(config.createOrderUseCase(orders, customers, products,
-                actors, inventory, activityNotifications));
+                actors, inventory,
+                org.mockito.Mockito.mock(com.cashly.cashly_api.sales.orders.application.ports.out.OrderQuoteLinkGateway.class),
+                activityNotifications));
         assertNotNull(
-                config.getOrderByIdUseCase(orders, stockAvailability, credit));
+                config.getOrderByIdUseCase(orders, stockAvailability, credit,
+                        org.mockito.Mockito.mock(com.cashly.cashly_api.sales.orders.application.ports.out.OrderLinkedDocumentsQuery.class)));
         assertNotNull(config.getOrdersUseCase(orders, products));
         assertNotNull(config.updateOrderUseCase(orders, products, inventory,
+                org.mockito.Mockito.mock(com.cashly.cashly_api.sales.orders.application.ports.out.OrderQuoteLinkGateway.class),
                 activityNotifications));
         assertNotNull(
                 config.confirmOrderUseCase(orders, inventory, activityNotifications));
         assertNotNull(
-                config.cancelOrderUseCase(orders, inventory, activityNotifications));
+                config.cancelOrderUseCase(orders, inventory,
+                        org.mockito.Mockito.mock(com.cashly.cashly_api.sales.orders.application.ports.out.OrderQuoteLinkGateway.class),
+                        activityNotifications));
         assertNotNull(config.convertToInvoiceUseCase(orders, invoices,
                 activityNotifications));
         assertNotNull(config.deleteOrderUseCase(orders, inventory,
+                org.mockito.Mockito.mock(com.cashly.cashly_api.sales.orders.application.ports.out.OrderQuoteLinkGateway.class),
                 activityNotifications));
         assertNotNull(config.getProductsForOrderUseCase(customers, products));
     }

@@ -4,5 +4,5 @@ import com.cashly.cashly_api.partners.customers.profile.domain.valueobjects.Paym
 
 public record CustomerListResponse(String id, Long code, String alias,
         String legalName, String rif, String type, boolean active,
-        PaymentType paymentType, boolean deletable) {
+        PaymentType paymentType, int creditDays, boolean deletable) {
 }

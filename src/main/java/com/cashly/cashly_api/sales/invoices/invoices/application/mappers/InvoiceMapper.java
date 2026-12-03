@@ -30,7 +30,7 @@ public class InvoiceMapper {
             Map<WarehouseProductKey, BigDecimal> thisInvoiceAllocations) {
         return toDetailResponse(invoice, enrichmentMap, productStocks,
                 thisInvoiceAllocations, BigDecimal.ZERO, BigDecimal.ZERO,
-                List.of(), List.of(), List.of(), List.of());
+                List.of(), List.of(), false, false);
     }
 
     public static InvoiceDetailResponse toDetailResponse(Invoice invoice,
@@ -40,8 +40,7 @@ public class InvoiceMapper {
             BigDecimal creditApplied, BigDecimal debitApplied,
             List<InvoiceDetailResponse.NoteInfo> notes,
             List<InvoiceDetailResponse.ReturnDetail> returns,
-            List<InvoiceDetailResponse.LinkedDocument> linkedOrders,
-            List<InvoiceDetailResponse.LinkedDocument> linkedQuotes) {
+            boolean hasLinkedOrders, boolean hasLinkedQuotes) {
         List<InvoiceDetailResponse.InvoiceLineDetailResponse> lineResponses = invoice
                 .getLines().stream().map(line -> toLineDetailResponse(line,
                         enrichmentMap, productStocks, thisInvoiceAllocations))
@@ -71,15 +70,14 @@ public class InvoiceMapper {
                 invoice.getCreatedAt(), invoice.getUpdatedAt(),
                 invoice.getIssueDate(), invoice.getDueDate(), lineResponses,
                 invoice.getReturnedTotal(), returnStatus, returns,
-                linkedOrders, linkedQuotes);
+                hasLinkedOrders, hasLinkedQuotes);
     }
 
     public static InvoiceDetailResponse toDetailResponse(Invoice invoice,
             BigDecimal creditApplied, BigDecimal debitApplied,
             List<InvoiceDetailResponse.NoteInfo> notes) {
         return toDetailResponse(invoice, Map.of(), Map.of(), Map.of(),
-                creditApplied, debitApplied, notes, List.of(), List.of(),
-                List.of());
+                creditApplied, debitApplied, notes, List.of(), false, false);
     }
 
     public static InvoiceDetailResponse toDetailResponse(Invoice invoice,

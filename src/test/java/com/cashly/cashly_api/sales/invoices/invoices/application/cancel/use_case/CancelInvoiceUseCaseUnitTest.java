@@ -49,6 +49,8 @@ class CancelInvoiceUseCaseUnitTest {
     @BeforeEach
     void setUp() {
         cancelInvoiceUseCase = new CancelInvoiceUseCase(invoiceRepository,
+                mock(com.cashly.cashly_api.sales.invoices.invoices.application.ports.out.InvoiceOrderGateway.class),
+                mock(com.cashly.cashly_api.sales.invoices.invoices.application.ports.out.InvoiceQuoteGateway.class),
                 inventoryGateway, activityNotifications);
     }
 
@@ -160,6 +162,35 @@ class CancelInvoiceUseCaseUnitTest {
         verify(invoiceRepository, never()).save(any());
         
     }
+    @Test
+    void should_RevertEveryLinkedOrderAndQuote_When_InvoiceIsCancelled() {
+        UUID id = UUID.randomUUID();
+        UUID order1 = UUID.randomUUID();
+        UUID order2 = UUID.randomUUID();
+        UUID quote1 = UUID.randomUUID();
+        Invoice invoice = Invoice.reconstitute(InvoiceId.of(id),
+                InvoiceNumber.of(2026, 1), UUID.randomUUID(), "Customer",
+                "J-12345678-9", UUID.randomUUID(), "User", null, null,
+                List.of(order1, order2), List.of(quote1), InvoiceStatus.DRAFT,
+                PaymentType.CASH, null, BigDecimal.ZERO, null, null, null,
+                List.of(), LocalDateTime.now(), LocalDateTime.now());
+        var orderGateway = mock(com.cashly.cashly_api.sales.invoices.invoices.application.ports.out.InvoiceOrderGateway.class);
+        var quoteGateway = mock(com.cashly.cashly_api.sales.invoices.invoices.application.ports.out.InvoiceQuoteGateway.class);
+        var useCase = new CancelInvoiceUseCase(invoiceRepository, orderGateway,
+                quoteGateway, inventoryGateway, activityNotifications);
+
+        when(invoiceRepository.findById(InvoiceId.of(id)))
+                .thenReturn(Optional.of(invoice));
+        when(invoiceRepository.save(any(Invoice.class)))
+                .thenAnswer(inv -> inv.getArgument(0));
+
+        useCase.execute(id, new CancelInvoiceRequest("Duplicate"));
+
+        verify(orderGateway).revertInvoiceLink(order1);
+        verify(orderGateway).revertInvoiceLink(order2);
+        verify(quoteGateway).revertInvoiceLink(quote1);
+    }
+
     private Invoice buildInvoice(UUID id, InvoiceStatus status) {
         InvoiceLine line = InvoiceLine.create(UUID.randomUUID(), "Product A",
                 "PROD-001", BigDecimal.ONE, BigDecimal.TEN, List.of());

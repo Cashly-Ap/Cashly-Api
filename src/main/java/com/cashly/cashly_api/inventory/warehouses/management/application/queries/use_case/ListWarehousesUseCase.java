@@ -2,6 +2,7 @@ package com.cashly.cashly_api.inventory.warehouses.management.application.querie
 
 import com.cashly.cashly_api.shared.dto.PageResponse;
 import com.cashly.cashly_api.inventory.warehouses.management.application.dto.response.WarehouseListResponse;
+import com.cashly.cashly_api.inventory.warehouses.management.application.dto.response.WarehouseOptionResponse;
 import com.cashly.cashly_api.inventory.warehouses.management.domain.entity.Warehouse;
 import com.cashly.cashly_api.inventory.warehouses.management.domain.repository.WarehouseRepository;
 
@@ -35,6 +36,14 @@ public class ListWarehousesUseCase {
                         .toList(),
                 result.totalElements(), result.totalPages(), result.size(),
                 result.number(), result.first(), result.last(), result.empty());
+    }
+
+    public java.util.List<WarehouseOptionResponse> executeOptions(
+            Boolean active) {
+        return warehouseRepository.findOptions(active).stream()
+                .map(option -> new WarehouseOptionResponse(
+                        option.id().toString(), option.name()))
+                .toList();
     }
 
     public PageResponse<WarehouseListResponse> execute(String search, Boolean active, int page, int size, String orderBy, String orderDir, DocumentAction action) {

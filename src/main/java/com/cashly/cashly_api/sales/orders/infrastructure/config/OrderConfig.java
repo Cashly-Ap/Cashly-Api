@@ -27,18 +27,20 @@ public class OrderConfig {
             com.cashly.cashly_api.sales.orders.application.ports.out.OrderProductCatalogGateway products,
             com.cashly.cashly_api.sales.orders.application.ports.out.OrderActorGateway actors,
             com.cashly.cashly_api.sales.orders.application.ports.out.OrderInventoryGateway inventory,
+            com.cashly.cashly_api.sales.orders.application.ports.out.OrderQuoteLinkGateway quoteLinks,
             ActivityNotificationRecorder activityNotifications) {
         return new CreateOrderUseCase(orderRepository, customers, products,
-                actors, inventory, activityNotifications);
+                actors, inventory, quoteLinks, activityNotifications);
     }
 
     @Bean
     public GetOrderByIdUseCase getOrderByIdUseCase(
             OrderRepository orderRepository,
             StockAvailabilityGateway stockEnrichmentService,
-            CustomerCreditGateway creditGuard) {
+            CustomerCreditGateway creditGuard,
+            com.cashly.cashly_api.sales.orders.application.ports.out.OrderLinkedDocumentsQuery linkedDocuments) {
         return new GetOrderByIdUseCase(orderRepository, stockEnrichmentService,
-                creditGuard);
+                creditGuard, linkedDocuments);
     }
 
     @Bean
@@ -52,9 +54,10 @@ public class OrderConfig {
             OrderRepository orderRepository,
             com.cashly.cashly_api.sales.orders.application.ports.out.OrderProductCatalogGateway products,
             com.cashly.cashly_api.sales.orders.application.ports.out.OrderInventoryGateway inventory,
+            com.cashly.cashly_api.sales.orders.application.ports.out.OrderQuoteLinkGateway quoteLinks,
             ActivityNotificationRecorder activityNotifications) {
         return new UpdateOrderUseCase(orderRepository, products, inventory,
-                activityNotifications);
+                quoteLinks, activityNotifications);
     }
 
     @Bean
@@ -70,8 +73,9 @@ public class OrderConfig {
     public CancelOrderUseCase cancelOrderUseCase(
             OrderRepository orderRepository,
             com.cashly.cashly_api.sales.orders.application.ports.out.OrderInventoryGateway inventory,
+            com.cashly.cashly_api.sales.orders.application.ports.out.OrderQuoteLinkGateway quoteLinks,
             ActivityNotificationRecorder activityNotifications) {
-        return new CancelOrderUseCase(orderRepository, inventory,
+        return new CancelOrderUseCase(orderRepository, inventory, quoteLinks,
                 activityNotifications);
     }
 
@@ -88,8 +92,9 @@ public class OrderConfig {
     public DeleteOrderUseCase deleteOrderUseCase(
             OrderRepository orderRepository,
             com.cashly.cashly_api.sales.orders.application.ports.out.OrderInventoryGateway inventory,
+            com.cashly.cashly_api.sales.orders.application.ports.out.OrderQuoteLinkGateway quoteLinks,
             ActivityNotificationRecorder activityNotifications) {
-        return new DeleteOrderUseCase(orderRepository, inventory,
+        return new DeleteOrderUseCase(orderRepository, inventory, quoteLinks,
                 activityNotifications);
     }
 

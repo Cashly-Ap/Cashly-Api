@@ -28,6 +28,7 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.UUID;
 import com.cashly.cashly_api.platform.audit.application.ports.in.Audited;
@@ -84,6 +85,8 @@ public class CreateInvoiceUseCase {
         List<UUID> quoteIds = request.quoteIds() == null
                 ? List.of()
                 : request.quoteIds();
+        requireUnique(orderIds, "orderIds");
+        requireUnique(quoteIds, "quoteIds");
         List<InvoiceLine> lines;
 
         if (request.orderId() != null) {
@@ -166,10 +169,34 @@ public class CreateInvoiceUseCase {
         } else {
             saved = invoices.save(invoice);
         }
+        markSourcesAsConverted(saved, orderIds, quoteIds, primaryOrderId);
         activityNotifications.record(ActivityEvent.of("SALES_INVOICES_INVOICES",
                 "CREATE", "INVOICE", saved.getId().value(),
                 saved.getInvoiceNumber().value(), authenticatedUserId));
         return InvoiceMapper.toDetailResponse(saved);
+    }
+
+    private void markSourcesAsConverted(Invoice invoice, List<UUID> orderIds,
+            List<UUID> quoteIds, UUID primaryOrderId) {
+        UUID invoiceId = invoice.getId().value();
+        String invoiceNumber = invoice.getInvoiceNumber().value();
+        LinkedHashSet<UUID> allOrderIds = new LinkedHashSet<>(orderIds);
+        if (primaryOrderId != null) {
+            allOrderIds.add(primaryOrderId);
+        }
+        for (UUID orderId : allOrderIds) {
+            orders.markAsInvoiced(orderId, invoiceId, invoiceNumber);
+        }
+        for (UUID quoteId : quoteIds) {
+            quotes.markAsConvertedToInvoice(quoteId, invoiceId, invoiceNumber);
+        }
+    }
+
+    private void requireUnique(List<UUID> ids, String field) {
+        if (new LinkedHashSet<>(ids).size() != ids.size()) {
+            throw new IllegalArgumentException(
+                    "Duplicate ids are not allowed in " + field);
+        }
     }
 
     private void validateSources(List<UUID> orderIds, List<UUID> quoteIds,
@@ -181,10 +208,9 @@ public class CreateInvoiceUseCase {
                         "Order does not belong to the invoice customer: "
                                 + orderId);
             }
-            if (!order.status().equals("DRAFT")
-                    && !order.status().equals("CONFIRMED")) {
+            if (!order.status().equals("CONFIRMED")) {
                 throw new IllegalArgumentException(
-                        "Only draft or confirmed orders can be linked to an invoice: "
+                        "Only confirmed orders can be linked to an invoice: "
                                 + orderId);
             }
         }
