@@ -75,6 +75,8 @@ public class PurchaseRepositoryAdapter implements PurchaseRepository {
             case "supplierName" ->
                 Comparator.comparing(PurchaseEntity::getSupplierName);
             case "status" -> Comparator.comparing(PurchaseEntity::getStatus);
+            case "paymentType" ->
+                Comparator.comparing(PurchaseEntity::getPaymentType);
             case "subtotal" ->
                 Comparator.comparing(PurchaseEntity::getSubtotal);
             default -> Comparator.comparing(PurchaseEntity::getCreatedAt);
@@ -131,6 +133,7 @@ public class PurchaseRepositoryAdapter implements PurchaseRepository {
             case "purchaseNumber" -> "purchaseNumber";
             case "supplierName" -> "supplierName";
             case "status" -> "status";
+            case "paymentType" -> "paymentType";
             case "subtotal" -> "subtotal";
             default -> "createdAt";
         };
