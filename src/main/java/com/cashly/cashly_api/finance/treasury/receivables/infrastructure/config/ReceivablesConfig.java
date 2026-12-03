@@ -1,7 +1,9 @@
 package com.cashly.cashly_api.finance.treasury.receivables.infrastructure.config;
 
+import com.cashly.cashly_api.finance.treasury.receivables.application.customer_debt.use_case.GetCustomerDebtOverviewUseCase;
 import com.cashly.cashly_api.finance.treasury.receivables.application.customer_debt.use_case.GetCustomerDebtUseCase;
 import com.cashly.cashly_api.finance.treasury.receivables.application.customer_invoices.use_case.GetCustomerInvoicesUseCase;
+import com.cashly.cashly_api.partners.customers.balance.application.ports.in.CustomerBalanceQuery;
 import com.cashly.cashly_api.finance.treasury.receivables.application.payment_history.use_case.GetPaymentHistoryUseCase;
 import com.cashly.cashly_api.finance.treasury.receivables.application.summary.use_case.GetReceivablesSummaryUseCase;
 import com.cashly.cashly_api.finance.treasury.receivables.application.customer_debt.use_case.SearchCustomerDebtUseCase;
@@ -40,5 +42,14 @@ public class ReceivablesConfig {
     public GetPaymentHistoryUseCase getPaymentHistoryUseCase(
             ReceivablesQueryGateway receivablesRepository) {
         return new GetPaymentHistoryUseCase(receivablesRepository);
+    }
+
+    @Bean
+    public GetCustomerDebtOverviewUseCase getCustomerDebtOverviewUseCase(
+            GetCustomerDebtUseCase customerDebt,
+            GetCustomerInvoicesUseCase customerInvoices,
+            CustomerBalanceQuery customerBalance) {
+        return new GetCustomerDebtOverviewUseCase(customerDebt,
+                customerInvoices, customerBalance);
     }
 }

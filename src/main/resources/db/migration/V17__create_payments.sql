@@ -39,6 +39,7 @@ CREATE TABLE `payments` (
   KEY `idx_payments_payment_number` (`payment_number`),
   KEY `idx_payments_customer_id` (`customer_id`),
   KEY `idx_payments_status` (`status`),
+  KEY `idx_payments_status_customer` (`status`,`customer_id`),
   KEY `idx_payments_payment_date` (`payment_date`),
   KEY `idx_payments_customer_date` (`customer_id`,`payment_date`),
   KEY `idx_payments_created_at` (`created_at`),

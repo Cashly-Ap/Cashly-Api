@@ -75,16 +75,13 @@ class ReceivablesRepositoryAdapterTest {
         @Test
         @DisplayName("should return summary with all calculated values")
         void shouldReturnSummaryWithAllCalculatedValues() {
-            when(receivablesJpaRepository.findTotalDebt())
-                    .thenReturn(new BigDecimal("50000.00"));
-            when(receivablesJpaRepository.countCustomersWithDebt())
-                    .thenReturn(25L);
-            when(receivablesJpaRepository.countInvoicesWithDebt())
-                    .thenReturn(100L);
-            when(receivablesJpaRepository.findTotalPendingValidationAmount())
-                    .thenReturn(new BigDecimal("10000.00"));
-            doReturn(new BigDecimal("75000.00")).when(nativeQuery)
-                    .getSingleResult();
+            when(receivablesJpaRepository.findDebtSnapshot()).thenReturn(
+                    Collections.singletonList(new Object[]{
+                            new BigDecimal("50000.00"), 25L, 100L,
+                            new BigDecimal("20000.00"), 60L, 10L,
+                            new BigDecimal("30000.00"), 40L, 15L,
+                            new BigDecimal("10000.00"),
+                            new BigDecimal("75000.00")}));
 
             ReceivablesSummaryResponse result = adapter.findSummary();
 
@@ -96,20 +93,20 @@ class ReceivablesRepositoryAdapterTest {
                     .isEqualByComparingTo(new BigDecimal("10000.00"));
             assertThat(result.totalCustomerBalance())
                     .isEqualByComparingTo(new BigDecimal("75000.00"));
+            assertThat(result.overdueDebt())
+                    .isEqualByComparingTo(new BigDecimal("20000.00"));
+            assertThat(result.overdueInvoicesCount()).isEqualTo(60L);
+            assertThat(result.currentDebt())
+                    .isEqualByComparingTo(new BigDecimal("30000.00"));
             assertThat(result.calculatedAt()).isNotNull();
         }
 
         @Test
         @DisplayName("should default to ZERO when jpa queries return null")
         void shouldDefaultToZeroWhenJpaQueriesReturnNull() {
-            when(receivablesJpaRepository.findTotalDebt()).thenReturn(null);
-            when(receivablesJpaRepository.countCustomersWithDebt())
-                    .thenReturn(0L);
-            when(receivablesJpaRepository.countInvoicesWithDebt())
-                    .thenReturn(0L);
-            when(receivablesJpaRepository.findTotalPendingValidationAmount())
-                    .thenReturn(null);
-            doReturn(null).when(nativeQuery).getSingleResult();
+            when(receivablesJpaRepository.findDebtSnapshot()).thenReturn(
+                    Collections.singletonList(new Object[]{null, null, null,
+                            null, null, null, null, null, null, null, null}));
 
             ReceivablesSummaryResponse result = adapter.findSummary();
 
@@ -141,8 +138,8 @@ class ReceivablesRepositoryAdapterTest {
         }
 
         @Test
-        @DisplayName("should return full debt summary for existing customer with invoices and balance")
-        void shouldReturnFullDebtSummaryForExistingCustomer() {
+        @DisplayName("should return debt aggregates and counts without invoice list")
+        void shouldReturnDebtAggregatesAndCounts() {
             when(customerProfiles.findById(customerId)).thenReturn(Optional
                     .of(new ReceivablesCustomerProfileGateway.CustomerProfile(
                             "Test Customer S.A.", "J-12345678-9",
@@ -150,20 +147,9 @@ class ReceivablesRepositoryAdapterTest {
                             new BigDecimal("5000.00"), List.of("+584141234567"),
                             List.of("test@example.com"))));
 
-            doReturn(new BigDecimal("30000.00")).when(nativeQuery)
+            doReturn(new Object[]{new BigDecimal("30000.00"), 3L,
+                    new BigDecimal("1500.00"), 2L}).when(nativeQuery)
                     .getSingleResult();
-
-            UUID invoiceId = UUID.randomUUID();
-            Timestamp invoiceDate = Timestamp
-                    .valueOf(LocalDateTime.now().minusDays(30));
-            Object[] invoiceRow = new Object[]{invoiceId, "FAC-001",
-                    "PENDING_PAYMENT", invoiceDate, invoiceDate,
-                    BigDecimal.valueOf(15000), BigDecimal.ZERO,
-                    BigDecimal.valueOf(5000), BigDecimal.ZERO, BigDecimal.ZERO,
-                    BigDecimal.valueOf(15000), BigDecimal.valueOf(10000), null,
-                    null};
-            doReturn(Collections.singletonList(invoiceRow)).when(nativeQuery)
-                    .getResultList();
 
             CustomerDebtSummaryResponse result = adapter
                     .findCustomerDebt(customerId);
@@ -184,19 +170,10 @@ class ReceivablesRepositoryAdapterTest {
                     .isEqualByComparingTo(new BigDecimal("75000.00"));
             assertThat(result.customerBalance())
                     .isEqualByComparingTo(new BigDecimal("5000.00"));
-
-            assertThat(result.invoicesWithDebt()).hasSize(1);
-            CustomerInvoiceDebtResponse invoice = result.invoicesWithDebt()
-                    .get(0);
-            assertThat(invoice.invoiceId()).isEqualTo(invoiceId);
-            assertThat(invoice.invoiceNumber()).isEqualTo("FAC-001");
-            assertThat(invoice.status()).isEqualTo("PENDING_PAYMENT");
-            assertThat(invoice.subtotal())
-                    .isEqualByComparingTo(new BigDecimal("15000"));
-            assertThat(invoice.balance())
-                    .isEqualByComparingTo(new BigDecimal("10000"));
-            assertThat(invoice.pendingPaymentId()).isNull();
-            assertThat(invoice.pendingPaymentStatus()).isNull();
+            assertThat(result.invoicesWithDebtCount()).isEqualTo(3L);
+            assertThat(result.pendingPaymentsAmount())
+                    .isEqualByComparingTo(new BigDecimal("1500.00"));
+            assertThat(result.pendingPaymentsCount()).isEqualTo(2L);
         }
 
         @Test
@@ -205,9 +182,8 @@ class ReceivablesRepositoryAdapterTest {
             when(customerProfiles.findById(customerId))
                     .thenReturn(Optional.empty());
 
-            doReturn(new BigDecimal("30000.00")).when(nativeQuery)
-                    .getSingleResult();
-            doReturn(Collections.emptyList()).when(nativeQuery).getResultList();
+            doReturn(new Object[]{new BigDecimal("30000.00"), 1L,
+                    BigDecimal.ZERO, 0L}).when(nativeQuery).getSingleResult();
 
             CustomerDebtSummaryResponse result = adapter
                     .findCustomerDebt(customerId);
@@ -225,12 +201,13 @@ class ReceivablesRepositoryAdapterTest {
                     .isEqualByComparingTo(BigDecimal.ZERO);
             assertThat(result.customerBalance())
                     .isEqualByComparingTo(BigDecimal.ZERO);
-            assertThat(result.invoicesWithDebt()).isEmpty();
+            assertThat(result.invoicesWithDebtCount()).isEqualTo(1L);
+            assertThat(result.pendingPaymentsCount()).isZero();
         }
 
         @Test
-        @DisplayName("should default to ZERO when totalDebt query returns null")
-        void shouldDefaultToZeroWhenTotalDebtQueryReturnsNull() {
+        @DisplayName("should default to ZERO when debt aggregate returns null")
+        void shouldDefaultToZeroWhenAggregateReturnsNull() {
             when(customerProfiles.findById(customerId)).thenReturn(Optional
                     .of(new ReceivablesCustomerProfileGateway.CustomerProfile(
                             "Test Customer", "J-00000000-0",
@@ -238,19 +215,8 @@ class ReceivablesRepositoryAdapterTest {
                             List.of("+584141234567"),
                             List.of("test@example.com"))));
 
-            doReturn(null).when(nativeQuery).getSingleResult();
-
-            UUID invoiceId = UUID.randomUUID();
-            Timestamp invoiceDate = Timestamp
-                    .valueOf(LocalDateTime.now().minusDays(30));
-            Object[] invoiceRow = new Object[]{invoiceId, "FAC-001",
-                    "PENDING_PAYMENT", invoiceDate, invoiceDate,
-                    BigDecimal.valueOf(15000), BigDecimal.ZERO,
-                    BigDecimal.valueOf(5000), BigDecimal.ZERO, BigDecimal.ZERO,
-                    BigDecimal.valueOf(15000), BigDecimal.valueOf(10000), null,
-                    null};
-            doReturn(Collections.singletonList(invoiceRow)).when(nativeQuery)
-                    .getResultList();
+            doReturn(new Object[]{null, null, null, null}).when(nativeQuery)
+                    .getSingleResult();
 
             CustomerDebtSummaryResponse result = adapter
                     .findCustomerDebt(customerId);
@@ -259,27 +225,20 @@ class ReceivablesRepositoryAdapterTest {
                     .isEqualByComparingTo(BigDecimal.ZERO);
             assertThat(result.availableDebt())
                     .isEqualByComparingTo(new BigDecimal("100000.00"));
+            assertThat(result.invoicesWithDebtCount()).isZero();
         }
 
         @Test
-        @DisplayName("should handle null invoice date and empty collections")
-        void shouldHandleNullInvoiceDateAndEmptyCollections() {
+        @DisplayName("should handle customer without phone or email")
+        void shouldHandleCustomerWithoutContactData() {
             when(customerProfiles.findById(customerId)).thenReturn(Optional
                     .of(new ReceivablesCustomerProfileGateway.CustomerProfile(
                             "Edge Case Customer", "J-00000000-0",
                             BigDecimal.ZERO, BigDecimal.ZERO,
                             Collections.emptyList(), Collections.emptyList())));
 
-            doReturn(BigDecimal.ZERO).when(nativeQuery).getSingleResult();
-
-            UUID invoiceId = UUID.randomUUID();
-            Object[] invoiceRow = new Object[]{invoiceId, "FAC-NULL-DATE",
-                    "PENDING_PAYMENT", null, null, BigDecimal.valueOf(5000),
-                    BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO,
-                    BigDecimal.ZERO, BigDecimal.valueOf(5000),
-                    BigDecimal.valueOf(5000), null, null};
-            doReturn(Collections.singletonList(invoiceRow)).when(nativeQuery)
-                    .getResultList();
+            doReturn(new Object[]{BigDecimal.ZERO, 0L, BigDecimal.ZERO, 0L})
+                    .when(nativeQuery).getSingleResult();
 
             CustomerDebtSummaryResponse result = adapter
                     .findCustomerDebt(customerId);
@@ -294,8 +253,7 @@ class ReceivablesRepositoryAdapterTest {
                     .isEqualByComparingTo(BigDecimal.ZERO);
             assertThat(result.customerBalance())
                     .isEqualByComparingTo(BigDecimal.ZERO);
-            assertThat(result.invoicesWithDebt()).hasSize(1);
-            assertThat(result.invoicesWithDebt().get(0).invoiceDate()).isNull();
+            assertThat(result.invoicesWithDebtCount()).isZero();
         }
     }
 

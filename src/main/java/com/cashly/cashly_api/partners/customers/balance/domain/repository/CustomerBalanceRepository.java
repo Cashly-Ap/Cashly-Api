@@ -16,7 +16,7 @@ public interface CustomerBalanceRepository {
     BalanceTransaction saveTransaction(BalanceTransaction transaction);
 
     PageResponse<BalanceTransaction> findTransactionsByCustomerId(
-            UUID customerId, int page, int size);
+            UUID customerId, int page, int size, java.util.List<String> types);
 
     long countTransactionsByCustomerId(UUID customerId);
 }

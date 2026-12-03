@@ -27,9 +27,9 @@ public class GetSupplierBalanceUseCase {
 
     @Transactional(readOnly = true)
     public PageResponse<SupplierBalanceTransactionResponse> transactions(
-            UUID supplierId, int page, int size) {
+            UUID supplierId, int page, int size, java.util.List<String> types) {
         SupplierBalanceGateway.TransactionPage result = balances
-                .findTransactions(supplierId, page, size);
+                .findTransactions(supplierId, page, size, types);
         var content = result.content().stream()
                 .map(item -> new SupplierBalanceTransactionResponse(item.id(),
                         supplierId, item.type(), item.amount(),

@@ -21,6 +21,14 @@ public interface CustomerBalanceJpaRepository
     Page<BalanceTransactionEntity> findTransactionsByCustomerId(
             @Param("customerId") UUID customerId, Pageable pageable);
 
+    @Query("SELECT t FROM BalanceTransactionEntity t WHERE t.customerId = :customerId AND t.amount > 0 ORDER BY t.createdAt DESC")
+    Page<BalanceTransactionEntity> findCreditsByCustomerId(
+            @Param("customerId") UUID customerId, Pageable pageable);
+
+    @Query("SELECT t FROM BalanceTransactionEntity t WHERE t.customerId = :customerId AND t.amount < 0 ORDER BY t.createdAt DESC")
+    Page<BalanceTransactionEntity> findUsesByCustomerId(
+            @Param("customerId") UUID customerId, Pageable pageable);
+
     @Query("SELECT COUNT(t) FROM BalanceTransactionEntity t WHERE t.customerId = :customerId")
     long countTransactionsByCustomerId(@Param("customerId") UUID customerId);
 }

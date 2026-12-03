@@ -28,6 +28,10 @@ public class AccessService {
     }
 
     public CurrentAccess resolve(UUID userId) {
+        var resolved = repository.resolved(userId);
+        if (resolved.isPresent()) {
+            return toCurrentAccess(resolved.get());
+        }
         var assignment = repository.assignment(userId)
                 .filter(AccessRepository.Assignment::active).orElseThrow(
                         () -> new AccessDeniedException("Account unavailable"));
@@ -37,6 +41,19 @@ public class AccessService {
         return new CurrentAccess(role.id(), role.name(),
                 assignment.departmentId(), role.systemAdministrator(),
                 role.codes());
+    }
+
+    private CurrentAccess toCurrentAccess(
+            AccessRepository.ResolvedAccess resolved) {
+        if (!resolved.assignment().active()) {
+            throw new AccessDeniedException("Account unavailable");
+        }
+        if (!resolved.role().active()) {
+            throw new AccessDeniedException("Role unavailable");
+        }
+        return new CurrentAccess(resolved.role().id(), resolved.role().name(),
+                resolved.assignment().departmentId(),
+                resolved.role().systemAdministrator(), resolved.role().codes());
     }
 
     public CurrentAccess current() {

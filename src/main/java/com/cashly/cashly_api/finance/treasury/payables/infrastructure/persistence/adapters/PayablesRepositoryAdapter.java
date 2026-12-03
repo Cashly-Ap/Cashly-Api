@@ -63,41 +63,34 @@ public class PayablesRepositoryAdapter implements PayablesQueryGateway {
 
     @Override
     public PayablesSummaryResponse findSummary() {
-        BigDecimal totalDebt = number(entityManager.createNativeQuery(
-                "SELECT COALESCE(SUM(d.total_debt), 0) FROM (" + DEBT_SUBQUERY
-                        + ") d")
-                .getSingleResult());
-        long suppliers = number(entityManager.createNativeQuery(
-                "SELECT COUNT(DISTINCT d.supplier_id) FROM (" + DEBT_SUBQUERY
-                        + ") d")
-                .getSingleResult()).longValue();
-        long purchases = number(entityManager.createNativeQuery(
-                "SELECT COALESCE(SUM(d.purchase_count), 0) FROM ("
-                        + DEBT_SUBQUERY + ") d")
-                .getSingleResult()).longValue();
-        BigDecimal pending = number(entityManager.createNativeQuery(
-                "SELECT COALESCE(SUM(amount), 0) FROM supplier_payments WHERE status = 'PENDING'")
-                .getSingleResult());
-        BigDecimal balances = number(entityManager.createNativeQuery(
-                "SELECT COALESCE(SUM(total_balance), 0) FROM supplier_balances")
-                .getSingleResult());
-        Object[] aging = (Object[]) entityManager.createNativeQuery(
+        Object[] snapshot = (Object[]) entityManager.createNativeQuery(
                 "SELECT "
-                        + "COALESCE(SUM(CASE WHEN due_date < CURRENT_DATE THEN balance ELSE 0 END), 0), "
-                        + "COUNT(CASE WHEN due_date < CURRENT_DATE THEN 1 END), "
-                        + "COUNT(DISTINCT CASE WHEN due_date < CURRENT_DATE THEN supplier_id END), "
-                        + "COALESCE(SUM(CASE WHEN due_date >= CURRENT_DATE THEN balance ELSE 0 END), 0), "
-                        + "COUNT(CASE WHEN due_date >= CURRENT_DATE THEN 1 END), "
-                        + "COUNT(DISTINCT CASE WHEN due_date >= CURRENT_DATE THEN supplier_id END) "
+                        + "COALESCE(SUM(t.balance), 0), "
+                        + "COUNT(DISTINCT t.supplier_id), "
+                        + "COUNT(*), "
+                        + "COALESCE(SUM(CASE WHEN t.due_date < CURRENT_DATE THEN t.balance ELSE 0 END), 0), "
+                        + "COUNT(CASE WHEN t.due_date < CURRENT_DATE THEN 1 END), "
+                        + "COUNT(DISTINCT CASE WHEN t.due_date < CURRENT_DATE THEN t.supplier_id END), "
+                        + "COALESCE(SUM(CASE WHEN t.due_date >= CURRENT_DATE THEN t.balance ELSE 0 END), 0), "
+                        + "COUNT(CASE WHEN t.due_date >= CURRENT_DATE THEN 1 END), "
+                        + "COUNT(DISTINCT CASE WHEN t.due_date >= CURRENT_DATE THEN t.supplier_id END), "
+                        + "(SELECT COALESCE(SUM(amount), 0) FROM supplier_payments WHERE status = 'PENDING'), "
+                        + "(SELECT COALESCE(SUM(total_balance), 0) FROM supplier_balances) "
                         + "FROM (" + PURCHASE_BALANCE_SUBQUERY + ") t "
                         + "WHERE t.balance > 0")
                 .getSingleResult();
-        BigDecimal overdueDebt = number(aging[0]);
-        long overduePurchases = ((Number) aging[1]).longValue();
-        long overdueSuppliers = ((Number) aging[2]).longValue();
-        BigDecimal currentDebt = number(aging[3]);
-        long currentPurchases = ((Number) aging[4]).longValue();
-        long currentSuppliers = ((Number) aging[5]).longValue();
+        BigDecimal totalDebt = number(snapshot[0]);
+        long suppliers = ((Number) snapshot[1]).longValue();
+        long purchases = ((Number) snapshot[2]).longValue();
+        BigDecimal overdueDebt = number(snapshot[3]);
+        long overduePurchases = ((Number) snapshot[4]).longValue();
+        long overdueSuppliers = ((Number) snapshot[5]).longValue();
+        BigDecimal currentDebt = number(snapshot[6]);
+        long currentPurchases = ((Number) snapshot[7]).longValue();
+        long currentSuppliers = ((Number) snapshot[8]).longValue();
+        BigDecimal pending = number(snapshot[9]);
+        BigDecimal balances = number(snapshot[10]);
+
         return new PayablesSummaryResponse(totalDebt, suppliers, purchases,
                 pending, balances, LocalDateTime.now(), overdueDebt,
                 overduePurchases, overdueSuppliers, currentDebt,
@@ -208,11 +201,11 @@ public class PayablesRepositoryAdapter implements PayablesQueryGateway {
         }
         query.setFirstResult(page * size);
         query.setMaxResults(size);
-        long total = count("SELECT COUNT(*) FROM (" + sql + ") eligible");
-        if (search != null && !search.isBlank()) {
-            total = countWithSearch(
-                    "SELECT COUNT(*) FROM (" + sql + ") eligible", search);
-        }
+        String countSql = "SELECT COUNT(*) FROM ("
+                + sql.substring(0, sql.indexOf(" ORDER BY ")) + ") eligible";
+        long total = search != null && !search.isBlank()
+                ? countWithSearch(countSql, search)
+                : count(countSql);
         @SuppressWarnings("unchecked")
         List<Object[]> rows = query.getResultList();
         List<SupplierDebtListResponse> content = rows.stream()
@@ -239,7 +232,8 @@ public class PayablesRepositoryAdapter implements PayablesQueryGateway {
                        GREATEST(s.credit_limit - COALESCE(d.total_debt, 0)
                            + COALESCE(sb.total_balance, 0), 0),
                        COALESCE(sb.total_balance, 0),
-                       COALESCE(pend.pending_count, 0)
+                       COALESCE(pend.pending_count, 0),
+                       COALESCE(d.purchase_count, 0)
                 FROM suppliers s
                 LEFT JOIN (""" + DEBT_SUBQUERY + """
                 ) d ON d.supplier_id = s.id
@@ -262,18 +256,16 @@ public class PayablesRepositoryAdapter implements PayablesQueryGateway {
                     "Supplier not found: " + supplierId);
         }
         Object[] row = rows.get(0);
-        List<SupplierPurchaseDebtResponse> purchases = findSupplierPurchases(
-                supplierId, null, null, null, null, null, null, null, 0, 500,
-                false).content();
         BigDecimal totalDebt = number(row[5]);
         BigDecimal creditLimit = number(row[8]);
         BigDecimal balance = number(row[10]);
+        long purchasesWithDebtCount = ((Number) row[12]).longValue();
         BigDecimal available = creditLimit.subtract(totalDebt).add(balance)
                 .max(BigDecimal.ZERO);
         return new SupplierDebtSummaryResponse(toUuid(row[0]), (String) row[1],
                 (String) row[2], (String) row[3], (String) row[4], totalDebt,
                 number(row[6]), available, ((Number) row[7]).intValue(),
-                creditLimit, available, balance, purchases,
+                creditLimit, available, balance, purchasesWithDebtCount,
                 ((Number) row[11]).longValue());
     }
 
@@ -353,7 +345,10 @@ public class PayablesRepositoryAdapter implements PayablesQueryGateway {
         query.setMaxResults(size);
 
         Query countQuery = entityManager.createNativeQuery(
-                "SELECT COUNT(*) FROM (" + select + where + ") eligible");
+                "SELECT COUNT(*) FROM purchases p "
+                        + "LEFT JOIN (SELECT purchase_id, SUM(allocated_amount) AS paid "
+                        + "FROM supplier_payment_allocations GROUP BY purchase_id) pa "
+                        + "ON pa.purchase_id = p.id" + where);
         countQuery.setParameter("supplierId", supplierId);
         if (search != null && !search.isBlank()) {
             countQuery.setParameter("search", "%" + search + "%");

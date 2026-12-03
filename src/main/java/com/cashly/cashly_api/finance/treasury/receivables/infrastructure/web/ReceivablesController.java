@@ -1,7 +1,9 @@
 package com.cashly.cashly_api.finance.treasury.receivables.infrastructure.web;
 
+import com.cashly.cashly_api.finance.treasury.receivables.application.dto.response.CustomerDebtOverviewResponse;
 import com.cashly.cashly_api.finance.treasury.receivables.application.dto.response.CustomerDebtSummaryResponse;
 import com.cashly.cashly_api.finance.treasury.receivables.application.dto.response.ReceivablesSummaryResponse;
+import com.cashly.cashly_api.finance.treasury.receivables.application.customer_debt.use_case.GetCustomerDebtOverviewUseCase;
 import com.cashly.cashly_api.finance.treasury.receivables.application.customer_debt.use_case.GetCustomerDebtUseCase;
 import com.cashly.cashly_api.finance.treasury.receivables.application.customer_invoices.use_case.GetCustomerInvoicesUseCase;
 import com.cashly.cashly_api.finance.treasury.receivables.application.payment_history.use_case.GetPaymentHistoryUseCase;
@@ -23,6 +25,7 @@ public class ReceivablesController {
     private final GetReceivablesSummaryUseCase getReceivablesSummaryUseCase;
     private final SearchCustomerDebtUseCase searchCustomerDebtUseCase;
     private final GetCustomerDebtUseCase getCustomerDebtUseCase;
+    private final GetCustomerDebtOverviewUseCase getCustomerDebtOverviewUseCase;
     private final GetCustomerInvoicesUseCase getCustomerInvoicesUseCase;
     private final GetPaymentHistoryUseCase getPaymentHistoryUseCase;
 
@@ -30,11 +33,13 @@ public class ReceivablesController {
             GetReceivablesSummaryUseCase getReceivablesSummaryUseCase,
             SearchCustomerDebtUseCase searchCustomerDebtUseCase,
             GetCustomerDebtUseCase getCustomerDebtUseCase,
+            GetCustomerDebtOverviewUseCase getCustomerDebtOverviewUseCase,
             GetCustomerInvoicesUseCase getCustomerInvoicesUseCase,
             GetPaymentHistoryUseCase getPaymentHistoryUseCase) {
         this.getReceivablesSummaryUseCase = getReceivablesSummaryUseCase;
         this.searchCustomerDebtUseCase = searchCustomerDebtUseCase;
         this.getCustomerDebtUseCase = getCustomerDebtUseCase;
+        this.getCustomerDebtOverviewUseCase = getCustomerDebtOverviewUseCase;
         this.getCustomerInvoicesUseCase = getCustomerInvoicesUseCase;
         this.getPaymentHistoryUseCase = getPaymentHistoryUseCase;
     }
@@ -74,6 +79,19 @@ public class ReceivablesController {
         CustomerDebtSummaryResponse response = getCustomerDebtUseCase
                 .execute(id);
         return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/customers/{id}/overview")
+    @PreAuthorize("hasAuthority('FINANCE_TREASURY_RECEIVABLES_VIEW_DEBT')")
+    public ResponseEntity<CustomerDebtOverviewResponse> getCustomerDebtOverview(
+            @PathVariable UUID id,
+            @RequestParam(defaultValue = "0") int invoicePage,
+            @RequestParam(defaultValue = "20") int invoiceSize,
+            @RequestParam(defaultValue = "0") int txPage,
+            @RequestParam(defaultValue = "10") int txSize,
+            @RequestParam(defaultValue = "ALL") String txType) {
+        return ResponseEntity.ok(getCustomerDebtOverviewUseCase.execute(id,
+                invoicePage, invoiceSize, txPage, txSize, txType));
     }
 
     @GetMapping("/customers/{id}/invoices")

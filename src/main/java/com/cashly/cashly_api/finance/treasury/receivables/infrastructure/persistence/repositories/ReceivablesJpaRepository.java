@@ -13,96 +13,18 @@ public interface ReceivablesJpaRepository
             JpaRepository<PaymentAllocationEntity, UUID> {
 
     @Query(value = """
-            SELECT COALESCE(SUM(i.subtotal - COALESCE(i.returned_total, 0) - COALESCE(pa.total_paid, 0)
-                - COALESCE(cn.total_credit, 0) + COALESCE(dn.total_debit, 0)), 0)
-            FROM invoices i
-            LEFT JOIN (
-                SELECT p_allocs.invoice_id, SUM(p_allocs.allocated_amount) AS total_paid
-                FROM payment_allocations p_allocs
-                GROUP BY p_allocs.invoice_id
-            ) pa ON i.id = pa.invoice_id
-            LEFT JOIN (
-                SELECT cn2.invoice_id, SUM(cn2.amount) AS total_credit
-                FROM credit_notes cn2
-                GROUP BY cn2.invoice_id
-            ) cn ON cn.invoice_id = i.id
-            LEFT JOIN (
-                SELECT dn2.invoice_id, SUM(dn2.amount) AS total_debit
-                FROM debit_notes dn2
-                GROUP BY dn2.invoice_id
-            ) dn ON dn.invoice_id = i.id
-            WHERE i.status NOT IN ('CANCELLED', 'DRAFT', 'PAID')
-              AND i.status <> 'FULLY_RETURNED'
-              AND (i.subtotal - COALESCE(i.returned_total, 0) - COALESCE(pa.total_paid, 0)
-                - COALESCE(cn.total_credit, 0) + COALESCE(dn.total_debit, 0)) > 0
-            """, nativeQuery = true)
-    java.math.BigDecimal findTotalDebt();
-
-    @Query(value = """
-            SELECT COUNT(DISTINCT i.customer_id)
-            FROM invoices i
-            LEFT JOIN (
-                SELECT p_allocs.invoice_id, SUM(p_allocs.allocated_amount) AS total_paid
-                FROM payment_allocations p_allocs
-                GROUP BY p_allocs.invoice_id
-            ) pa ON i.id = pa.invoice_id
-            LEFT JOIN (
-                SELECT cn2.invoice_id, SUM(cn2.amount) AS total_credit
-                FROM credit_notes cn2
-                GROUP BY cn2.invoice_id
-            ) cn ON cn.invoice_id = i.id
-            LEFT JOIN (
-                SELECT dn2.invoice_id, SUM(dn2.amount) AS total_debit
-                FROM debit_notes dn2
-                GROUP BY dn2.invoice_id
-            ) dn ON dn.invoice_id = i.id
-            WHERE i.status NOT IN ('CANCELLED', 'DRAFT', 'PAID')
-              AND i.status <> 'FULLY_RETURNED'
-              AND (i.subtotal - COALESCE(i.returned_total, 0) - COALESCE(pa.total_paid, 0)
-                - COALESCE(cn.total_credit, 0) + COALESCE(dn.total_debit, 0)) > 0
-            """, nativeQuery = true)
-    long countCustomersWithDebt();
-
-    @Query(value = """
-            SELECT COUNT(DISTINCT i.id)
-            FROM invoices i
-            LEFT JOIN (
-                SELECT p_allocs.invoice_id, SUM(p_allocs.allocated_amount) AS total_paid
-                FROM payment_allocations p_allocs
-                GROUP BY p_allocs.invoice_id
-            ) pa ON i.id = pa.invoice_id
-            LEFT JOIN (
-                SELECT cn2.invoice_id, SUM(cn2.amount) AS total_credit
-                FROM credit_notes cn2
-                GROUP BY cn2.invoice_id
-            ) cn ON cn.invoice_id = i.id
-            LEFT JOIN (
-                SELECT dn2.invoice_id, SUM(dn2.amount) AS total_debit
-                FROM debit_notes dn2
-                GROUP BY dn2.invoice_id
-            ) dn ON dn.invoice_id = i.id
-            WHERE i.status NOT IN ('CANCELLED', 'DRAFT', 'PAID')
-              AND i.status <> 'FULLY_RETURNED'
-              AND (i.subtotal - COALESCE(i.returned_total, 0) - COALESCE(pa.total_paid, 0)
-                - COALESCE(cn.total_credit, 0) + COALESCE(dn.total_debit, 0)) > 0
-            """, nativeQuery = true)
-    long countInvoicesWithDebt();
-
-    @Query(value = """
-            SELECT COALESCE(SUM(p.amount), 0)
-            FROM payments p
-            WHERE p.status = 'PENDING_APPROVAL'
-            """, nativeQuery = true)
-    java.math.BigDecimal findTotalPendingValidationAmount();
-
-    @Query(value = """
             SELECT
+                COALESCE(SUM(t.balance), 0) AS total_debt,
+                COUNT(DISTINCT t.customer_id) AS customers_with_debt,
+                COUNT(*) AS invoices_with_debt,
                 COALESCE(SUM(CASE WHEN t.due_date < CURRENT_DATE THEN t.balance ELSE 0 END), 0) AS overdue_debt,
                 COUNT(CASE WHEN t.due_date < CURRENT_DATE THEN 1 END) AS overdue_invoices,
                 COUNT(DISTINCT CASE WHEN t.due_date < CURRENT_DATE THEN t.customer_id END) AS overdue_customers,
                 COALESCE(SUM(CASE WHEN t.due_date >= CURRENT_DATE THEN t.balance ELSE 0 END), 0) AS current_debt,
                 COUNT(CASE WHEN t.due_date >= CURRENT_DATE THEN 1 END) AS current_invoices,
-                COUNT(DISTINCT CASE WHEN t.due_date >= CURRENT_DATE THEN t.customer_id END) AS current_customers
+                COUNT(DISTINCT CASE WHEN t.due_date >= CURRENT_DATE THEN t.customer_id END) AS current_customers,
+                (SELECT COALESCE(SUM(p.amount), 0) FROM payments p WHERE p.status = 'PENDING_APPROVAL') AS pending_validation,
+                (SELECT COALESCE(SUM(cb.total_balance), 0) FROM customer_balances cb) AS total_customer_balance
             FROM (
                 SELECT i.id, i.customer_id, i.due_date,
                        (i.subtotal - COALESCE(i.returned_total, 0) - COALESCE(pa.total_paid, 0)
@@ -128,7 +50,7 @@ public interface ReceivablesJpaRepository
             ) t
             WHERE t.balance > 0
             """, nativeQuery = true)
-    java.util.List<Object[]> findDebtAgingSummary();
+    List<Object[]> findDebtSnapshot();
 
     @Query(value = """
             SELECT COUNT(*)
@@ -149,7 +71,7 @@ public interface ReceivablesJpaRepository
                 SELECT i.customer_id,
                        SUM(i.subtotal - COALESCE(i.returned_total, 0) - COALESCE(pa.total_paid, 0)
                            - COALESCE(cn.total_credit, 0) + COALESCE(dn.total_debit, 0)) AS total_debt,
-                       COUNT(DISTINCT i.id) AS invoice_count,
+                       COUNT(*) AS invoice_count,
                        MIN(i.due_date) AS oldest_invoice_date
                 FROM invoices i
                 LEFT JOIN (
@@ -205,7 +127,7 @@ public interface ReceivablesJpaRepository
                 SELECT i.customer_id,
                        SUM(i.subtotal - COALESCE(i.returned_total, 0) - COALESCE(pa.total_paid, 0)
                            - COALESCE(cn.total_credit, 0) + COALESCE(dn.total_debit, 0)) AS total_debt,
-                       COUNT(DISTINCT i.id) AS invoice_count,
+                       COUNT(*) AS invoice_count,
                        MIN(i.due_date) AS oldest_invoice_date
                 FROM invoices i
                 LEFT JOIN (

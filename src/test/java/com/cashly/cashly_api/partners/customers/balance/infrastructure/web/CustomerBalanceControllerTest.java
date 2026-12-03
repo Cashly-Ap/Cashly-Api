@@ -93,15 +93,34 @@ class CustomerBalanceControllerTest {
         PageResponse<BalanceTransactionResponse> pageResponse = new PageResponse<>(
                 List.of(tx), 1L, 1, 10, 0, true, true, false);
 
-        when(getCustomerBalanceUseCase.getTransactions(customerId, 0, 10))
-                .thenReturn(pageResponse);
+        when(getCustomerBalanceUseCase.getTransactions(customerId, 0, 10,
+                List.of("ALL"))).thenReturn(pageResponse);
 
         ResponseEntity<PageResponse<BalanceTransactionResponse>> result = customerBalanceController
-                .getTransactions(customerId, 0, 10);
+                .getTransactions(customerId, 0, 10, List.of("ALL"));
 
         assertEquals(HttpStatus.OK, result.getStatusCode());
         assertEquals(1, result.getBody().content().size());
-        verify(getCustomerBalanceUseCase).getTransactions(customerId, 0, 10);
+        verify(getCustomerBalanceUseCase).getTransactions(customerId, 0, 10,
+                List.of("ALL"));
+    }
+
+    @Test
+    @DisplayName("should propagate type filter when getting transactions")
+    void should_propagate_type_filter_when_getting_transactions() {
+        UUID customerId = UUID.randomUUID();
+        PageResponse<BalanceTransactionResponse> emptyPage = new PageResponse<>(
+                List.of(), 0L, 0, 10, 0, true, true, true);
+
+        when(getCustomerBalanceUseCase.getTransactions(customerId, 0, 10,
+                List.of("USES"))).thenReturn(emptyPage);
+
+        ResponseEntity<PageResponse<BalanceTransactionResponse>> result = customerBalanceController
+                .getTransactions(customerId, 0, 10, List.of("USES"));
+
+        assertEquals(HttpStatus.OK, result.getStatusCode());
+        verify(getCustomerBalanceUseCase).getTransactions(customerId, 0, 10,
+                List.of("USES"));
     }
 
     @Test
@@ -112,15 +131,16 @@ class CustomerBalanceControllerTest {
         PageResponse<BalanceTransactionResponse> emptyPage = new PageResponse<>(
                 List.of(), 0L, 0, 10, 0, true, true, true);
 
-        when(getCustomerBalanceUseCase.getTransactions(customerId, 0, 10))
-                .thenReturn(emptyPage);
+        when(getCustomerBalanceUseCase.getTransactions(customerId, 0, 10,
+                List.of("ALL"))).thenReturn(emptyPage);
 
         ResponseEntity<PageResponse<BalanceTransactionResponse>> result = customerBalanceController
-                .getTransactions(customerId, 0, 10);
+                .getTransactions(customerId, 0, 10, List.of("ALL"));
 
         assertEquals(HttpStatus.OK, result.getStatusCode());
         assertTrue(result.getBody().content().isEmpty());
-        verify(getCustomerBalanceUseCase).getTransactions(customerId, 0, 10);
+        verify(getCustomerBalanceUseCase).getTransactions(customerId, 0, 10,
+                List.of("ALL"));
     }
 
     @Test

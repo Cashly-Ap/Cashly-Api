@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 @Component
@@ -103,10 +104,21 @@ public class LocalSupplierBalanceGateway implements SupplierBalanceGateway {
 
     @Override
     public TransactionPage findTransactions(UUID supplierId, int page,
-            int size) {
-        Page<SupplierBalanceTransactionEntity> result = transactions
-                .findBySupplierIdOrderByCreatedAtDesc(supplierId, PageRequest
-                        .of(page, size, Sort.by("createdAt").descending()));
+            int size, List<String> types) {
+        PageRequest pageable = PageRequest.of(page, size,
+                Sort.by("createdAt").descending());
+        List<String> selected = types == null ? List.of() : types.stream()
+                .filter(Objects::nonNull)
+                .map(value -> value.trim().toUpperCase())
+                .filter(value -> !value.isEmpty())
+                .distinct()
+                .toList();
+        boolean all = selected.isEmpty() || selected.contains("ALL");
+        Page<SupplierBalanceTransactionEntity> result = all
+                ? transactions.findBySupplierIdOrderByCreatedAtDesc(supplierId,
+                        pageable)
+                : transactions.findBySupplierIdAndTypeIn(supplierId, selected,
+                        pageable);
         List<TransactionView> content = result.getContent().stream()
                 .map(this::toView).toList();
         return new TransactionPage(content, result.getTotalElements(),

@@ -21,6 +21,8 @@ public interface TokenService {
 
     boolean validateToken(String token);
 
+    ParsedToken parse(String token);
+
     UserId extractUserId(String token);
 
     String extractSubjectId(String token);
@@ -34,4 +36,8 @@ public interface TokenService {
     long getAccessTokenExpiration();
 
     long getRefreshTokenExpiration();
+
+    record ParsedToken(String subjectId, AuthenticableType type, String email,
+            LocalDateTime expiration) {
+    }
 }

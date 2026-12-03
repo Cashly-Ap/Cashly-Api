@@ -217,13 +217,48 @@ class CustomerBalanceRepositoryAdapterTest {
             Pageable pageable = PageRequest.of(0, 20);
             PageResponse<BalanceTransaction> result = adapter
                     .findTransactionsByCustomerId(customerId,
-                            pageable.getPageNumber(), pageable.getPageSize());
+                            pageable.getPageNumber(), pageable.getPageSize(),
+                            List.of("ALL"));
 
             assertNotNull(result);
             assertEquals(1, result.content().size());
             assertEquals(transaction.getId(), result.content().get(0).getId());
             verify(jpaRepository).findTransactionsByCustomerId(customerId,
                     pageable);
+        }
+
+        @Test
+        void should_UseCreditsQuery_When_TypeIsCredits() {
+            BalanceTransaction transaction = createTestTransaction();
+            BalanceTransactionEntity entity = BalanceTransactionJpaMapper
+                    .toEntity(transaction);
+
+            when(jpaRepository.findCreditsByCustomerId(any(UUID.class),
+                    any(Pageable.class)))
+                    .thenReturn(new PageImpl<>(List.of(entity)));
+
+            UUID customerId = UUID.randomUUID();
+            PageResponse<BalanceTransaction> result = adapter
+                    .findTransactionsByCustomerId(customerId, 0, 20, List.of("CREDITS"));
+
+            assertEquals(1, result.content().size());
+            verify(jpaRepository).findCreditsByCustomerId(customerId,
+                    PageRequest.of(0, 20));
+        }
+
+        @Test
+        void should_UseUsesQuery_When_TypeIsUses() {
+            when(jpaRepository.findUsesByCustomerId(any(UUID.class),
+                    any(Pageable.class)))
+                    .thenReturn(new PageImpl<>(List.of()));
+
+            UUID customerId = UUID.randomUUID();
+            PageResponse<BalanceTransaction> result = adapter
+                    .findTransactionsByCustomerId(customerId, 0, 20, List.of("uses"));
+
+            assertTrue(result.content().isEmpty());
+            verify(jpaRepository).findUsesByCustomerId(customerId,
+                    PageRequest.of(0, 20));
         }
 
         @Test
@@ -238,7 +273,8 @@ class CustomerBalanceRepositoryAdapterTest {
             Pageable pageable = PageRequest.of(0, 20);
             PageResponse<BalanceTransaction> result = adapter
                     .findTransactionsByCustomerId(customerId,
-                            pageable.getPageNumber(), pageable.getPageSize());
+                            pageable.getPageNumber(), pageable.getPageSize(),
+                            List.of("ALL"));
 
             assertNotNull(result);
             assertTrue(result.content().isEmpty());

@@ -104,6 +104,8 @@ CREATE TABLE `balance_transactions` (
   `company_id` binary(16) NOT NULL DEFAULT 0x92000000000000000000000000000001,
   PRIMARY KEY (`id`),
   KEY `idx_bt_customer` (`customer_id`),
+  KEY `idx_balance_tx_customer_created` (`customer_id`,`created_at`),
+  KEY `idx_balance_tx_customer_amount` (`customer_id`,`amount`,`created_at`),
   KEY `idx_bt_type` (`type`),
   KEY `idx_bt_reference` (`reference_type`,`reference_id`),
   KEY `idx_bt_number` (`number`),

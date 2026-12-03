@@ -19,7 +19,8 @@ public interface SupplierBalanceGateway {
 
     BalanceSnapshot getSnapshot(UUID supplierId);
 
-    TransactionPage findTransactions(UUID supplierId, int page, int size);
+    TransactionPage findTransactions(UUID supplierId, int page, int size,
+            List<String> types);
 
     BigDecimal getBalance(UUID supplierId);
 

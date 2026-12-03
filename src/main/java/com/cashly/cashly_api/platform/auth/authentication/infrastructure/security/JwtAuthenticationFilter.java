@@ -46,8 +46,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         try {
             String jwt = extractJwtFromRequest(request);
 
-            if (jwt != null && tokenService.validateToken(jwt)) {
-                authenticateSubject(request, jwt);
+            if (jwt != null) {
+                TokenService.ParsedToken parsed = tokenService.parse(jwt);
+                if (parsed.type() == AuthenticableType.USER) {
+                    authenticateUser(request, parsed.subjectId());
+                }
             }
         } catch (Exception e) {
             logger.error("Authentication error: " + e.getMessage());
@@ -55,14 +58,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         filterChain.doFilter(request, response);
-    }
-
-    private void authenticateSubject(HttpServletRequest request, String jwt) {
-        if (tokenService.extractSubjectType(jwt) != AuthenticableType.USER) {
-            return;
-        }
-        String subjectId = tokenService.extractSubjectId(jwt);
-        authenticateUser(request, subjectId);
     }
 
     private void authenticateUser(HttpServletRequest request,

@@ -245,6 +245,57 @@ public class JdbcAccessRepository implements AccessRepository {
     }
 
     @Override
+    public Optional<ResolvedAccess> resolved(UUID userId) {
+        boolean[] seen = new boolean[1];
+        boolean[] assignmentActive = new boolean[1];
+        boolean[] roleActive = new boolean[1];
+        long[] roleVersion = new long[1];
+        UUID[] roleId = new UUID[1];
+        UUID[] departmentId = new UUID[1];
+        String[] roleName = new String[1];
+        String[] roleDescription = new String[1];
+        String[] systemKey = new String[1];
+        Map<PermissionModule, Set<PermissionAction>> grants = new EnumMap<>(
+                PermissionModule.class);
+        jdbc.query("""
+                select u.role_id, u.department_id, u.active as assignment_active,
+                       r.name as role_name, r.description as role_description,
+                       r.active as role_active, r.version as role_version,
+                       r.system_key as role_system_key,
+                       p.module as module, p.action as action
+                from users u
+                join auth_roles r on r.id = u.role_id
+                left join auth_role_permissions p on p.role_id = r.id
+                where u.id = ?
+                """, (RowCallbackHandler) row -> {
+                    if (!seen[0]) {
+                        seen[0] = true;
+                        roleId[0] = uuid(row.getBytes("role_id"));
+                        departmentId[0] = uuid(row.getBytes("department_id"));
+                        assignmentActive[0] = row
+                                .getBoolean("assignment_active");
+                        roleName[0] = row.getString("role_name");
+                        roleDescription[0] = row
+                                .getString("role_description");
+                        roleActive[0] = row.getBoolean("role_active");
+                        roleVersion[0] = row.getLong("role_version");
+                        systemKey[0] = row.getString("role_system_key");
+                    }
+                    if (row.getString("module") != null) {
+                        addGrant(row, grants);
+                    }
+                }, bytes(userId));
+        if (!seen[0]) {
+            return Optional.empty();
+        }
+        Role role = withPermissions(new Role(roleId[0], roleName[0],
+                roleDescription[0], roleActive[0], roleVersion[0], systemKey[0],
+                Map.of()), grants);
+        return Optional.of(new ResolvedAccess(new Assignment(roleId[0],
+                departmentId[0], assignmentActive[0]), role));
+    }
+
+    @Override
     public Optional<Assignment> assignment(UUID userId) {
         return jdbc.query(
                 "select role_id,department_id,active from users where id=?",

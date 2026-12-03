@@ -31,9 +31,9 @@ public class GetCustomerBalanceUseCase {
 
     @Transactional(readOnly = true)
     public PageResponse<BalanceTransactionResponse> getTransactions(
-            UUID customerId, int page, int size) {
+            UUID customerId, int page, int size, java.util.List<String> types) {
         PageResponse<BalanceTransaction> transactionPage = customerBalanceRepository
-                .findTransactionsByCustomerId(customerId, page, size);
+                .findTransactionsByCustomerId(customerId, page, size, types);
 
         var content = transactionPage.content().stream()
                 .map(BalanceMapper::toTransactionResponse).toList();

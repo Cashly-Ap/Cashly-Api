@@ -15,6 +15,8 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -56,11 +58,26 @@ public class CustomerBalanceRepositoryAdapter
 
     @Override
     public PageResponse<BalanceTransaction> findTransactionsByCustomerId(
-            UUID customerId, int page, int size) {
-        return PageResponseMapper.from(jpaRepository
-                .findTransactionsByCustomerId(customerId,
-                        PageRequest.of(page, size))
-                .map(BalanceTransactionJpaMapper::toDomain));
+            UUID customerId, int page, int size, List<String> types) {
+        PageRequest pageable = PageRequest.of(page, size);
+        List<String> selected = types == null ? List.of() : types.stream()
+                .filter(Objects::nonNull)
+                .map(value -> value.trim().toUpperCase())
+                .filter(value -> !value.isEmpty())
+                .distinct()
+                .toList();
+        boolean all = selected.isEmpty() || selected.contains("ALL")
+                || (selected.contains("CREDITS") && selected.contains("USES"));
+        var result = all
+                ? jpaRepository.findTransactionsByCustomerId(customerId,
+                        pageable)
+                : selected.contains("CREDITS")
+                        ? jpaRepository.findCreditsByCustomerId(customerId,
+                                pageable)
+                        : jpaRepository.findUsesByCustomerId(customerId,
+                                pageable);
+        return PageResponseMapper
+                .from(result.map(BalanceTransactionJpaMapper::toDomain));
     }
 
     @Override

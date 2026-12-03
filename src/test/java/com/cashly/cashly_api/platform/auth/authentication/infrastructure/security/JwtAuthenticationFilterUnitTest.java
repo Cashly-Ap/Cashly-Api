@@ -147,7 +147,8 @@ class JwtAuthenticationFilterUnitTest {
     @Test
     void rejectsInvalidTokenBeforeResolvingPermissions() throws Exception {
         when(request.getHeader("Authorization")).thenReturn("Bearer " + TOKEN);
-        when(tokens.validateToken(TOKEN)).thenReturn(false);
+        when(tokens.parse(TOKEN))
+                .thenThrow(new IllegalArgumentException("Invalid token"));
 
         filter.doFilterInternal(request, response, chain);
 
@@ -159,7 +160,7 @@ class JwtAuthenticationFilterUnitTest {
     @Test
     void continuesFilterChainAfterTokenFailure() throws Exception {
         when(request.getHeader("Authorization")).thenReturn("Bearer " + TOKEN);
-        when(tokens.validateToken(TOKEN))
+        when(tokens.parse(TOKEN))
                 .thenThrow(new IllegalArgumentException("Malformed token"));
 
         filter.doFilterInternal(request, response, chain);
@@ -171,10 +172,8 @@ class JwtAuthenticationFilterUnitTest {
 
     private void validToken() {
         when(request.getHeader("Authorization")).thenReturn("Bearer " + TOKEN);
-        when(tokens.validateToken(TOKEN)).thenReturn(true);
-        when(tokens.extractSubjectType(TOKEN))
-                .thenReturn(AuthenticableType.USER);
-        when(tokens.extractSubjectId(TOKEN)).thenReturn(USER_ID.toString());
+        when(tokens.parse(TOKEN)).thenReturn(new TokenService.ParsedToken(
+                USER_ID.toString(), AuthenticableType.USER, null, null));
     }
 
     private AccessService.CurrentAccess current(Set<String> permissions) {

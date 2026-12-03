@@ -92,18 +92,18 @@ class GetCustomerBalanceUseCaseTest {
 
         when(customerBalanceRepository.findTransactionsByCustomerId(
                 eq(customerId), org.mockito.ArgumentMatchers.anyInt(),
-                org.mockito.ArgumentMatchers.anyInt()))
+                org.mockito.ArgumentMatchers.anyInt(), eq(List.of("ALL"))))
                 .thenReturn(PageResponseMapper.from(page));
 
         PageResponse<BalanceTransactionResponse> response = useCase
-                .getTransactions(customerId, 0, 10);
+                .getTransactions(customerId, 0, 10, List.of("ALL"));
 
         assertNotNull(response);
         assertEquals(1, response.content().size());
         assertEquals(customerId, response.content().getFirst().customerId());
         verify(customerBalanceRepository).findTransactionsByCustomerId(
                 eq(customerId), org.mockito.ArgumentMatchers.anyInt(),
-                org.mockito.ArgumentMatchers.anyInt());
+                org.mockito.ArgumentMatchers.anyInt(), eq(List.of("ALL")));
     }
 
     @Test
@@ -115,17 +115,35 @@ class GetCustomerBalanceUseCaseTest {
 
         when(customerBalanceRepository.findTransactionsByCustomerId(
                 eq(customerId), org.mockito.ArgumentMatchers.anyInt(),
-                org.mockito.ArgumentMatchers.anyInt()))
+                org.mockito.ArgumentMatchers.anyInt(), eq(List.of("ALL"))))
                 .thenReturn(PageResponseMapper.from(emptyPage));
 
         PageResponse<BalanceTransactionResponse> response = useCase
-                .getTransactions(customerId, 0, 10);
+                .getTransactions(customerId, 0, 10, List.of("ALL"));
 
         assertNotNull(response);
         assertTrue(response.content().isEmpty());
         assertTrue(response.empty());
         verify(customerBalanceRepository).findTransactionsByCustomerId(
                 eq(customerId), org.mockito.ArgumentMatchers.anyInt(),
-                org.mockito.ArgumentMatchers.anyInt());
+                org.mockito.ArgumentMatchers.anyInt(), eq(List.of("ALL")));
+    }
+
+    @Test
+    @DisplayName("should filter transactions by credits")
+    void should_filter_transactions_by_credits() {
+        UUID customerId = UUID.randomUUID();
+        when(customerBalanceRepository.findTransactionsByCustomerId(
+                eq(customerId), org.mockito.ArgumentMatchers.anyInt(),
+                org.mockito.ArgumentMatchers.anyInt(), eq(List.of("CREDITS"))))
+                .thenReturn(PageResponseMapper.from(Page.empty()));
+
+        PageResponse<BalanceTransactionResponse> response = useCase
+                .getTransactions(customerId, 0, 10, List.of("CREDITS"));
+
+        assertTrue(response.content().isEmpty());
+        verify(customerBalanceRepository).findTransactionsByCustomerId(
+                eq(customerId), org.mockito.ArgumentMatchers.anyInt(),
+                org.mockito.ArgumentMatchers.anyInt(), eq(List.of("CREDITS")));
     }
 }

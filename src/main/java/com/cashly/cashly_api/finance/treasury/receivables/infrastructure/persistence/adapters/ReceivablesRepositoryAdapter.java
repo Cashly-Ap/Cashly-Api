@@ -43,45 +43,22 @@ public class ReceivablesRepositoryAdapter implements ReceivablesQueryGateway {
 
     @Override
     public ReceivablesSummaryResponse findSummary() {
-        BigDecimal totalDebt = receivablesJpaRepository.findTotalDebt();
-        if (totalDebt == null)
-            totalDebt = BigDecimal.ZERO;
-        long customersWithDebt = receivablesJpaRepository
-                .countCustomersWithDebt();
-        long invoicesWithDebt = receivablesJpaRepository
-                .countInvoicesWithDebt();
-        BigDecimal pendingValidation = receivablesJpaRepository
-                .findTotalPendingValidationAmount();
-        if (pendingValidation == null)
-            pendingValidation = BigDecimal.ZERO;
-
-        BigDecimal totalCustomerBalance = BigDecimal.ZERO;
-        Query balanceSumQuery = entityManager.createNativeQuery(
-                "SELECT COALESCE(SUM(total_balance), 0) FROM customer_balances");
-        Object sumResult = balanceSumQuery.getSingleResult();
-        if (sumResult != null) {
-            totalCustomerBalance = (BigDecimal) sumResult;
-        }
-
-        List<Object[]> agingRows = receivablesJpaRepository
-                .findDebtAgingSummary();
-        Object[] aging = agingRows.isEmpty() ? new Object[6] : agingRows.get(0);
-        BigDecimal overdueDebt = aging[0] != null ? (BigDecimal) aging[0]
-                : BigDecimal.ZERO;
-        long overdueInvoices = aging[1] != null
-                ? ((Number) aging[1]).longValue()
-                : 0L;
-        long overdueCustomers = aging[2] != null
-                ? ((Number) aging[2]).longValue()
-                : 0L;
-        BigDecimal currentDebt = aging[3] != null ? (BigDecimal) aging[3]
-                : BigDecimal.ZERO;
-        long currentInvoices = aging[4] != null
-                ? ((Number) aging[4]).longValue()
-                : 0L;
-        long currentCustomers = aging[5] != null
-                ? ((Number) aging[5]).longValue()
-                : 0L;
+        List<Object[]> snapshotRows = receivablesJpaRepository
+                .findDebtSnapshot();
+        Object[] snapshot = snapshotRows == null || snapshotRows.isEmpty()
+                ? new Object[9]
+                : snapshotRows.get(0);
+        BigDecimal totalDebt = reportAmount(snapshot[0]);
+        long customersWithDebt = asLong(snapshot[1]);
+        long invoicesWithDebt = asLong(snapshot[2]);
+        BigDecimal overdueDebt = reportAmount(snapshot[3]);
+        long overdueInvoices = asLong(snapshot[4]);
+        long overdueCustomers = asLong(snapshot[5]);
+        BigDecimal currentDebt = reportAmount(snapshot[6]);
+        long currentInvoices = asLong(snapshot[7]);
+        long currentCustomers = asLong(snapshot[8]);
+        BigDecimal pendingValidation = reportAmount(snapshot[9]);
+        BigDecimal totalCustomerBalance = reportAmount(snapshot[10]);
 
         return new ReceivablesSummaryResponse(totalDebt, customersWithDebt,
                 invoicesWithDebt, pendingValidation, totalCustomerBalance,
@@ -233,7 +210,7 @@ public class ReceivablesRepositoryAdapter implements ReceivablesQueryGateway {
                     SELECT i.customer_id,
                            SUM(i.subtotal - COALESCE(i.returned_total, 0) - COALESCE(pa.total_paid, 0)
                                - COALESCE(cn.total_credit, 0) + COALESCE(dn.total_debit, 0)) AS total_debt,
-                           COUNT(DISTINCT i.id) AS invoice_count,
+                           COUNT(*) AS invoice_count,
                            MIN(i.due_date) AS oldest_invoice_date
                     FROM invoices i
                     LEFT JOIN (
@@ -311,34 +288,48 @@ public class ReceivablesRepositoryAdapter implements ReceivablesQueryGateway {
 
         Query debtQuery = entityManager.createNativeQuery(
                 """
-                        SELECT COALESCE(SUM(i.subtotal - COALESCE(i.returned_total, 0) - COALESCE(pa.total_paid, 0)
-                            - COALESCE(cn.total_credit, 0) + COALESCE(dn.total_debit, 0)), 0)
-                        FROM invoices i
-                        LEFT JOIN (
-                            SELECT p_allocs.invoice_id, SUM(p_allocs.allocated_amount) AS total_paid
-                            FROM payment_allocations p_allocs
-                            GROUP BY p_allocs.invoice_id
-                        ) pa ON i.id = pa.invoice_id
-                        LEFT JOIN (
-                            SELECT cn2.invoice_id, SUM(cn2.amount) AS total_credit
-                            FROM credit_notes cn2
-                            GROUP BY cn2.invoice_id
-                        ) cn ON cn.invoice_id = i.id
-                        LEFT JOIN (
-                            SELECT dn2.invoice_id, SUM(dn2.amount) AS total_debit
-                            FROM debit_notes dn2
-                            GROUP BY dn2.invoice_id
-                        ) dn ON dn.invoice_id = i.id
-                        WHERE i.customer_id = :customerId
-                          AND i.status NOT IN ('CANCELLED', 'DRAFT')
-                          AND i.status <> 'FULLY_RETURNED'
-                          AND (i.subtotal - COALESCE(i.returned_total, 0) - COALESCE(pa.total_paid, 0)
-                            - COALESCE(cn.total_credit, 0) + COALESCE(dn.total_debit, 0)) > 0
+                        SELECT d.total_debt, d.invoice_count,
+                               p.pending_amount, p.pending_count
+                        FROM (
+                            SELECT COALESCE(SUM(i.subtotal - COALESCE(i.returned_total, 0) - COALESCE(pa.total_paid, 0)
+                                - COALESCE(cn.total_credit, 0) + COALESCE(dn.total_debit, 0)), 0) AS total_debt,
+                                   COUNT(*) AS invoice_count
+                            FROM invoices i
+                            LEFT JOIN (
+                                SELECT p_allocs.invoice_id, SUM(p_allocs.allocated_amount) AS total_paid
+                                FROM payment_allocations p_allocs
+                                GROUP BY p_allocs.invoice_id
+                            ) pa ON i.id = pa.invoice_id
+                            LEFT JOIN (
+                                SELECT cn2.invoice_id, SUM(cn2.amount) AS total_credit
+                                FROM credit_notes cn2
+                                GROUP BY cn2.invoice_id
+                            ) cn ON cn.invoice_id = i.id
+                            LEFT JOIN (
+                                SELECT dn2.invoice_id, SUM(dn2.amount) AS total_debit
+                                FROM debit_notes dn2
+                                GROUP BY dn2.invoice_id
+                            ) dn ON dn.invoice_id = i.id
+                            WHERE i.customer_id = :customerId
+                              AND i.status NOT IN ('CANCELLED', 'DRAFT')
+                              AND i.status <> 'FULLY_RETURNED'
+                              AND (i.subtotal - COALESCE(i.returned_total, 0) - COALESCE(pa.total_paid, 0)
+                                - COALESCE(cn.total_credit, 0) + COALESCE(dn.total_debit, 0)) > 0
+                        ) d
+                        CROSS JOIN (
+                            SELECT COALESCE(SUM(amount), 0) AS pending_amount,
+                                   COUNT(*) AS pending_count
+                            FROM payments
+                            WHERE customer_id = :customerId
+                              AND status IN ('PENDING_APPROVAL', 'DRAFT')
+                        ) p
                         """);
         debtQuery.setParameter("customerId", customerId);
-        BigDecimal totalDebt = (BigDecimal) debtQuery.getSingleResult();
-        if (totalDebt == null)
-            totalDebt = BigDecimal.ZERO;
+        Object[] debtRow = (Object[]) debtQuery.getSingleResult();
+        BigDecimal totalDebt = reportAmount(debtRow[0]);
+        long invoicesWithDebtCount = asLong(debtRow[1]);
+        BigDecimal pendingPaymentsAmount = reportAmount(debtRow[2]);
+        long pendingPaymentsCount = asLong(debtRow[3]);
 
         BigDecimal creditLimit = customer.map(
                 ReceivablesCustomerProfileGateway.CustomerProfile::creditLimit)
@@ -346,64 +337,6 @@ public class ReceivablesRepositoryAdapter implements ReceivablesQueryGateway {
         BigDecimal availableDebt = customer.isPresent()
                 ? creditLimit.subtract(totalDebt).max(BigDecimal.ZERO)
                 : BigDecimal.ZERO;
-
-        Query invoicesQuery = entityManager.createNativeQuery(
-                """
-                        SELECT i.id, i.invoice_number, i.status, i.due_date, i.created_at,
-                               i.subtotal,
-                               COALESCE(i.returned_total, 0) AS returned_total,
-                               COALESCE(pa.total_paid, 0) AS total_paid,
-                               COALESCE(cn.total_credit, 0) AS credit_applied,
-                               COALESCE(dn.total_debit, 0) AS debit_applied,
-                               (i.subtotal - COALESCE(i.returned_total, 0)
-                                 - COALESCE(cn.total_credit, 0) + COALESCE(dn.total_debit, 0)) AS total,
-                               (i.subtotal - COALESCE(i.returned_total, 0) - COALESCE(pa.total_paid, 0)
-                                 - COALESCE(cn.total_credit, 0) + COALESCE(dn.total_debit, 0)) AS balance,
-                               p_all.payment_id AS pending_payment_id,
-                               p_all.payment_status AS pending_payment_status
-                        FROM invoices i
-                        LEFT JOIN (
-                            SELECT p_allocs.invoice_id, SUM(p_allocs.allocated_amount) AS total_paid
-                            FROM payment_allocations p_allocs
-                            GROUP BY p_allocs.invoice_id
-                        ) pa ON i.id = pa.invoice_id
-                        LEFT JOIN (
-                            SELECT cn2.invoice_id, SUM(cn2.amount) AS total_credit
-                            FROM credit_notes cn2
-                            GROUP BY cn2.invoice_id
-                        ) cn ON cn.invoice_id = i.id
-                        LEFT JOIN (
-                            SELECT dn2.invoice_id, SUM(dn2.amount) AS total_debit
-                            FROM debit_notes dn2
-                            GROUP BY dn2.invoice_id
-                        ) dn ON dn.invoice_id = i.id
-                        LEFT JOIN (
-                            SELECT pa2.invoice_id, ANY_VALUE(pa2.payment_id) AS payment_id, 'APPLIED' AS payment_status
-                            FROM payment_allocations pa2
-                            JOIN payments p2 ON p2.id = pa2.payment_id
-                            WHERE p2.status = 'APPLIED'
-                            GROUP BY pa2.invoice_id
-                        ) p_all ON p_all.invoice_id = i.id
-                        WHERE i.customer_id = :customerId
-                          AND i.status NOT IN ('CANCELLED', 'DRAFT')
-                          AND i.status <> 'FULLY_RETURNED'
-                          AND (i.subtotal - COALESCE(i.returned_total, 0) - COALESCE(pa.total_paid, 0)
-                            - COALESCE(cn.total_credit, 0) + COALESCE(dn.total_debit, 0)) > 0
-                        ORDER BY CASE WHEN i.due_date < CURRENT_DATE THEN 0 ELSE 1 END ASC, i.due_date ASC, i.created_at DESC
-                        """);
-        invoicesQuery.setParameter("customerId", customerId);
-        @SuppressWarnings("unchecked")
-        List<Object[]> invoiceRows = invoicesQuery.getResultList();
-
-        List<CustomerInvoiceDebtResponse> invoices = invoiceRows.stream()
-                .map(row -> new CustomerInvoiceDebtResponse(toUuid(row[0]),
-                        (String) row[1], (String) row[2], toLocalDate(row[4]),
-                        toLocalDate(row[3]), (BigDecimal) row[5],
-                        (BigDecimal) row[6], (BigDecimal) row[7],
-                        (BigDecimal) row[8], (BigDecimal) row[9],
-                        (BigDecimal) row[10], (BigDecimal) row[11],
-                        toUuid(row[12]), (String) row[13]))
-                .toList();
 
         String phone = customer
                 .flatMap(profile -> profile.phones().stream().findFirst())
@@ -421,10 +354,10 @@ public class ReceivablesRepositoryAdapter implements ReceivablesQueryGateway {
                 customer.map(
                         ReceivablesCustomerProfileGateway.CustomerProfile::rif)
                         .orElse(null),
-                phone, email, totalDebt, BigDecimal.ZERO,
+                phone, email, totalDebt, pendingPaymentsAmount,
                 availableDebt.add(customerBalance), creditLimit,
-                availableDebt.add(customerBalance), customerBalance, invoices,
-                0L);
+                availableDebt.add(customerBalance), customerBalance,
+                invoicesWithDebtCount, pendingPaymentsCount);
     }
 
     @Override
@@ -496,7 +429,7 @@ public class ReceivablesRepositoryAdapter implements ReceivablesQueryGateway {
             whereClauseCond += " AND (i.invoice_number LIKE :search)";
         }
 
-        String countSql = "SELECT COUNT(DISTINCT i.id)\n"
+        String countSql = "SELECT COUNT(*)\n"
                 + "            FROM invoices i\n" + "            LEFT JOIN (\n"
                 + "                SELECT p_allocs.invoice_id, SUM(p_allocs.allocated_amount) AS total_paid\n"
                 + "                FROM payment_allocations p_allocs\n"
@@ -756,6 +689,10 @@ public class ReceivablesRepositoryAdapter implements ReceivablesQueryGateway {
     }
     private static BigDecimal reportAmount(Object value) {
         return value == null ? BigDecimal.ZERO : (BigDecimal) value;
+    }
+
+    private static long asLong(Object value) {
+        return value == null ? 0L : ((Number) value).longValue();
     }
 
     private static String statusCondition(String status, String balanceExpr,

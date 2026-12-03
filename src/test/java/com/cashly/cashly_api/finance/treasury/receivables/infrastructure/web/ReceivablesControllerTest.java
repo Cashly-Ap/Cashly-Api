@@ -1,9 +1,12 @@
 package com.cashly.cashly_api.finance.treasury.receivables.infrastructure.web;
 
+import com.cashly.cashly_api.finance.treasury.receivables.application.dto.response.CustomerDebtOverviewResponse;
 import com.cashly.cashly_api.finance.treasury.receivables.application.dto.response.CustomerDebtSummaryResponse;
 import com.cashly.cashly_api.finance.treasury.receivables.application.dto.response.CustomerInvoiceDebtResponse;
 import com.cashly.cashly_api.finance.treasury.receivables.application.dto.response.ReceivablesSummaryResponse;
+import com.cashly.cashly_api.finance.treasury.receivables.application.customer_debt.use_case.GetCustomerDebtOverviewUseCase;
 import com.cashly.cashly_api.finance.treasury.receivables.application.customer_debt.use_case.GetCustomerDebtUseCase;
+import com.cashly.cashly_api.partners.customers.balance.application.ports.in.CustomerBalanceQuery;
 import com.cashly.cashly_api.finance.treasury.receivables.application.customer_invoices.use_case.GetCustomerInvoicesUseCase;
 import com.cashly.cashly_api.finance.treasury.receivables.application.payment_history.use_case.GetPaymentHistoryUseCase;
 import com.cashly.cashly_api.finance.treasury.receivables.application.summary.use_case.GetReceivablesSummaryUseCase;
@@ -40,6 +43,9 @@ class ReceivablesControllerTest {
 
     @Mock
     private GetCustomerDebtUseCase getCustomerDebtUseCase;
+
+    @Mock
+    private GetCustomerDebtOverviewUseCase getCustomerDebtOverviewUseCase;
 
     @Mock
     private GetCustomerInvoicesUseCase getCustomerInvoicesUseCase;
@@ -91,7 +97,7 @@ class ReceivablesControllerTest {
         CustomerDebtSummaryResponse response = new CustomerDebtSummaryResponse(
                 id, "Customer", "J-123", null, null, BigDecimal.TEN,
                 BigDecimal.ZERO, BigDecimal.TEN, BigDecimal.valueOf(100),
-                BigDecimal.valueOf(90), BigDecimal.ZERO, List.of(), 0L);
+                BigDecimal.valueOf(90), BigDecimal.ZERO, 2L, 0L);
 
         when(getCustomerDebtUseCase.execute(id)).thenReturn(response);
 
@@ -100,7 +106,37 @@ class ReceivablesControllerTest {
 
         assertEquals(HttpStatus.OK, result.getStatusCode());
         assertEquals(id, result.getBody().customerId());
+        assertEquals(2L, result.getBody().invoicesWithDebtCount());
         verify(getCustomerDebtUseCase).execute(id);
+    }
+
+    @Test
+    @DisplayName("should get customer overview and return 200")
+    void should_get_customer_overview_and_return_200() {
+        UUID id = UUID.randomUUID();
+        CustomerDebtSummaryResponse summary = new CustomerDebtSummaryResponse(
+                id, "Customer", "J-123", null, null, BigDecimal.TEN,
+                BigDecimal.ZERO, BigDecimal.TEN, BigDecimal.valueOf(100),
+                BigDecimal.valueOf(90), BigDecimal.ZERO, 2L, 0L);
+        PageResponse<CustomerInvoiceDebtResponse> invoices = new PageResponse<>(
+                List.of(), 0L, 0, 20, 0, true, true, true);
+        CustomerBalanceQuery.BalanceSummary balance = new CustomerBalanceQuery.BalanceSummary(
+                id, BigDecimal.ZERO, null, null);
+        PageResponse<CustomerBalanceQuery.TransactionView> transactions = new PageResponse<>(
+                List.of(), 0L, 0, 10, 0, true, true, true);
+        CustomerDebtOverviewResponse overview = new CustomerDebtOverviewResponse(
+                summary, invoices, balance, transactions);
+
+        when(getCustomerDebtOverviewUseCase.execute(id, 0, 20, 0, 10, "ALL"))
+                .thenReturn(overview);
+
+        ResponseEntity<CustomerDebtOverviewResponse> result = receivablesController
+                .getCustomerDebtOverview(id, 0, 20, 0, 10, "ALL");
+
+        assertEquals(HttpStatus.OK, result.getStatusCode());
+        assertEquals(2L, result.getBody().summary().invoicesWithDebtCount());
+        verify(getCustomerDebtOverviewUseCase).execute(id, 0, 20, 0, 10,
+                "ALL");
     }
 
     @SuppressWarnings("unchecked")

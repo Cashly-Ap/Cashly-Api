@@ -16,6 +16,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/customers/{customerId}/balance")
@@ -46,9 +47,10 @@ public class CustomerBalanceController {
     public ResponseEntity<PageResponse<BalanceTransactionResponse>> getTransactions(
             @PathVariable UUID customerId,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(required = false) List<String> type) {
         return ResponseEntity.ok(getCustomerBalanceUseCase
-                .getTransactions(customerId, page, size));
+                .getTransactions(customerId, page, size, type));
     }
 
     @PostMapping("/advance")

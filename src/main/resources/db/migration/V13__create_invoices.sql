@@ -32,6 +32,7 @@ CREATE TABLE `invoices` (
   KEY `idx_invoices_status` (`status`),
   KEY `idx_invoices_created_at` (`created_at`),
   KEY `idx_invoices_customer_status_created` (`customer_id`,`status`,`created_at`),
+  KEY `idx_invoices_customer_status_due` (`customer_id`,`status`,`due_date`),
   KEY `idx_invoices_status_created` (`status`,`created_at`),
   KEY `idx_invoices_status_due` (`status`,`due_date`),
   KEY `fk_invoices_company` (`company_id`),

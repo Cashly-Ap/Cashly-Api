@@ -44,10 +44,13 @@ public class NotificationChannelInterceptor implements ChannelInterceptor {
                 throw new AccessDeniedException("Authentication required");
             }
             String token = authorization.substring(7);
-            if (!tokens.validateToken(token)) {
+            TokenService.ParsedToken parsed;
+            try {
+                parsed = tokens.parse(token);
+            } catch (RuntimeException invalid) {
                 throw new AccessDeniedException("Invalid token");
             }
-            String subject = tokens.extractSubjectId(token);
+            String subject = parsed.subjectId();
             access.resolve(UUID.fromString(subject));
             headers.setUser(new UsernamePasswordAuthenticationToken(subject,
                     null, List.of()));

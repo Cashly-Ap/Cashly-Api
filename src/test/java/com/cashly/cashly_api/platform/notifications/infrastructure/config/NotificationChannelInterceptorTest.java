@@ -1,5 +1,6 @@
 package com.cashly.cashly_api.platform.notifications.infrastructure.config;
 
+import com.cashly.cashly_api.platform.auth.authentication.domain.valueobjects.AuthenticableType;
 import com.cashly.cashly_api.platform.auth.authorization.application.services.AccessService;
 import com.cashly.cashly_api.platform.auth.token.domain.services.TokenService;
 import org.junit.jupiter.api.Test;
@@ -33,8 +34,8 @@ class NotificationChannelInterceptorTest {
         assertThatThrownBy(
                 () -> send(StompHeaderAccessor.create(StompCommand.CONNECT)))
                 .isInstanceOf(AccessDeniedException.class);
-        when(tokens.validateToken("token")).thenReturn(true);
-        when(tokens.extractSubjectId("token")).thenReturn(userId.toString());
+        when(tokens.parse("token")).thenReturn(new TokenService.ParsedToken(
+                userId.toString(), AuthenticableType.USER, null, null));
         when(access.resolve(userId))
                 .thenThrow(new AccessDeniedException("Inactive"));
         var headers = StompHeaderAccessor.create(StompCommand.CONNECT);

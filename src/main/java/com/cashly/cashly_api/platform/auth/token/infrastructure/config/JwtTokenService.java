@@ -162,6 +162,26 @@ public class JwtTokenService implements TokenService {
     }
 
     @Override
+    public ParsedToken parse(String token) {
+        if (token == null || token.trim().isEmpty()) {
+            throw new IllegalArgumentException("Token cannot be null or empty");
+        }
+        Claims claims = extractClaims(token);
+        String type = claims.get("type", String.class);
+        Date expiration = claims.getExpiration();
+        return new ParsedToken(claims.getSubject(),
+                type == null
+                        ? AuthenticableType.USER
+                        : AuthenticableType.valueOf(type),
+                claims.get("email", String.class),
+                expiration == null
+                        ? null
+                        : expiration.toInstant()
+                                .atZone(ZoneId.systemDefault())
+                                .toLocalDateTime());
+    }
+
+    @Override
     public UserId extractUserId(String token) {
         if (token == null || token.trim().isEmpty()) {
             throw new IllegalArgumentException("Token cannot be null or empty");

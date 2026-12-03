@@ -102,6 +102,8 @@ CREATE TABLE `supplier_balance_transactions` (
   `company_id` binary(16) NOT NULL DEFAULT 0x92000000000000000000000000000001,
   PRIMARY KEY (`id`),
   KEY `idx_sbt_supplier` (`supplier_id`),
+  KEY `idx_supplier_balance_tx_created` (`supplier_id`,`created_at`),
+  KEY `idx_supplier_balance_tx_type_created` (`supplier_id`,`type`,`created_at`),
   KEY `idx_sbt_type` (`type`),
   KEY `idx_sbt_reference` (`reference_type`,`reference_id`),
   KEY `idx_sbt_number` (`number`),

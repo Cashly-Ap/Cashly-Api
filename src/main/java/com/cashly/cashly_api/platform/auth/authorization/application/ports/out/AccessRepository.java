@@ -23,6 +23,9 @@ public interface AccessRepository {
     void lockAdministration();
     long activeSystemAdministrators();
     Optional<Assignment> assignment(UUID userId);
+    Optional<ResolvedAccess> resolved(UUID userId);
     record Assignment(UUID roleId, UUID departmentId, boolean active) {
+    }
+    record ResolvedAccess(Assignment assignment, Role role) {
     }
 }

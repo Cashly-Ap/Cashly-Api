@@ -1,11 +1,13 @@
 package com.cashly.cashly_api.finance.treasury.payables.infrastructure.web;
 
+import com.cashly.cashly_api.finance.treasury.payables.application.customer_debt.use_case.GetSupplierDebtOverviewUseCase;
 import com.cashly.cashly_api.finance.treasury.payables.application.customer_debt.use_case.GetSupplierDebtUseCase;
 import com.cashly.cashly_api.finance.treasury.payables.application.customer_debt.use_case.SearchSupplierDebtUseCase;
 import com.cashly.cashly_api.finance.treasury.payables.application.customer_debt.use_case.SupplierDebtAction;
 import com.cashly.cashly_api.finance.treasury.payables.application.dto.response.PayablePaymentHistoryResponse;
 import com.cashly.cashly_api.finance.treasury.payables.application.dto.response.PayablesSummaryResponse;
 import com.cashly.cashly_api.finance.treasury.payables.application.dto.response.SupplierDebtListResponse;
+import com.cashly.cashly_api.finance.treasury.payables.application.dto.response.SupplierDebtOverviewResponse;
 import com.cashly.cashly_api.finance.treasury.payables.application.dto.response.SupplierDebtSummaryResponse;
 import com.cashly.cashly_api.finance.treasury.payables.application.dto.response.SupplierPurchaseDebtResponse;
 import com.cashly.cashly_api.finance.treasury.payables.application.payment_history.use_case.GetPayablePaymentHistoryUseCase;
@@ -24,16 +26,19 @@ public class PayablesController {
     private final GetPayablesSummaryUseCase summary;
     private final SearchSupplierDebtUseCase search;
     private final GetSupplierDebtUseCase detail;
+    private final GetSupplierDebtOverviewUseCase overview;
     private final GetSupplierPurchasesUseCase purchases;
     private final GetPayablePaymentHistoryUseCase paymentHistory;
 
     public PayablesController(GetPayablesSummaryUseCase summary,
             SearchSupplierDebtUseCase search, GetSupplierDebtUseCase detail,
+            GetSupplierDebtOverviewUseCase overview,
             GetSupplierPurchasesUseCase purchases,
             GetPayablePaymentHistoryUseCase paymentHistory) {
         this.summary = summary;
         this.search = search;
         this.detail = detail;
+        this.overview = overview;
         this.purchases = purchases;
         this.paymentHistory = paymentHistory;
     }
@@ -61,6 +66,18 @@ public class PayablesController {
     @PreAuthorize("hasAuthority('FINANCE_TREASURY_PAYABLES_VIEW_DEBT')")
     public SupplierDebtSummaryResponse getSupplier(@PathVariable UUID id) {
         return detail.execute(id);
+    }
+
+    @GetMapping("/suppliers/{id}/overview")
+    @PreAuthorize("hasAuthority('FINANCE_TREASURY_PAYABLES_VIEW_DEBT')")
+    public SupplierDebtOverviewResponse getSupplierOverview(@PathVariable UUID id,
+            @RequestParam(defaultValue = "0") int purchasePage,
+            @RequestParam(defaultValue = "20") int purchaseSize,
+            @RequestParam(defaultValue = "0") int txPage,
+            @RequestParam(defaultValue = "10") int txSize,
+            @RequestParam(defaultValue = "ALL") String txType) {
+        return overview.execute(id, purchasePage, purchaseSize, txPage, txSize,
+                txType);
     }
 
     @GetMapping("/suppliers/{id}/purchases")

@@ -1,11 +1,13 @@
 package com.cashly.cashly_api.finance.treasury.payables.infrastructure.config;
 
+import com.cashly.cashly_api.finance.treasury.payables.application.customer_debt.use_case.GetSupplierDebtOverviewUseCase;
 import com.cashly.cashly_api.finance.treasury.payables.application.customer_debt.use_case.GetSupplierDebtUseCase;
 import com.cashly.cashly_api.finance.treasury.payables.application.customer_debt.use_case.SearchSupplierDebtUseCase;
 import com.cashly.cashly_api.finance.treasury.payables.application.payment_history.use_case.GetPayablePaymentHistoryUseCase;
 import com.cashly.cashly_api.finance.treasury.payables.application.ports.out.PayablesQueryGateway;
 import com.cashly.cashly_api.finance.treasury.payables.application.summary.use_case.GetPayablesSummaryUseCase;
 import com.cashly.cashly_api.finance.treasury.payables.application.supplier_purchases.use_case.GetSupplierPurchasesUseCase;
+import com.cashly.cashly_api.finance.treasury.payments.payable.application.ports.in.SupplierBalanceQuery;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -40,5 +42,14 @@ public class PayablesConfig {
     public GetPayablePaymentHistoryUseCase getPayablePaymentHistoryUseCase(
             PayablesQueryGateway gateway) {
         return new GetPayablePaymentHistoryUseCase(gateway);
+    }
+
+    @Bean
+    public GetSupplierDebtOverviewUseCase getSupplierDebtOverviewUseCase(
+            GetSupplierDebtUseCase supplierDebt,
+            GetSupplierPurchasesUseCase supplierPurchases,
+            SupplierBalanceQuery supplierBalance) {
+        return new GetSupplierDebtOverviewUseCase(supplierDebt,
+                supplierPurchases, supplierBalance);
     }
 }
