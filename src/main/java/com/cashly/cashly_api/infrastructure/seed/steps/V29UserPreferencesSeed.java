@@ -21,7 +21,7 @@ public class V29UserPreferencesSeed implements SeedStep {
     @Override
     public void seed() {
         repository.save(ADMIN_USER, new UserPreferences("dark", "minimal",
-                false, false, "es"));
+                true, false, "small", "es"));
         repository.save(OPERATOR_USER, new UserPreferences("system", "minimal",
                 true, false, "es"));
     }
