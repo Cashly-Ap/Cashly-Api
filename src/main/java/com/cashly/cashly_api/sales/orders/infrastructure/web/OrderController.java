@@ -110,6 +110,18 @@ public class OrderController {
         return ResponseEntity.ok(order);
     }
 
+    @GetMapping("/{id}/lines")
+    @PreAuthorize("hasAuthority('SALES_ORDERS_VIEW_DETAIL')")
+    public ResponseEntity<List<OrderDetailResponse.OrderLineDetailResponse>> getLines(
+            @PathVariable UUID id) {
+        OrderDetailResponse order = getOrderByIdUseCase.execute(id);
+        if (!"CONFIRMED".equals(order.status())) {
+            throw new IllegalStateException(
+                    "Only CONFIRMED orders can be used to create invoices");
+        }
+        return ResponseEntity.ok(order.lines());
+    }
+
     @PutMapping("/{id}")
     @PreAuthorize("hasAuthority('SALES_ORDERS_EDIT')")
     public ResponseEntity<OrderDetailResponse> update(@PathVariable UUID id,

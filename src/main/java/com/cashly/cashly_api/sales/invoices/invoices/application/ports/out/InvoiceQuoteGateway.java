@@ -6,6 +6,11 @@ import java.util.UUID;
 public interface InvoiceQuoteGateway {
     Optional<Quote> findQuote(UUID quoteId);
 
-    record Quote(UUID id, UUID customerId, String status) {
+    void markAsConvertedToInvoice(UUID quoteId, UUID invoiceId,
+            String invoiceNumber);
+
+    void revertInvoiceLink(UUID quoteId);
+
+    record Quote(UUID id, String number, UUID customerId, String status) {
     }
 }

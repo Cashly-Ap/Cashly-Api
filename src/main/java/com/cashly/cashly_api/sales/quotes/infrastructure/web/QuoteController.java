@@ -7,6 +7,7 @@ import com.cashly.cashly_api.sales.quotes.application.update.request.UpdateQuote
 import com.cashly.cashly_api.sales.quotes.application.convert_to_invoice.response.QuoteConvertedToInvoiceResponse;
 import com.cashly.cashly_api.sales.quotes.application.convert_to_order.response.QuoteConvertedToOrderResponse;
 import com.cashly.cashly_api.sales.quotes.application.dto.response.QuoteDetailResponse;
+import com.cashly.cashly_api.sales.quotes.application.dto.response.QuoteLineDetailResponse;
 import com.cashly.cashly_api.sales.quotes.application.dto.response.QuoteListResponse;
 import com.cashly.cashly_api.sales.quotes.application.dto.response.QuoteWarehouseResponse;
 import com.cashly.cashly_api.sales.quotes.application.cancel.use_case.CancelQuoteUseCase;
@@ -114,6 +115,13 @@ public class QuoteController {
     public ResponseEntity<QuoteDetailResponse> getById(@PathVariable UUID id) {
         QuoteDetailResponse quote = getQuoteByIdUseCase.execute(id);
         return ResponseEntity.ok(quote);
+    }
+
+    @GetMapping("/{id}/lines")
+    @PreAuthorize("hasAuthority('SALES_QUOTES_VIEW_DETAIL')")
+    public ResponseEntity<List<QuoteLineDetailResponse>> getLines(
+            @PathVariable UUID id) {
+        return ResponseEntity.ok(getQuoteByIdUseCase.execute(id).lines());
     }
 
     @PutMapping("/{id}")

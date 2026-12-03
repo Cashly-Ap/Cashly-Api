@@ -1,6 +1,8 @@
 package com.cashly.cashly_api.sales.invoices.invoices.application.get.use_case;
 
 import com.cashly.cashly_api.sales.invoices.invoices.application.ports.out.InvoiceNoteDetailsGateway;
+import com.cashly.cashly_api.sales.invoices.invoices.application.ports.out.InvoiceOrderGateway;
+import com.cashly.cashly_api.sales.invoices.invoices.application.ports.out.InvoiceQuoteGateway;
 import com.cashly.cashly_api.sales.invoices.invoices.application.ports.out.InvoiceReturnDetailsGateway;
 import com.cashly.cashly_api.sales.invoices.invoices.application.ports.out.StockAvailabilityGateway;
 import com.cashly.cashly_api.sales.invoices.invoices.application.dto.response.InvoiceDetailResponse;
@@ -24,15 +26,20 @@ public class GetInvoiceByIdUseCase {
     private final StockAvailabilityGateway stockAvailability;
     private final InvoiceNoteDetailsGateway noteDetails;
     private final InvoiceReturnDetailsGateway returnDetails;
+    private final InvoiceOrderGateway orders;
+    private final InvoiceQuoteGateway quotes;
 
     public GetInvoiceByIdUseCase(InvoiceRepository invoiceRepository,
             StockAvailabilityGateway stockAvailability,
             InvoiceNoteDetailsGateway noteDetails,
-            InvoiceReturnDetailsGateway returnDetails) {
+            InvoiceReturnDetailsGateway returnDetails, InvoiceOrderGateway orders,
+            InvoiceQuoteGateway quotes) {
         this.invoiceRepository = invoiceRepository;
         this.stockAvailability = stockAvailability;
         this.noteDetails = noteDetails;
         this.returnDetails = returnDetails;
+        this.orders = orders;
+        this.quotes = quotes;
     }
 
     public InvoiceDetailResponse execute(UUID id) {
@@ -85,9 +92,37 @@ public class GetInvoiceByIdUseCase {
         List<InvoiceDetailResponse.ReturnDetail> returns = returnDetails
                 .findByInvoiceId(id).stream().map(this::toReturnDetail)
                 .toList();
+        List<InvoiceDetailResponse.LinkedDocument> linkedOrders = linkedOrders(
+                invoice);
+        List<InvoiceDetailResponse.LinkedDocument> linkedQuotes = linkedQuotes(
+                invoice);
         return InvoiceMapper.toDetailResponse(invoice, enrichmentMap,
                 productStocks, thisInvoiceAllocations, creditApplied,
-                debitApplied, notes, returns);
+                debitApplied, notes, returns, linkedOrders, linkedQuotes);
+    }
+
+    private List<InvoiceDetailResponse.LinkedDocument> linkedOrders(
+            Invoice invoice) {
+        java.util.LinkedHashSet<UUID> ids = new java.util.LinkedHashSet<>(
+                invoice.getOrderIds());
+        if (invoice.getOrderId() != null) {
+            ids.add(invoice.getOrderId());
+        }
+        return ids.stream()
+                .map(id -> orders.findOrder(id))
+                .map(order -> new InvoiceDetailResponse.LinkedDocument(
+                        order.id(), order.number()))
+                .toList();
+    }
+
+    private List<InvoiceDetailResponse.LinkedDocument> linkedQuotes(
+            Invoice invoice) {
+        return invoice.getQuoteIds().stream()
+                .map(id -> quotes.findQuote(id))
+                .flatMap(java.util.Optional::stream)
+                .map(quote -> new InvoiceDetailResponse.LinkedDocument(
+                        quote.id(), quote.number()))
+                .toList();
     }
 
     private InvoiceDetailResponse.NoteInfo toNoteInfo(
