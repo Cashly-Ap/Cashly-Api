@@ -32,7 +32,14 @@ public record UpdatePurchaseRequest(
 
             @NotNull(message = "Unit cost is required") BigDecimal unitCost,
 
-            @NotEmpty(message = "At least one warehouse allocation is required") @Valid List<AllocationRequest> warehouseAllocations) {
+            @NotEmpty(message = "At least one warehouse allocation is required") @Valid List<AllocationRequest> warehouseAllocations,
+
+            Boolean sellByLot) {
+        public LineRequest(UUID productId, BigDecimal quantity,
+                BigDecimal unitCost,
+                List<AllocationRequest> warehouseAllocations) {
+            this(productId, quantity, unitCost, warehouseAllocations, false);
+        }
     }
 
     public record AllocationRequest(

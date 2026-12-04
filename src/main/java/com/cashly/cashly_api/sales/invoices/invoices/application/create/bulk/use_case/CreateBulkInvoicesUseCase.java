@@ -97,7 +97,7 @@ public class CreateBulkInvoicesUseCase {
         validateProducts(productIds, products, errors);
 
         Map<StockKey, BigDecimal> perInvoiceDemand = aggregateDemand(
-                request.lines());
+                request.lines(), products);
         Map<StockKey, BigDecimal> required = multiply(perInvoiceDemand,
                 customerIds.size());
         validateStock(required, customerIds.size(), errors);
@@ -160,14 +160,19 @@ public class CreateBulkInvoicesUseCase {
     }
 
     private Map<StockKey, BigDecimal> aggregateDemand(
-            List<CreateInvoiceRequest.InvoiceLineRequest> lines) {
+            List<CreateInvoiceRequest.InvoiceLineRequest> lines,
+            Map<UUID, Product> products) {
         Map<StockKey, BigDecimal> demand = new LinkedHashMap<>();
         for (CreateInvoiceRequest.InvoiceLineRequest line : lines) {
+            BigDecimal factor = lotFactor(line,
+                    products.get(line.productId()));
             for (CreateInvoiceRequest.WarehouseAllocationRequest allocation : line
                     .warehouseAllocations()) {
                 StockKey key = new StockKey(allocation.warehouseId(),
                         line.productId());
-                demand.merge(key, allocation.allocated(), BigDecimal::add);
+                demand.merge(key,
+                        allocation.allocated().multiply(factor),
+                        BigDecimal::add);
             }
         }
         return demand;
@@ -236,14 +241,32 @@ public class CreateBulkInvoicesUseCase {
 
     private InvoiceLine toLine(
             CreateInvoiceRequest.InvoiceLineRequest line, Product product) {
+        boolean sellByLot = Boolean.TRUE.equals(line.sellByLot());
+        BigDecimal factor = lotFactor(line, product);
         List<InvoiceLineAllocation> allocations = line
                 .warehouseAllocations().stream()
                 .map(allocation -> InvoiceLineAllocation.create(
-                        allocation.warehouseId(), allocation.allocated()))
+                        allocation.warehouseId(),
+                        allocation.allocated().multiply(factor)))
                 .toList();
         return InvoiceLine.create(product.id(), product.name(),
-                product.code(), line.quantity(), line.unitPrice(),
-                allocations);
+                product.code(), line.quantity(), line.unitPrice(), sellByLot,
+                sellByLot ? product.lotType() : null,
+                sellByLot ? product.unitsPerLot() : null,
+                line.quantity().multiply(factor), allocations);
+    }
+
+    private BigDecimal lotFactor(
+            CreateInvoiceRequest.InvoiceLineRequest line, Product product) {
+        if (!Boolean.TRUE.equals(line.sellByLot())) {
+            return BigDecimal.ONE;
+        }
+        if (product == null || !product.sellByLot()
+                || product.unitsPerLot() == null) {
+            throw new IllegalArgumentException(
+                    "Product cannot be sold by lot: " + line.productId());
+        }
+        return BigDecimal.valueOf(product.unitsPerLot());
     }
 
     private List<InventoryGateway.Allocation> toAllocations(

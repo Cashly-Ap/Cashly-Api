@@ -8,5 +8,15 @@ public record QuoteLineDetailResponse(UUID id, UUID productId,
         String productName, String productCode, BigDecimal quantity,
         BigDecimal unitPrice, BigDecimal lineTotal,
         List<QuoteAllocationDetailResponse> allocations,
-        List<WarehouseStockInfoResponse> warehouseStocks) {
+        List<WarehouseStockInfoResponse> warehouseStocks, boolean sellByLot,
+        String lotType, Integer unitsPerLot, BigDecimal baseQuantity) {
+    public QuoteLineDetailResponse(UUID id, UUID productId, String productName,
+            String productCode, BigDecimal quantity, BigDecimal unitPrice,
+            BigDecimal lineTotal,
+            List<QuoteAllocationDetailResponse> allocations,
+            List<WarehouseStockInfoResponse> warehouseStocks) {
+        this(id, productId, productName, productCode, quantity, unitPrice,
+                lineTotal, allocations, warehouseStocks, false, null, null,
+                quantity);
+    }
 }

@@ -20,6 +20,10 @@ public class QuoteLine {
     private BigDecimal quantity;
     private BigDecimal unitPrice;
     private BigDecimal lineTotal;
+    private final boolean sellByLot;
+    private final String lotType;
+    private final Integer unitsPerLot;
+    private final BigDecimal baseQuantity;
     private final List<QuoteAllocation> allocations;
 
     public QuoteLine(UUID productId, String productName, String productCode,
@@ -29,6 +33,14 @@ public class QuoteLine {
 
     public QuoteLine(UUID productId, String productName, String productCode,
             UUID categoryId, BigDecimal quantity, BigDecimal unitPrice) {
+        this(productId, productName, productCode, categoryId, quantity,
+                unitPrice, false, null, null, quantity);
+    }
+
+    public QuoteLine(UUID productId, String productName, String productCode,
+            UUID categoryId, BigDecimal quantity, BigDecimal unitPrice,
+            boolean sellByLot, String lotType, Integer unitsPerLot,
+            BigDecimal baseQuantity) {
         if (productId == null) {
             throw new InvalidQuoteLineException("Product id cannot be null");
         }
@@ -54,12 +66,17 @@ public class QuoteLine {
         this.quantity = quantity;
         this.unitPrice = unitPrice;
         this.lineTotal = quantity.multiply(unitPrice);
+        this.sellByLot = sellByLot;
+        this.lotType = lotType;
+        this.unitsPerLot = unitsPerLot;
+        this.baseQuantity = baseQuantity != null ? baseQuantity : quantity;
         this.allocations = new ArrayList<>();
     }
 
     private QuoteLine(QuoteLineId id, UUID productId, String productName,
             String productCode, UUID categoryId, BigDecimal quantity,
-            BigDecimal unitPrice, BigDecimal lineTotal,
+            BigDecimal unitPrice, BigDecimal lineTotal, boolean sellByLot,
+            String lotType, Integer unitsPerLot, BigDecimal baseQuantity,
             List<QuoteAllocation> allocations) {
         this.id = id;
         this.productId = productId;
@@ -69,6 +86,10 @@ public class QuoteLine {
         this.quantity = quantity;
         this.unitPrice = unitPrice;
         this.lineTotal = lineTotal;
+        this.sellByLot = sellByLot;
+        this.lotType = lotType;
+        this.unitsPerLot = unitsPerLot;
+        this.baseQuantity = baseQuantity != null ? baseQuantity : quantity;
         this.allocations = allocations != null
                 ? new ArrayList<>(allocations)
                 : new ArrayList<>();
@@ -87,7 +108,18 @@ public class QuoteLine {
             BigDecimal quantity, BigDecimal unitPrice, BigDecimal lineTotal,
             List<QuoteAllocation> allocations) {
         return new QuoteLine(id, productId, productName, productCode,
-                categoryId, quantity, unitPrice, lineTotal, allocations);
+                categoryId, quantity, unitPrice, lineTotal, false, null, null,
+                quantity, allocations);
+    }
+
+    public static QuoteLine reconstitute(QuoteLineId id, UUID productId,
+            String productName, String productCode, UUID categoryId,
+            BigDecimal quantity, BigDecimal unitPrice, BigDecimal lineTotal,
+            boolean sellByLot, String lotType, Integer unitsPerLot,
+            BigDecimal baseQuantity, List<QuoteAllocation> allocations) {
+        return new QuoteLine(id, productId, productName, productCode,
+                categoryId, quantity, unitPrice, lineTotal, sellByLot,
+                lotType, unitsPerLot, baseQuantity, allocations);
     }
 
     public void updateQuantity(BigDecimal newQuantity) {
@@ -141,6 +173,18 @@ public class QuoteLine {
     }
     public BigDecimal getLineTotal() {
         return lineTotal;
+    }
+    public boolean isSellByLot() {
+        return sellByLot;
+    }
+    public String getLotType() {
+        return lotType;
+    }
+    public Integer getUnitsPerLot() {
+        return unitsPerLot;
+    }
+    public BigDecimal getBaseQuantity() {
+        return baseQuantity;
     }
     public List<QuoteAllocation> getAllocations() {
         return Collections.unmodifiableList(allocations);

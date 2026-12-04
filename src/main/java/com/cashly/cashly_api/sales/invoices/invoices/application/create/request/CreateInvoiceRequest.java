@@ -63,7 +63,14 @@ public record CreateInvoiceRequest(UUID orderId,
 
             @NotNull(message = "Unit price is required") BigDecimal unitPrice,
 
-            @NotEmpty(message = "At least one warehouse allocation is required") @Valid List<WarehouseAllocationRequest> warehouseAllocations) {
+            @NotEmpty(message = "At least one warehouse allocation is required") @Valid List<WarehouseAllocationRequest> warehouseAllocations,
+
+            Boolean sellByLot) {
+        public InvoiceLineRequest(UUID productId, BigDecimal quantity,
+                BigDecimal unitPrice,
+                List<WarehouseAllocationRequest> warehouseAllocations) {
+            this(productId, quantity, unitPrice, warehouseAllocations, false);
+        }
     }
 
     public record WarehouseAllocationRequest(

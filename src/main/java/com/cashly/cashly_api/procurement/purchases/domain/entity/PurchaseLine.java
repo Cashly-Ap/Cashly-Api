@@ -17,11 +17,16 @@ public class PurchaseLine {
     private final BigDecimal quantity;
     private final BigDecimal unitCost;
     private final BigDecimal lineTotal;
+    private final boolean sellByLot;
+    private final String lotType;
+    private final Integer unitsPerLot;
+    private final BigDecimal baseQuantity;
     private final List<PurchaseLineAllocation> allocations;
 
     private PurchaseLine(PurchaseLineId id, UUID productId, String productName,
             String productCode, BigDecimal quantity, BigDecimal unitCost,
-            List<PurchaseLineAllocation> allocations) {
+            boolean sellByLot, String lotType, Integer unitsPerLot,
+            BigDecimal baseQuantity, List<PurchaseLineAllocation> allocations) {
         Objects.requireNonNull(id, "PurchaseLine id cannot be null");
         Objects.requireNonNull(productId, "Product id cannot be null");
         Objects.requireNonNull(productName, "Product name cannot be null");
@@ -45,6 +50,10 @@ public class PurchaseLine {
         this.quantity = quantity;
         this.unitCost = unitCost;
         this.lineTotal = quantity.multiply(unitCost);
+        this.sellByLot = sellByLot;
+        this.lotType = lotType;
+        this.unitsPerLot = unitsPerLot;
+        this.baseQuantity = baseQuantity != null ? baseQuantity : quantity;
         this.allocations = allocations != null
                 ? List.copyOf(allocations)
                 : List.of();
@@ -53,8 +62,18 @@ public class PurchaseLine {
     public static PurchaseLine create(UUID productId, String productName,
             String productCode, BigDecimal quantity, BigDecimal unitCost,
             List<PurchaseLineAllocation> allocations) {
+        return create(productId, productName, productCode, quantity, unitCost,
+                false, null, null, quantity, allocations);
+    }
+
+    public static PurchaseLine create(UUID productId, String productName,
+            String productCode, BigDecimal quantity, BigDecimal unitCost,
+            boolean sellByLot, String lotType, Integer unitsPerLot,
+            BigDecimal baseQuantity,
+            List<PurchaseLineAllocation> allocations) {
         return new PurchaseLine(PurchaseLineId.generate(), productId,
-                productName, productCode, quantity, unitCost, allocations);
+                productName, productCode, quantity, unitCost, sellByLot,
+                lotType, unitsPerLot, baseQuantity, allocations);
     }
 
     public static PurchaseLine reconstitute(PurchaseLineId id, UUID productId,
@@ -62,7 +81,17 @@ public class PurchaseLine {
             BigDecimal unitCost, BigDecimal lineTotal,
             List<PurchaseLineAllocation> allocations) {
         return new PurchaseLine(id, productId, productName, productCode,
-                quantity, unitCost, allocations);
+                quantity, unitCost, false, null, null, quantity, allocations);
+    }
+
+    public static PurchaseLine reconstitute(PurchaseLineId id, UUID productId,
+            String productName, String productCode, BigDecimal quantity,
+            BigDecimal unitCost, BigDecimal lineTotal, boolean sellByLot,
+            String lotType, Integer unitsPerLot, BigDecimal baseQuantity,
+            List<PurchaseLineAllocation> allocations) {
+        return new PurchaseLine(id, productId, productName, productCode,
+                quantity, unitCost, sellByLot, lotType, unitsPerLot,
+                baseQuantity, allocations);
     }
 
     public PurchaseLineId getId() {
@@ -85,6 +114,18 @@ public class PurchaseLine {
     }
     public BigDecimal getLineTotal() {
         return lineTotal;
+    }
+    public boolean isSellByLot() {
+        return sellByLot;
+    }
+    public String getLotType() {
+        return lotType;
+    }
+    public Integer getUnitsPerLot() {
+        return unitsPerLot;
+    }
+    public BigDecimal getBaseQuantity() {
+        return baseQuantity;
     }
     public List<PurchaseLineAllocation> getAllocations() {
         return allocations;

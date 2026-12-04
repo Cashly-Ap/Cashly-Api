@@ -20,7 +20,9 @@ import jakarta.transaction.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.math.BigDecimal;
 import java.util.UUID;
+import java.math.BigDecimal;
 import com.cashly.cashly_api.platform.audit.application.ports.in.Audited;
 
 public class CreatePurchaseUseCase {
@@ -69,15 +71,20 @@ public class CreatePurchaseUseCase {
                     .orElseThrow(() -> new IllegalArgumentException(
                             "Product not found: " + lineRequest.productId()));
 
+            boolean sellByLot = Boolean.TRUE.equals(lineRequest.sellByLot());
+            BigDecimal factor = lotFactor(sellByLot, product);
             List<PurchaseLineAllocation> allocations = lineRequest
                     .warehouseAllocations().stream()
                     .map(a -> PurchaseLineAllocation.create(a.warehouseId(),
-                            a.quantity()))
+                            a.quantity().multiply(factor)))
                     .toList();
 
             return PurchaseLine.create(product.id(), product.name(),
                     product.code(), lineRequest.quantity(),
-                    lineRequest.unitCost(), allocations);
+                    lineRequest.unitCost(), sellByLot,
+                    sellByLot ? product.lotType() : null,
+                    sellByLot ? product.unitsPerLot() : null,
+                    lineRequest.quantity().multiply(factor), allocations);
         }).toList();
 
         int year = LocalDate.now().getYear();
@@ -103,5 +110,17 @@ public class CreatePurchaseUseCase {
                 "CREATE", "PURCHASE", saved.getId().value(),
                 saved.getPurchaseNumber().value(), null));
         return responseAssembler.toDetailResponse(saved);
+    }
+
+    private BigDecimal lotFactor(boolean sellByLot,
+            PurchaseProductGateway.Entry product) {
+        if (!sellByLot) {
+            return BigDecimal.ONE;
+        }
+        if (!product.sellByLot() || product.unitsPerLot() == null) {
+            throw new IllegalArgumentException(
+                    "Product cannot be purchased by lot: " + product.id());
+        }
+        return BigDecimal.valueOf(product.unitsPerLot());
     }
 }

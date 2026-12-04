@@ -14,12 +14,19 @@ public interface OrderCreationGateway {
     }
     record Line(UUID productId, String productName, String productCode,
             UUID categoryId, BigDecimal quantity, BigDecimal unitPrice,
-            List<Allocation> allocations) {
+            boolean sellByLot, String lotType, Integer unitsPerLot,
+            BigDecimal baseQuantity, List<Allocation> allocations) {
         public Line(UUID productId, String productName, String productCode,
                 BigDecimal quantity, BigDecimal unitPrice,
                 List<Allocation> allocations) {
             this(productId, productName, productCode, null, quantity, unitPrice,
-                    allocations);
+                    false, null, null, quantity, allocations);
+        }
+        public Line(UUID productId, String productName, String productCode,
+                UUID categoryId, BigDecimal quantity, BigDecimal unitPrice,
+                List<Allocation> allocations) {
+            this(productId, productName, productCode, categoryId, quantity,
+                    unitPrice, false, null, null, quantity, allocations);
         }
         public Line {
             allocations = List.copyOf(allocations);

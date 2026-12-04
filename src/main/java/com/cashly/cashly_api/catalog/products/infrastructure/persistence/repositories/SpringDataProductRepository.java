@@ -30,7 +30,7 @@ public interface SpringDataProductRepository
 
     @Query("""
             SELECT new com.cashly.cashly_api.catalog.products.domain.valueobjects.ProductSummary(
-                p.id, p.code, p.name)
+                p.id, p.code, p.name, p.sellByLot, p.lotType, p.unitsPerLot)
             FROM ProductEntity p
             WHERE p.id IN :ids
             """)

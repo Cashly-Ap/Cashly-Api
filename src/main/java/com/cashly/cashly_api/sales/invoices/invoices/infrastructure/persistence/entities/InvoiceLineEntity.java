@@ -39,11 +39,30 @@ public class InvoiceLineEntity {
     @Column(name = "product_code", length = 50, nullable = false)
     private String productCode;
 
+    public void setQuantity(BigDecimal quantity) {
+        this.quantity = quantity;
+        if (this.baseQuantity == null) {
+            this.baseQuantity = quantity;
+        }
+    }
+
     @Column(name = "quantity", nullable = false, precision = 15, scale = 4)
     private BigDecimal quantity;
 
     @Column(name = "unit_price", nullable = false, precision = 15, scale = 2)
     private BigDecimal unitPrice;
+
+    @Column(name = "sell_by_lot", nullable = false)
+    private boolean sellByLot;
+
+    @Column(name = "lot_type", length = 20)
+    private String lotType;
+
+    @Column(name = "units_per_lot")
+    private Integer unitsPerLot;
+
+    @Column(name = "base_quantity", nullable = false, precision = 15, scale = 4)
+    private BigDecimal baseQuantity;
 
     @Column(name = "line_total", nullable = false, precision = 15, scale = 2)
     private BigDecimal lineTotal;

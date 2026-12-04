@@ -26,7 +26,14 @@ public record CreateQuoteRequest(
 
             @NotNull(message = "Unit price is required") @DecimalMin(value = "0.01", message = "Unit price must be greater than zero") BigDecimal unitPrice,
 
-            @Valid List<WarehouseAllocationRequest> warehouseAllocations) {
+            @Valid List<WarehouseAllocationRequest> warehouseAllocations,
+
+            Boolean sellByLot) {
+        public QuoteLineRequest(UUID productId, BigDecimal quantity,
+                BigDecimal unitPrice,
+                List<WarehouseAllocationRequest> warehouseAllocations) {
+            this(productId, quantity, unitPrice, warehouseAllocations, false);
+        }
     }
 
     public record WarehouseAllocationRequest(

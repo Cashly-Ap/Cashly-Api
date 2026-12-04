@@ -17,12 +17,17 @@ public class InvoiceLine {
     private final BigDecimal quantity;
     private final BigDecimal unitPrice;
     private final BigDecimal lineTotal;
+    private final boolean sellByLot;
+    private final String lotType;
+    private final Integer unitsPerLot;
+    private final BigDecimal baseQuantity;
     private BigDecimal returnedQuantity;
     private final List<InvoiceLineAllocation> allocations;
 
     private InvoiceLine(InvoiceLineId id, UUID productId, String productName,
             String productCode, BigDecimal quantity, BigDecimal unitPrice,
-            BigDecimal returnedQuantity,
+            boolean sellByLot, String lotType, Integer unitsPerLot,
+            BigDecimal baseQuantity, BigDecimal returnedQuantity,
             List<InvoiceLineAllocation> allocations) {
         Objects.requireNonNull(id, "InvoiceLine id cannot be null");
         Objects.requireNonNull(productId, "Product id cannot be null");
@@ -47,6 +52,10 @@ public class InvoiceLine {
         this.quantity = quantity;
         this.unitPrice = unitPrice;
         this.lineTotal = quantity.multiply(unitPrice);
+        this.sellByLot = sellByLot;
+        this.lotType = lotType;
+        this.unitsPerLot = unitsPerLot;
+        this.baseQuantity = baseQuantity != null ? baseQuantity : quantity;
         this.returnedQuantity = returnedQuantity != null
                 ? returnedQuantity
                 : BigDecimal.ZERO;
@@ -58,8 +67,17 @@ public class InvoiceLine {
     public static InvoiceLine create(UUID productId, String productName,
             String productCode, BigDecimal quantity, BigDecimal unitPrice,
             List<InvoiceLineAllocation> allocations) {
+        return create(productId, productName, productCode, quantity,
+                unitPrice, false, null, null, quantity, allocations);
+    }
+
+    public static InvoiceLine create(UUID productId, String productName,
+            String productCode, BigDecimal quantity, BigDecimal unitPrice,
+            boolean sellByLot, String lotType, Integer unitsPerLot,
+            BigDecimal baseQuantity, List<InvoiceLineAllocation> allocations) {
         return new InvoiceLine(InvoiceLineId.generate(), productId, productName,
-                productCode, quantity, unitPrice, BigDecimal.ZERO, allocations);
+                productCode, quantity, unitPrice, sellByLot, lotType,
+                unitsPerLot, baseQuantity, BigDecimal.ZERO, allocations);
     }
 
     public static InvoiceLine reconstitute(InvoiceLineId id, UUID productId,
@@ -67,7 +85,19 @@ public class InvoiceLine {
             BigDecimal unitPrice, BigDecimal returnedQuantity,
             List<InvoiceLineAllocation> allocations) {
         return new InvoiceLine(id, productId, productName, productCode,
-                quantity, unitPrice, returnedQuantity, allocations);
+                quantity, unitPrice, false, null, null, quantity,
+                returnedQuantity, allocations);
+    }
+
+    public static InvoiceLine reconstitute(InvoiceLineId id, UUID productId,
+            String productName, String productCode, BigDecimal quantity,
+            BigDecimal unitPrice, boolean sellByLot, String lotType,
+            Integer unitsPerLot, BigDecimal baseQuantity,
+            BigDecimal returnedQuantity,
+            List<InvoiceLineAllocation> allocations) {
+        return new InvoiceLine(id, productId, productName, productCode,
+                quantity, unitPrice, sellByLot, lotType, unitsPerLot,
+                baseQuantity, returnedQuantity, allocations);
     }
 
     public InvoiceLineId getId() {
@@ -90,6 +120,18 @@ public class InvoiceLine {
     }
     public BigDecimal getLineTotal() {
         return lineTotal;
+    }
+    public boolean isSellByLot() {
+        return sellByLot;
+    }
+    public String getLotType() {
+        return lotType;
+    }
+    public Integer getUnitsPerLot() {
+        return unitsPerLot;
+    }
+    public BigDecimal getBaseQuantity() {
+        return baseQuantity;
     }
     public BigDecimal getReturnedQuantity() {
         return returnedQuantity;

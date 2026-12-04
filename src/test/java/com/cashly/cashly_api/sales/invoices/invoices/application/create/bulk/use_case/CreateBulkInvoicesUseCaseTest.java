@@ -154,6 +154,46 @@ class CreateBulkInvoicesUseCaseTest {
     }
 
     @Test
+    @DisplayName("converts lots to base units when reserving stock")
+    void should_convert_lots_to_base_units() {
+        UUID customerA = UUID.randomUUID();
+        UUID customerB = UUID.randomUUID();
+        when(customers.findByIds(any()))
+                .thenReturn(Map.of(
+                        customerA, terms(customerA, "Customer A", 30),
+                        customerB, terms(customerB, "Customer B", 30)));
+        when(catalog.findProducts(any()))
+                .thenReturn(Map.of(productId, new Product(productId,
+                        "Product", "PRD-00001", true, "BOX", 5)));
+        when(stock.getAvailability(any()))
+                .thenReturn(List.of(new Availability(warehouseId, productId,
+                        new BigDecimal("100"))));
+        when(invoices.reserveNextSequenceBlock(anyInt(), anyInt()))
+                .thenReturn(1);
+        when(invoices.saveAll(anyList()))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        CreateBulkInvoicesRequest request = new CreateBulkInvoicesRequest(
+                List.of(customerA, customerB), "CASH", null,
+                LocalDate.of(2026, 12, 4),
+                List.of(new CreateInvoiceRequest.InvoiceLineRequest(productId,
+                        new BigDecimal("2"), new BigDecimal("50"),
+                        List.of(new CreateInvoiceRequest.WarehouseAllocationRequest(
+                                warehouseId, new BigDecimal("2"))),
+                        true)));
+
+        useCase.execute(request, actorId);
+
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<List<InventoryGateway.Allocation>> allocations = ArgumentCaptor
+                .forClass(List.class);
+        verify(inventory).reserveAllocations(allocations.capture());
+        assertThat(allocations.getValue()).hasSize(1);
+        assertThat(allocations.getValue().get(0).quantity())
+                .isEqualByComparingTo("20");
+    }
+
+    @Test
     @DisplayName("rejects the whole batch when a credit customer has no credit limit")
     void should_reject_credit_customer_without_credit_limit() {
         UUID customerA = UUID.randomUUID();

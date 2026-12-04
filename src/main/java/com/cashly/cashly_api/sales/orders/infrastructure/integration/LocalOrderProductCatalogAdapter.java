@@ -22,7 +22,9 @@ public class LocalOrderProductCatalogAdapter
     public java.util.Optional<ProductReference> findProduct(UUID productId) {
         return products.findProduct(productId)
                 .map(product -> new ProductReference(product.id(),
-                        product.code(), product.name(), product.categoryId()));
+                        product.code(), product.name(), product.categoryId(),
+                        product.sellByLot(), product.lotType(),
+                        product.unitsPerLot()));
     }
 
     @Override
@@ -46,7 +48,9 @@ public class LocalOrderProductCatalogAdapter
                                 stock.warehouseCode(), stock.warehouseName(),
                                 stock.quantity(), stock.reserved(),
                                 stock.available()))
-                        .toList()))
+                        .toList(),
+                product.sellByLot(), product.lotType(),
+                product.unitsPerLot()))
                 .toList();
         return new PageResponse<>(content, result.totalElements(),
                 result.totalPages(), result.size(), result.number(),

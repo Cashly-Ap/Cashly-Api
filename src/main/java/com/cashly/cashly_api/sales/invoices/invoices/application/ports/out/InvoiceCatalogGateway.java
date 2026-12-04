@@ -8,6 +8,10 @@ public interface InvoiceCatalogGateway {
     default Map<UUID, Product> findProducts(Collection<UUID> productIds) {
         return Map.of();
     }
-    record Product(UUID id, String name, String code) {
+    record Product(UUID id, String name, String code, boolean sellByLot,
+            String lotType, Integer unitsPerLot) {
+        public Product(UUID id, String name, String code) {
+            this(id, name, code, false, null, null);
+        }
     }
 }

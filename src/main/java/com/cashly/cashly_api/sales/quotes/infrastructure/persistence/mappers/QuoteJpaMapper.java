@@ -76,6 +76,10 @@ public class QuoteJpaMapper {
         entity.setProductCode(line.getProductCode());
         entity.setQuantity(line.getQuantity());
         entity.setUnitPrice(line.getUnitPrice());
+        entity.setSellByLot(line.isSellByLot());
+        entity.setLotType(line.getLotType());
+        entity.setUnitsPerLot(line.getUnitsPerLot());
+        entity.setBaseQuantity(line.getBaseQuantity());
         entity.setLineTotal(line.getLineTotal());
         entity.setCategorySnapshot(line.getCategoryId());
 
@@ -114,6 +118,8 @@ public class QuoteJpaMapper {
                 entity.getProductId(), entity.getProductName(),
                 entity.getProductCode(), entity.getCategoryIdSnapshot(),
                 entity.getQuantity(), entity.getUnitPrice(),
-                entity.getLineTotal(), allocations);
+                entity.getLineTotal(), entity.isSellByLot(),
+                entity.getLotType(), entity.getUnitsPerLot(),
+                entity.getBaseQuantity(), allocations);
     }
 }

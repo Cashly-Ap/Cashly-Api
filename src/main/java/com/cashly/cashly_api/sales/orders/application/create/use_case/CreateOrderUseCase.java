@@ -90,27 +90,44 @@ public class CreateOrderUseCase {
                     .orElseThrow(() -> new IllegalArgumentException(
                             "Product not found: " + lineRequest.productId()));
 
+            boolean sellByLot = Boolean.TRUE.equals(lineRequest.sellByLot());
+            BigDecimal factor = lotFactor(sellByLot, product);
             List<OrderLineAllocation> allocations = applyStockAllocations(
-                    lineRequest, product.id());
+                    lineRequest, product.id(), factor);
 
             return OrderLine.create(product.id(), product.name(),
                     product.code(), product.categoryId(),
-                    lineRequest.quantity(), lineRequest.unitPrice(),
-                    allocations);
+                    lineRequest.quantity(), lineRequest.unitPrice(), sellByLot,
+                    sellByLot ? product.lotType() : null,
+                    sellByLot ? product.unitsPerLot() : null,
+                    lineRequest.quantity().multiply(factor), allocations);
         }).toList();
     }
 
+    private BigDecimal lotFactor(boolean sellByLot,
+            OrderProductCatalogGateway.ProductReference product) {
+        if (!sellByLot) {
+            return BigDecimal.ONE;
+        }
+        if (!product.sellByLot() || product.unitsPerLot() == null) {
+            throw new IllegalArgumentException(
+                    "Product cannot be sold by lot: " + product.id());
+        }
+        return BigDecimal.valueOf(product.unitsPerLot());
+    }
+
     private List<OrderLineAllocation> applyStockAllocations(
-            CreateOrderRequest.OrderLineRequest lineRequest, UUID productId) {
+            CreateOrderRequest.OrderLineRequest lineRequest, UUID productId,
+            BigDecimal factor) {
         List<OrderLineAllocation> allocations = new java.util.ArrayList<>();
         for (CreateOrderRequest.WarehouseAllocationRequest allocation : lineRequest
                 .warehouseAllocations()) {
+            BigDecimal baseAllocated = allocation.allocated().multiply(factor);
             inventory.reserve(List.of(new OrderInventoryGateway.Allocation(
-                    allocation.warehouseId(), productId,
-                    allocation.allocated())));
+                    allocation.warehouseId(), productId, baseAllocated)));
 
             allocations.add(OrderLineAllocation.create(allocation.warehouseId(),
-                    allocation.allocated()));
+                    baseAllocated));
         }
         return allocations;
     }

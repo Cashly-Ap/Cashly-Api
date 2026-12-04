@@ -71,6 +71,10 @@ public class OrderJpaMapper {
         entity.setProductCode(line.getProductCode());
         entity.setQuantity(line.getQuantity());
         entity.setUnitPrice(line.getUnitPrice());
+        entity.setSellByLot(line.isSellByLot());
+        entity.setLotType(line.getLotType());
+        entity.setUnitsPerLot(line.getUnitsPerLot());
+        entity.setBaseQuantity(line.getBaseQuantity());
         entity.setLineTotal(line.getLineTotal());
         entity.setCategorySnapshot(line.getCategoryId());
 
@@ -102,6 +106,9 @@ public class OrderJpaMapper {
         return OrderLine.reconstitute(OrderLineId.of(entity.getId()),
                 entity.getProductId(), entity.getProductName(),
                 entity.getProductCode(), entity.getCategoryIdSnapshot(),
-                entity.getQuantity(), entity.getUnitPrice(), allocations);
+                entity.getQuantity(), entity.getUnitPrice(),
+                entity.isSellByLot(), entity.getLotType(),
+                entity.getUnitsPerLot(), entity.getBaseQuantity(),
+                allocations);
     }
 }

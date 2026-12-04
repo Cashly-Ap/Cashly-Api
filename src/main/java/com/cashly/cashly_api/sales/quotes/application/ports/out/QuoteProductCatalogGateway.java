@@ -15,12 +15,23 @@ public interface QuoteProductCatalogGateway {
     PageResponse<ProductEntry> findForCustomer(UUID customerId, String search,
             UUID categoryId, Boolean composite, int page, int size);
 
-    record ProductReference(UUID id, String code, String name,
-            UUID categoryId) {
+    record ProductReference(UUID id, String code, String name, UUID categoryId,
+            boolean sellByLot, String lotType, Integer unitsPerLot) {
+        public ProductReference(UUID id, String code, String name,
+                UUID categoryId) {
+            this(id, code, name, categoryId, false, null, null);
+        }
     }
 
     record ProductEntry(UUID id, String code, String name, UUID categoryId,
             String categoryName, boolean composite, boolean active,
-            String photo, BigDecimal customerPrice) {
+            String photo, BigDecimal customerPrice, boolean sellByLot,
+            String lotType, Integer unitsPerLot) {
+        public ProductEntry(UUID id, String code, String name, UUID categoryId,
+                String categoryName, boolean composite, boolean active,
+                String photo, BigDecimal customerPrice) {
+            this(id, code, name, categoryId, categoryName, composite, active,
+                    photo, customerPrice, false, null, null);
+        }
     }
 }

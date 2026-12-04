@@ -88,6 +88,10 @@ public class InvoiceJpaMapper {
         entity.setProductCode(line.getProductCode());
         entity.setQuantity(line.getQuantity());
         entity.setUnitPrice(line.getUnitPrice());
+        entity.setSellByLot(line.isSellByLot());
+        entity.setLotType(line.getLotType());
+        entity.setUnitsPerLot(line.getUnitsPerLot());
+        entity.setBaseQuantity(line.getBaseQuantity());
         entity.setLineTotal(line.getLineTotal());
         entity.setReturnedQuantity(line.getReturnedQuantity());
 
@@ -119,7 +123,9 @@ public class InvoiceJpaMapper {
         return InvoiceLine.reconstitute(InvoiceLineId.of(entity.getId()),
                 entity.getProductId(), entity.getProductName(),
                 entity.getProductCode(), entity.getQuantity(),
-                entity.getUnitPrice(), entity.getReturnedQuantity(),
+                entity.getUnitPrice(), entity.isSellByLot(),
+                entity.getLotType(), entity.getUnitsPerLot(),
+                entity.getBaseQuantity(), entity.getReturnedQuantity(),
                 allocations);
     }
 }

@@ -84,6 +84,10 @@ public class PurchaseJpaMapper {
         entity.setProductCode(line.getProductCode());
         entity.setQuantity(line.getQuantity());
         entity.setUnitCost(line.getUnitCost());
+        entity.setSellByLot(line.isSellByLot());
+        entity.setLotType(line.getLotType());
+        entity.setUnitsPerLot(line.getUnitsPerLot());
+        entity.setBaseQuantity(line.getBaseQuantity());
         entity.setLineTotal(line.getLineTotal());
 
         List<PurchaseLineAllocationEntity> allocationEntities = line
@@ -116,6 +120,9 @@ public class PurchaseJpaMapper {
         return PurchaseLine.reconstitute(PurchaseLineId.of(entity.getId()),
                 entity.getProductId(), entity.getProductName(),
                 entity.getProductCode(), entity.getQuantity(),
-                entity.getUnitCost(), entity.getLineTotal(), allocations);
+                entity.getUnitCost(), entity.getLineTotal(),
+                entity.isSellByLot(), entity.getLotType(),
+                entity.getUnitsPerLot(), entity.getBaseQuantity(),
+                allocations);
     }
 }

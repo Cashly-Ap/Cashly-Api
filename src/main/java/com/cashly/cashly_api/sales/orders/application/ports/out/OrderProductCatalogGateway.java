@@ -17,16 +17,29 @@ public interface OrderProductCatalogGateway {
             UUID categoryId, Boolean composite, Boolean withStock, int page,
             int size);
 
-    record ProductReference(UUID id, String code, String name,
-            UUID categoryId) {
+    record ProductReference(UUID id, String code, String name, UUID categoryId,
+            boolean sellByLot, String lotType, Integer unitsPerLot) {
+        public ProductReference(UUID id, String code, String name,
+                UUID categoryId) {
+            this(id, code, name, categoryId, false, null, null);
+        }
     }
 
     record ProductEntry(UUID id, String code, String name, UUID categoryId,
             String categoryName, boolean composite, boolean active,
             String photo, BigDecimal customerPrice, BigDecimal totalStock,
-            List<Stock> stock) {
+            List<Stock> stock, boolean sellByLot, String lotType,
+            Integer unitsPerLot) {
         public ProductEntry {
             stock = List.copyOf(stock);
+        }
+
+        public ProductEntry(UUID id, String code, String name, UUID categoryId,
+                String categoryName, boolean composite, boolean active,
+                String photo, BigDecimal customerPrice, BigDecimal totalStock,
+                List<Stock> stock) {
+            this(id, code, name, categoryId, categoryName, composite, active,
+                    photo, customerPrice, totalStock, stock, false, null, null);
         }
     }
 

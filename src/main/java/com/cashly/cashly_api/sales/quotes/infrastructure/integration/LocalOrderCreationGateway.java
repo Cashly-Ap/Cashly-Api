@@ -18,6 +18,8 @@ public class LocalOrderCreationGateway implements OrderCreationGateway {
                 .map(line -> new QuoteOrderCreationApi.Line(line.productId(),
                         line.productName(), line.productCode(),
                         line.categoryId(), line.quantity(), line.unitPrice(),
+                        line.sellByLot(), line.lotType(),
+                        line.unitsPerLot(), line.baseQuantity(),
                         line.allocations().stream().map(
                                 item -> new QuoteOrderCreationApi.Allocation(
                                         item.warehouseId(), item.productId(),

@@ -19,8 +19,11 @@ import com.cashly.cashly_api.sales.quotes.domain.repository.QuoteRepository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.math.BigDecimal;
 import java.util.List;
+import java.math.BigDecimal;
 import java.util.UUID;
+import java.math.BigDecimal;
 import com.cashly.cashly_api.platform.audit.application.ports.in.Audited;
 
 public class UpdateQuoteUseCase {
@@ -65,9 +68,14 @@ public class UpdateQuoteUseCase {
                     .orElseThrow(() -> new IllegalArgumentException(
                             "Product not found: " + lineRequest.productId()));
 
+            boolean sellByLot = Boolean.TRUE.equals(lineRequest.sellByLot());
+            BigDecimal factor = lotFactor(sellByLot, product);
             QuoteLine newLine = new QuoteLine(product.id(), product.name(),
                     product.code(), product.categoryId(),
-                    lineRequest.quantity(), lineRequest.unitPrice());
+                    lineRequest.quantity(), lineRequest.unitPrice(), sellByLot,
+                    sellByLot ? product.lotType() : null,
+                    sellByLot ? product.unitsPerLot() : null,
+                    lineRequest.quantity().multiply(factor));
 
             List<CreateQuoteRequest.WarehouseAllocationRequest> allocationRequests = lineRequest
                     .warehouseAllocations() != null
@@ -96,5 +104,17 @@ public class UpdateQuoteUseCase {
                 "EDIT", "QUOTE", saved.getId(),
                 saved.getQuoteNumber().value(), null));
         return QuoteMapper.toDetailResponse(saved);
+    }
+
+    private BigDecimal lotFactor(boolean sellByLot,
+            QuoteProductCatalogGateway.ProductReference product) {
+        if (!sellByLot) {
+            return BigDecimal.ONE;
+        }
+        if (!product.sellByLot() || product.unitsPerLot() == null) {
+            throw new IllegalArgumentException(
+                    "Product cannot be sold by lot: " + product.id());
+        }
+        return BigDecimal.valueOf(product.unitsPerLot());
     }
 }

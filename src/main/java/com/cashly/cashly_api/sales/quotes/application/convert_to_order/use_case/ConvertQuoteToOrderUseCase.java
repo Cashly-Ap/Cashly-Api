@@ -49,7 +49,9 @@ public class ConvertQuoteToOrderUseCase {
                 .map(line -> new OrderCreationGateway.Line(line.getProductId(),
                         line.getProductName(), line.getProductCode(),
                         line.getCategoryId(), line.getQuantity(),
-                        line.getUnitPrice(),
+                        line.getUnitPrice(), line.isSellByLot(),
+                        line.getLotType(), line.getUnitsPerLot(),
+                        line.getBaseQuantity(),
                         line.getAllocations().stream().map(
                                 allocation -> new OrderCreationGateway.Allocation(
                                         allocation.getWarehouseId(),

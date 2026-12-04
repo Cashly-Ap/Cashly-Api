@@ -131,11 +131,7 @@ public class CreateInvoiceUseCase {
                         .findProduct(line.productId())
                         .orElseThrow(() -> new IllegalArgumentException(
                                 "Product not found: " + line.productId()));
-                List<InvoiceLineAllocation> allocations = applyStockAllocations(
-                        line, product.id());
-                return InvoiceLine.create(product.id(), product.name(),
-                        product.code(), line.quantity(), line.unitPrice(),
-                        allocations);
+                return buildManualLine(line, product);
             }).toList();
         }
 
@@ -231,18 +227,45 @@ public class CreateInvoiceUseCase {
         }
     }
 
-    private List<InvoiceLineAllocation> applyStockAllocations(
+    private InvoiceLine buildManualLine(
             CreateInvoiceRequest.InvoiceLineRequest lineRequest,
-            UUID productId) {
+            InvoiceCatalogGateway.Product product) {
+        boolean sellByLot = Boolean.TRUE.equals(lineRequest.sellByLot());
+        BigDecimal factor = lotFactor(sellByLot, product);
+        BigDecimal baseQuantity = lineRequest.quantity().multiply(factor);
+        List<InvoiceLineAllocation> allocations = applyStockAllocations(
+                lineRequest, product.id(), factor);
+        return InvoiceLine.create(product.id(), product.name(),
+                product.code(), lineRequest.quantity(), lineRequest.unitPrice(),
+                sellByLot, sellByLot ? product.lotType() : null,
+                sellByLot ? product.unitsPerLot() : null, baseQuantity,
+                allocations);
+    }
+
+    private BigDecimal lotFactor(boolean sellByLot,
+            InvoiceCatalogGateway.Product product) {
+        if (!sellByLot) {
+            return BigDecimal.ONE;
+        }
+        if (!product.sellByLot() || product.unitsPerLot() == null) {
+            throw new IllegalArgumentException(
+                    "Product cannot be sold by lot: " + product.id());
+        }
+        return BigDecimal.valueOf(product.unitsPerLot());
+    }
+
+    private List<InvoiceLineAllocation> applyStockAllocations(
+            CreateInvoiceRequest.InvoiceLineRequest lineRequest, UUID productId,
+            BigDecimal factor) {
         inventory.reserveAllocations(lineRequest.warehouseAllocations().stream()
                 .map(allocation -> new InventoryGateway.Allocation(
                         allocation.warehouseId(), productId,
-                        allocation.allocated()))
+                        allocation.allocated().multiply(factor)))
                 .toList());
         return lineRequest.warehouseAllocations().stream()
                 .map(allocation -> InvoiceLineAllocation.create(
                         allocation.warehouseId(),
-                        allocation.allocated()))
+                        allocation.allocated().multiply(factor)))
                 .toList();
     }
 }

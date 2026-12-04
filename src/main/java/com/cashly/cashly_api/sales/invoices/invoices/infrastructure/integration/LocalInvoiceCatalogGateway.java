@@ -20,7 +20,8 @@ public class LocalInvoiceCatalogGateway implements InvoiceCatalogGateway {
     @Override
     public Optional<Product> findProduct(UUID id) {
         return products.findProduct(id).map(product -> new Product(product.id(),
-                product.name(), product.code()));
+                product.name(), product.code(), product.sellByLot(),
+                product.lotType(), product.unitsPerLot()));
     }
 
     @Override
@@ -29,6 +30,9 @@ public class LocalInvoiceCatalogGateway implements InvoiceCatalogGateway {
                 .collect(Collectors.toMap(Map.Entry::getKey,
                         entry -> new Product(entry.getValue().id(),
                                 entry.getValue().name(),
-                                entry.getValue().code())));
+                                entry.getValue().code(),
+                                entry.getValue().sellByLot(),
+                                entry.getValue().lotType(),
+                                entry.getValue().unitsPerLot())));
     }
 }

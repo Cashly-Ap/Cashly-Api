@@ -15,7 +15,11 @@ public interface SalesProductCatalogQuery {
             String search, UUID categoryId, Boolean composite,
             Boolean withStock, int page, int size);
 
-    record ProductReference(UUID id, String code, String name,
-            UUID categoryId) {
+    record ProductReference(UUID id, String code, String name, UUID categoryId,
+            boolean sellByLot, String lotType, Integer unitsPerLot) {
+        public ProductReference(UUID id, String code, String name,
+                UUID categoryId) {
+            this(id, code, name, categoryId, false, null, null);
+        }
     }
 }

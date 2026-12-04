@@ -90,7 +90,14 @@ public class GetProductsForTransactionUseCase {
                 product.getCode(), product.getName(),
                 product.getCategoryId().toString(), categoryName,
                 product.isComposite(), product.isActive(), product.getPhoto(),
-                customerPrice, totalStock, stockItems);
+                product.getBaseUnit() != null
+                        ? product.getBaseUnit().name()
+                        : "UNIT",
+                customerPrice, totalStock, stockItems, product.isSellByLot(),
+                product.getLotType() != null
+                        ? product.getLotType().name()
+                        : null,
+                product.getUnitsPerLot());
     }
 
     private BigDecimal resolveCustomerPrice(Product product, UUID priceTypeId) {

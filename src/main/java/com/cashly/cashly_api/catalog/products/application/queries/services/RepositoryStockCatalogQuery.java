@@ -27,7 +27,12 @@ public class RepositoryStockCatalogQuery implements StockCatalogQuery {
                                 component -> new StockCatalogEntry.Component(
                                         component.getComponentProductId(),
                                         component.getQuantity()))
-                                .toList()));
+                                .toList(),
+                        product.isSellByLot(),
+                        product.getLotType() != null
+                                ? product.getLotType().name()
+                                : null,
+                        product.getUnitsPerLot()));
     }
 
     @Override
@@ -40,6 +45,8 @@ public class RepositoryStockCatalogQuery implements StockCatalogQuery {
                 .collect(Collectors.toMap(
                         com.cashly.cashly_api.catalog.products.domain.valueobjects.ProductSummary::id,
                         summary -> new StockCatalogSummary(summary.id(),
-                                summary.code(), summary.name())));
+                                summary.code(), summary.name(),
+                                summary.sellByLot(), summary.lotType(),
+                                summary.unitsPerLot())));
     }
 }

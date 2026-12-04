@@ -46,7 +46,18 @@ public record InvoiceDetailResponse(UUID id, String invoiceNumber,
             BigDecimal unitPrice, BigDecimal lineTotal,
             List<WarehouseAllocationResponse> warehouseAllocations,
             List<WarehouseStockDetail> warehouseStocks,
-            BigDecimal returnedQuantity) {
+            BigDecimal returnedQuantity, boolean sellByLot, String lotType,
+            Integer unitsPerLot, BigDecimal baseQuantity) {
+        public InvoiceLineDetailResponse(UUID id, UUID productId,
+                String productName, String productCode, BigDecimal quantity,
+                BigDecimal unitPrice, BigDecimal lineTotal,
+                List<WarehouseAllocationResponse> warehouseAllocations,
+                List<WarehouseStockDetail> warehouseStocks,
+                BigDecimal returnedQuantity) {
+            this(id, productId, productName, productCode, quantity, unitPrice,
+                    lineTotal, warehouseAllocations, warehouseStocks,
+                    returnedQuantity, false, null, null, quantity);
+        }
     }
 
     public record WarehouseAllocationResponse(UUID id, UUID warehouseId,

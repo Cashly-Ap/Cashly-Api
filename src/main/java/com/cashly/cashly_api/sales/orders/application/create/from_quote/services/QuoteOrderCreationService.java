@@ -28,25 +28,33 @@ public class QuoteOrderCreationService implements QuoteOrderCreationApi {
     public CreatedOrder create(Command command) {
         int year = LocalDate.now().getYear();
         var number = OrderNumber.of(year, orders.getNextSequenceForYear(year));
-        var lines = command.lines().stream().map(line -> OrderLine.create(
-                line.productId(), line.productName(), line.productCode(),
-                line.categoryId(), line.quantity(), line.unitPrice(),
-                line.allocations().stream()
-                        .map(item -> OrderLineAllocation
-                                .create(item.warehouseId(), item.quantity()))
-                        .toList()))
-                .toList();
+        var lines = command.lines().stream().map(line -> {
+            var factor = line.sellByLot() && line.unitsPerLot() != null
+                    ? java.math.BigDecimal.valueOf(line.unitsPerLot())
+                    : java.math.BigDecimal.ONE;
+            var allocations = line.allocations().stream()
+                    .map(item -> OrderLineAllocation.create(item.warehouseId(),
+                            item.quantity().multiply(factor)))
+                    .toList();
+            return OrderLine.create(line.productId(), line.productName(),
+                    line.productCode(), line.categoryId(), line.quantity(),
+                    line.unitPrice(), line.sellByLot(), line.lotType(),
+                    line.unitsPerLot(), line.baseQuantity(), allocations);
+        }).toList();
         var order = Order.reconstitute(OrderId.generate(), number,
                 command.customerId(), command.customerName(),
                 command.customerRif(), command.actorId(), command.actorName(),
                 OrderStatus.CONFIRMED, null, null, null, null, null, lines,
                 LocalDateTime.now(), LocalDateTime.now());
-        inventory.deduct(command.lines().stream()
-                .flatMap(line -> line.allocations().stream()
-                        .map(item -> new OrderInventoryGateway.Allocation(
-                                item.warehouseId(), item.productId(),
-                                item.quantity())))
-                .toList());
+        inventory.deduct(command.lines().stream().flatMap(line -> {
+            var factor = line.sellByLot() && line.unitsPerLot() != null
+                    ? java.math.BigDecimal.valueOf(line.unitsPerLot())
+                    : java.math.BigDecimal.ONE;
+            return line.allocations().stream()
+                    .map(item -> new OrderInventoryGateway.Allocation(
+                            item.warehouseId(), item.productId(),
+                            item.quantity().multiply(factor)));
+        }).toList());
         var saved = orders.save(order);
         return new CreatedOrder(saved.getId().value(),
                 saved.getOrderNumber().value());

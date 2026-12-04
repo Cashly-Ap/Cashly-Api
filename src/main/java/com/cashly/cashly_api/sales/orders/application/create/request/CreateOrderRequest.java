@@ -31,7 +31,14 @@ public record CreateOrderRequest(
 
             @NotNull(message = "Unit price is required") BigDecimal unitPrice,
 
-            @Valid List<WarehouseAllocationRequest> warehouseAllocations) {
+            @Valid List<WarehouseAllocationRequest> warehouseAllocations,
+
+            Boolean sellByLot) {
+        public OrderLineRequest(UUID productId, BigDecimal quantity,
+                BigDecimal unitPrice,
+                List<WarehouseAllocationRequest> warehouseAllocations) {
+            this(productId, quantity, unitPrice, warehouseAllocations, false);
+        }
     }
 
     public record WarehouseAllocationRequest(
