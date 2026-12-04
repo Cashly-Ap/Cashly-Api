@@ -5,5 +5,6 @@ import java.util.List;
 import java.util.UUID;
 
 public record MovementsPdfQuery(List<UUID> warehouseIds, UUID productId,
-        String movementType, LocalDate dateFrom, LocalDate dateTo) {
+        List<UUID> categoryIds, List<String> movementTypes,
+        LocalDate dateFrom, LocalDate dateTo) {
 }

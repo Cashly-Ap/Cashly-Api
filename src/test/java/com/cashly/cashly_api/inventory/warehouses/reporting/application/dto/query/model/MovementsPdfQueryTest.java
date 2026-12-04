@@ -18,15 +18,18 @@ class MovementsPdfQueryTest {
         UUID warehouseId = UUID.randomUUID();
         List<UUID> warehouseIds = List.of(warehouseId);
         UUID productId = UUID.randomUUID();
+        List<UUID> categoryIds = List.of(UUID.randomUUID());
+        List<String> movementTypes = List.of("ENTRY", "EXIT");
         LocalDate dateFrom = LocalDate.of(2026, 1, 1);
         LocalDate dateTo = LocalDate.of(2026, 12, 31);
 
-        var query = new MovementsPdfQuery(warehouseIds, productId, "ENTRY",
-                dateFrom, dateTo);
+        var query = new MovementsPdfQuery(warehouseIds, productId, categoryIds,
+                movementTypes, dateFrom, dateTo);
 
         assertEquals(warehouseIds, query.warehouseIds());
         assertEquals(productId, query.productId());
-        assertEquals("ENTRY", query.movementType());
+        assertEquals(categoryIds, query.categoryIds());
+        assertEquals(movementTypes, query.movementTypes());
         assertEquals(dateFrom, query.dateFrom());
         assertEquals(dateTo, query.dateTo());
     }
@@ -34,11 +37,12 @@ class MovementsPdfQueryTest {
     @Test
     @DisplayName("should create query with null values")
     void should_create_query_with_null_values() {
-        var query = new MovementsPdfQuery(null, null, null, null, null);
+        var query = new MovementsPdfQuery(null, null, null, null, null, null);
 
         assertNull(query.warehouseIds());
         assertNull(query.productId());
-        assertNull(query.movementType());
+        assertNull(query.categoryIds());
+        assertNull(query.movementTypes());
         assertNull(query.dateFrom());
         assertNull(query.dateTo());
     }

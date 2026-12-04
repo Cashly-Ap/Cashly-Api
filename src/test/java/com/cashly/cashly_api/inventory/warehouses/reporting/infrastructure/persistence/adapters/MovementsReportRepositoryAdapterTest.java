@@ -35,7 +35,8 @@ class MovementsReportRepositoryAdapterTest {
     @DisplayName("should find movements and map to response with type labels")
     void should_find_movements() {
         MovementsPdfQuery query = new MovementsPdfQuery(List.of(UUID.randomUUID()),
-                UUID.randomUUID(), "ENTRY", LocalDate.of(2026, 1, 1),
+                UUID.randomUUID(), List.of(UUID.randomUUID()),
+                List.of("ENTRY"), LocalDate.of(2026, 1, 1),
                 LocalDate.of(2026, 12, 31));
 
         MovementsReportProjection projection = mock(
@@ -53,7 +54,8 @@ class MovementsReportRepositoryAdapterTest {
         when(projection.getNotes()).thenReturn("Initial stock");
         when(projection.getCreatedAt()).thenReturn(LocalDateTime.now());
 
-        when(jpaRepository.findAllForPdf(anyBoolean(), any(), any(), any(), any(), any()))
+        when(jpaRepository.findAllForPdf(anyBoolean(), any(), any(), anyBoolean(),
+                any(), anyBoolean(), any(), any(), any()))
                 .thenReturn(List.of(projection));
 
         List<MovementReportResponse> result = adapter.findAllForPdf(query);
@@ -65,14 +67,15 @@ class MovementsReportRepositoryAdapterTest {
         assertEquals("ENTRY", result.get(0).movementType());
         assertEquals(0, new BigDecimal("10").compareTo(result.get(0).quantity()));
         assertEquals(0, new BigDecimal("15").compareTo(result.get(0).newStock()));
-        verify(jpaRepository).findAllForPdf(anyBoolean(), any(), any(), any(), any(), any());
+        verify(jpaRepository).findAllForPdf(anyBoolean(), any(), any(), anyBoolean(),
+                any(), anyBoolean(), any(), any(), any());
     }
 
     @Test
     @DisplayName("should map different movement types to labels")
     void should_map_movement_types() {
         MovementsPdfQuery query = new MovementsPdfQuery(null, null, null, null,
-                null);
+                null, null);
 
         MovementsReportProjection entry = mock(MovementsReportProjection.class);
         when(entry.getMovementId()).thenReturn(UUID.randomUUID().toString());
@@ -100,7 +103,8 @@ class MovementsReportRepositoryAdapterTest {
         when(transferIn.getProductName()).thenReturn("P");
         when(transferIn.getSku()).thenReturn("SKU");
 
-        when(jpaRepository.findAllForPdf(anyBoolean(), any(), any(), any(), any(), any()))
+        when(jpaRepository.findAllForPdf(anyBoolean(), any(), any(), anyBoolean(),
+                any(), anyBoolean(), any(), any(), any()))
                 .thenReturn(List.of(entry, exit, transferIn));
 
         List<MovementReportResponse> result = adapter.findAllForPdf(query);

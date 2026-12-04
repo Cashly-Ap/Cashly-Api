@@ -34,7 +34,8 @@ public interface MovementsReportJpaRepository
             LEFT JOIN warehouse_stock ws ON ws.warehouse_id = sm.warehouse_id AND ws.product_id = sm.product_id
             WHERE (:allWarehouses = TRUE OR BIN_TO_UUID(sm.warehouse_id) IN (:warehouseIds))
               AND (:productId IS NULL OR sm.product_id = UNHEX(REPLACE(:productId, '-', '')))
-              AND (:movementType IS NULL OR sm.movement_type = :movementType)
+              AND (:allCategories = TRUE OR BIN_TO_UUID(p.category_id) IN (:categoryIds))
+              AND (:allMovementTypes = TRUE OR sm.movement_type IN (:movementTypes))
               AND (:dateFrom IS NULL OR DATE(sm.created_at) >= :dateFrom)
               AND (:dateTo IS NULL OR DATE(sm.created_at) <= :dateTo)
             ORDER BY sm.created_at DESC
@@ -43,7 +44,10 @@ public interface MovementsReportJpaRepository
             @Param("allWarehouses") boolean allWarehouses,
             @Param("warehouseIds") List<String> warehouseIds,
             @Param("productId") String productId,
-            @Param("movementType") String movementType,
+            @Param("allCategories") boolean allCategories,
+            @Param("categoryIds") List<String> categoryIds,
+            @Param("allMovementTypes") boolean allMovementTypes,
+            @Param("movementTypes") List<String> movementTypes,
             @Param("dateFrom") LocalDate dateFrom,
             @Param("dateTo") LocalDate dateTo);
 }

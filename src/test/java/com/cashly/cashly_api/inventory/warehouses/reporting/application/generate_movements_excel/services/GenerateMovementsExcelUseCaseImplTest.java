@@ -40,7 +40,8 @@ class GenerateMovementsExcelUseCaseImplTest {
     @DisplayName("should generate movements Excel from query")
     void should_generate_movements_excel() {
         MovementsPdfQuery query = new MovementsPdfQuery(List.of(UUID.randomUUID()),
-                UUID.randomUUID(), "ENTRY", java.time.LocalDate.of(2026, 1, 1),
+                UUID.randomUUID(), List.of(UUID.randomUUID()),
+                List.of("ENTRY"), java.time.LocalDate.of(2026, 1, 1),
                 java.time.LocalDate.of(2026, 12, 31));
         List<MovementReportResponse> items = List.of(new MovementReportResponse(
                 UUID.randomUUID(), "Warehouse", "Product", "SKU001", "Entrada",
@@ -61,7 +62,7 @@ class GenerateMovementsExcelUseCaseImplTest {
     @DisplayName("should generate movements Excel with empty result")
     void should_generate_movements_excel_with_empty_result() {
         MovementsPdfQuery query = new MovementsPdfQuery(null, null, null, null,
-                null);
+                null, null);
         List<MovementReportResponse> items = List.of();
         byte[] expectedExcel = "Empty Excel".getBytes();
 

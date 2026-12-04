@@ -29,13 +29,26 @@ public class MovementsReportRepositoryAdapter
                 ? List.of("00000000-0000-0000-0000-000000000000")
                 : query.warehouseIds().stream()
                         .map(java.util.UUID::toString).toList();
+        boolean allCategories = query.categoryIds() == null
+                || query.categoryIds().isEmpty();
+        List<String> categoryIds = allCategories
+                ? List.of("00000000-0000-0000-0000-000000000000")
+                : query.categoryIds().stream()
+                        .map(java.util.UUID::toString).toList();
+        boolean allMovementTypes = query.movementTypes() == null
+                || query.movementTypes().isEmpty();
+        List<String> movementTypes = allMovementTypes
+                ? List.of("__ALL__")
+                : query.movementTypes();
         List<MovementsReportProjection> projections = jpaRepository
                 .findAllForPdf(
                         allWarehouses, warehouseIds,
                         query.productId() != null
                                 ? query.productId().toString()
                                 : null,
-                        query.movementType(), query.dateFrom(), query.dateTo());
+                        allCategories, categoryIds,
+                        allMovementTypes, movementTypes,
+                        query.dateFrom(), query.dateTo());
         return projections.stream().map(this::toResponse).toList();
     }
 

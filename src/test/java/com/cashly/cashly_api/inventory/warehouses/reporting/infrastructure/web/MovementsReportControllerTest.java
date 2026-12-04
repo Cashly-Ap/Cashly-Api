@@ -38,7 +38,8 @@ class MovementsReportControllerTest {
     void should_get_movements_pdf() {
         UUID warehouseId = UUID.randomUUID();
         UUID productId = UUID.randomUUID();
-        String movementType = "ENTRY";
+        UUID categoryId = UUID.randomUUID();
+        List<String> movementTypes = List.of("ENTRY", "EXIT");
         LocalDate dateFrom = LocalDate.of(2026, 1, 1);
         LocalDate dateTo = LocalDate.of(2026, 12, 31);
         byte[] pdfContent = "Movements PDF".getBytes();
@@ -47,8 +48,8 @@ class MovementsReportControllerTest {
                 .thenReturn(pdfContent);
 
         ResponseEntity<byte[]> result = controller.getMovementsPdf(
-                List.of(warehouseId), productId, movementType, dateFrom,
-                dateTo);
+                List.of(warehouseId), productId, List.of(categoryId),
+                movementTypes, dateFrom, dateTo);
 
         assertEquals(MediaType.APPLICATION_PDF,
                 result.getHeaders().getContentType());
@@ -69,7 +70,7 @@ class MovementsReportControllerTest {
                 .thenReturn(pdfContent);
 
         ResponseEntity<byte[]> result = controller.getMovementsPdf(null, null,
-                null, null, null);
+                null, null, null, null);
 
         assertArrayEquals(pdfContent, result.getBody());
         verify(generateMovementsPdfUseCase)
@@ -81,6 +82,7 @@ class MovementsReportControllerTest {
     void should_get_movements_excel() {
         UUID warehouseId = UUID.randomUUID();
         UUID productId = UUID.randomUUID();
+        UUID categoryId = UUID.randomUUID();
         byte[] excelContent = "Excel content".getBytes();
 
         when(generateMovementsExcelUseCase
@@ -88,7 +90,8 @@ class MovementsReportControllerTest {
                 .thenReturn(excelContent);
 
         ResponseEntity<byte[]> result = controller.getMovementsExcel(
-                List.of(warehouseId), productId, "EXIT", LocalDate.of(2026, 1, 1),
+                List.of(warehouseId), productId, List.of(categoryId),
+                List.of("EXIT"), LocalDate.of(2026, 1, 1),
                 LocalDate.of(2026, 12, 31));
 
         assertEquals(MediaType.APPLICATION_OCTET_STREAM,

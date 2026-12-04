@@ -36,11 +36,12 @@ public class MovementsReportController {
     public ResponseEntity<byte[]> getMovementsPdf(
             @RequestParam(required = false) List<UUID> warehouseIds,
             @RequestParam(required = false) UUID productId,
-            @RequestParam(required = false) String movementType,
+            @RequestParam(required = false) List<UUID> categoryIds,
+            @RequestParam(required = false) List<String> movementType,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFrom,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateTo) {
         MovementsPdfQuery query = new MovementsPdfQuery(warehouseIds, productId,
-                movementType, dateFrom, dateTo);
+                categoryIds, movementType, dateFrom, dateTo);
         byte[] pdf = generateMovementsPdfUseCase.execute(query);
         return ResponseEntity.ok().contentType(MediaType.APPLICATION_PDF)
                 .header(HttpHeaders.CONTENT_DISPOSITION,
@@ -53,11 +54,12 @@ public class MovementsReportController {
     public ResponseEntity<byte[]> getMovementsExcel(
             @RequestParam(required = false) List<UUID> warehouseIds,
             @RequestParam(required = false) UUID productId,
-            @RequestParam(required = false) String movementType,
+            @RequestParam(required = false) List<UUID> categoryIds,
+            @RequestParam(required = false) List<String> movementType,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFrom,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateTo) {
         MovementsPdfQuery query = new MovementsPdfQuery(warehouseIds, productId,
-                movementType, dateFrom, dateTo);
+                categoryIds, movementType, dateFrom, dateTo);
         byte[] excel = generateMovementsExcelUseCase.execute(query);
         return ResponseEntity.ok()
                 .contentType(MediaType.APPLICATION_OCTET_STREAM)

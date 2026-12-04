@@ -40,7 +40,8 @@ class GenerateMovementsPdfUseCaseImplTest {
     @DisplayName("should generate movements PDF from query")
     void should_generate_movements_pdf() {
         MovementsPdfQuery query = new MovementsPdfQuery(List.of(UUID.randomUUID()),
-                UUID.randomUUID(), "EXIT", java.time.LocalDate.of(2026, 1, 1),
+                UUID.randomUUID(), List.of(UUID.randomUUID()),
+                List.of("EXIT"), java.time.LocalDate.of(2026, 1, 1),
                 java.time.LocalDate.of(2026, 12, 31));
         List<MovementReportResponse> items = List.of(new MovementReportResponse(
                 UUID.randomUUID(), "Warehouse", "Product", "SKU001", "Salida",
@@ -62,7 +63,7 @@ class GenerateMovementsPdfUseCaseImplTest {
     @DisplayName("should generate movements PDF with empty result")
     void should_generate_movements_pdf_with_empty_result() {
         MovementsPdfQuery query = new MovementsPdfQuery(null, null, null, null,
-                null);
+                null, null);
         List<MovementReportResponse> items = List.of();
         byte[] expectedPdf = "Empty PDF".getBytes();
 
