@@ -99,6 +99,32 @@ public class StockAvailabilityQueryService implements StockAvailabilityQuery {
         return result;
     }
 
+    @Override
+    public List<Availability> getAvailability(
+            Collection<AllocationData> allocations) {
+        if (allocations == null || allocations.isEmpty()) {
+            return List.of();
+        }
+        Set<UUID> productIds = allocations.stream()
+                .map(AllocationData::productId)
+                .collect(Collectors.toSet());
+        Map<Key, BigDecimal> availableByKey = warehouseStockRepository
+                .findAllByProductIdIn(productIds).stream()
+                .collect(Collectors.toMap(
+                        stock -> new Key(stock.getWarehouseId(),
+                                stock.getProductId()),
+                        WarehouseStock::getAvailableQuantity));
+
+        return allocations.stream()
+                .map(allocation -> new Key(allocation.warehouseId(),
+                        allocation.productId()))
+                .distinct()
+                .map(key -> new Availability(key.warehouseId(),
+                        key.productId(), availableByKey.getOrDefault(key,
+                                BigDecimal.ZERO)))
+                .toList();
+    }
+
     private record Key(UUID warehouseId, UUID productId) {
     }
 }

@@ -3,6 +3,7 @@ package com.cashly.cashly_api.sales.invoices.invoices.infrastructure.integration
 import com.cashly.cashly_api.sales.invoices.invoices.application.ports.out.StockAvailabilityGateway;
 import com.cashly.cashly_api.inventory.warehouses.stock.application.ports.in.StockAvailabilityQuery;
 import org.springframework.stereotype.Component;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -28,6 +29,21 @@ public class InvoiceStockAvailabilityAdapter
                 .map(item -> new EnrichedStock(item.warehouseId(),
                         item.productId(), item.warehouseCode(),
                         item.warehouseName(), item.availableStock()))
+                .toList();
+    }
+
+    @Override
+    public List<Availability> getAvailability(
+            Collection<AllocationData> allocations) {
+        return query
+                .getAvailability(allocations.stream()
+                        .map(item -> new StockAvailabilityQuery.AllocationData(
+                                item.warehouseId(), item.productId(),
+                                item.allocated()))
+                        .toList())
+                .stream()
+                .map(item -> new Availability(item.warehouseId(),
+                        item.productId(), item.available()))
                 .toList();
     }
 

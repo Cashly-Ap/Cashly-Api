@@ -31,6 +31,7 @@ public interface InvoiceRepository {
     List<InvoiceHeader> findAllHeaders();
     void updateStatuses(Collection<UUID> invoiceIds, String status);
     Invoice save(Invoice invoice);
+    List<Invoice> saveAll(List<Invoice> invoices);
     Optional<Invoice> findById(InvoiceId id);
     List<Invoice> findAllById(Collection<InvoiceId> ids);
     List<Invoice> findAllWithFilters(LocalDate dateFrom, LocalDate dateTo,
@@ -83,4 +84,5 @@ public interface InvoiceRepository {
     }
     void deleteById(InvoiceId id);
     int getNextSequenceForYear(int year);
+    int reserveNextSequenceBlock(int year, int count);
 }

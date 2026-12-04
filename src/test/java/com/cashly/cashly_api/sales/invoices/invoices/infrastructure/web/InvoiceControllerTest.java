@@ -10,6 +10,9 @@ import com.cashly.cashly_api.sales.invoices.invoices.application.dto.response.In
 import com.cashly.cashly_api.sales.invoices.invoices.application.cancel.use_case.CancelInvoiceUseCase;
 import com.cashly.cashly_api.sales.invoices.invoices.application.confirm.use_case.ConfirmInvoiceUseCase;
 import com.cashly.cashly_api.sales.invoices.invoices.application.create.use_case.CreateInvoiceUseCase;
+import com.cashly.cashly_api.sales.invoices.invoices.application.create.bulk.request.CreateBulkInvoicesRequest;
+import com.cashly.cashly_api.sales.invoices.invoices.application.create.bulk.response.BulkInvoiceResponse;
+import com.cashly.cashly_api.sales.invoices.invoices.application.create.bulk.use_case.CreateBulkInvoicesUseCase;
 import com.cashly.cashly_api.sales.invoices.invoices.application.delete.use_case.DeleteInvoiceUseCase;
 import com.cashly.cashly_api.sales.invoices.invoices.application.duplicate.use_case.DuplicateInvoiceUseCase;
 import com.cashly.cashly_api.sales.invoices.invoices.application.get.use_case.GetInvoiceByIdUseCase;
@@ -43,6 +46,9 @@ class InvoiceControllerTest {
 
     @Mock
     private CreateInvoiceUseCase createInvoiceUseCase;
+
+    @Mock
+    private CreateBulkInvoicesUseCase createBulkInvoicesUseCase;
 
     @Mock
     private GetInvoiceByIdUseCase getInvoiceByIdUseCase;
@@ -94,6 +100,30 @@ class InvoiceControllerTest {
         assertEquals(HttpStatus.CREATED, result.getStatusCode());
         assertNotNull(result.getBody());
         verify(createInvoiceUseCase).execute(any(CreateInvoiceRequest.class),
+                eq(authenticatedUserId));
+    }
+
+    @Test
+    @DisplayName("should create bulk invoices and return 201")
+    void should_create_bulk_invoices_and_return_201() {
+        when(authentication.getPrincipal())
+                .thenReturn(authenticatedUserId.toString());
+
+        BulkInvoiceResponse response = new BulkInvoiceResponse(List.of());
+        when(createBulkInvoicesUseCase.execute(
+                any(CreateBulkInvoicesRequest.class),
+                eq(authenticatedUserId))).thenReturn(response);
+
+        var request = new CreateBulkInvoicesRequest(
+                List.of(UUID.randomUUID(), UUID.randomUUID()), "CREDIT", null,
+                null, List.of());
+
+        ResponseEntity<BulkInvoiceResponse> result = invoiceController
+                .createBulk(request, authentication);
+
+        assertEquals(HttpStatus.CREATED, result.getStatusCode());
+        assertNotNull(result.getBody());
+        verify(createBulkInvoicesUseCase).execute(eq(request),
                 eq(authenticatedUserId));
     }
 

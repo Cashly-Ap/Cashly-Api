@@ -1,5 +1,6 @@
 package com.cashly.cashly_api.catalog.products.infrastructure.persistence.repositories;
 
+import com.cashly.cashly_api.catalog.products.domain.valueobjects.ProductSummary;
 import com.cashly.cashly_api.catalog.products.infrastructure.persistence.entities.ProductEntity;
 
 import org.springframework.data.domain.Page;
@@ -26,6 +27,15 @@ public interface SpringDataProductRepository
 
     @Query("SELECT p.id FROM ProductEntity p WHERE p.categoryId = :categoryId")
     Set<UUID> findIdsByCategoryId(@Param("categoryId") UUID categoryId);
+
+    @Query("""
+            SELECT new com.cashly.cashly_api.catalog.products.domain.valueobjects.ProductSummary(
+                p.id, p.code, p.name)
+            FROM ProductEntity p
+            WHERE p.id IN :ids
+            """)
+    java.util.List<ProductSummary> findSummariesByIds(
+            @Param("ids") Collection<UUID> ids);
 
     @Query("""
             SELECT p FROM ProductEntity p

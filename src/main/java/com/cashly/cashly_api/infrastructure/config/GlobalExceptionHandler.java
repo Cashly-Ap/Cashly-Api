@@ -15,6 +15,7 @@ import com.cashly.cashly_api.partners.customers.profile.application.exceptions.C
 import com.cashly.cashly_api.partners.customers.profile.application.exceptions.DuplicateCustomerRifException;
 import com.cashly.cashly_api.partners.customers.warehouse_access.application.exceptions.CustomerWarehouseAccessAlreadyExistsException;
 import com.cashly.cashly_api.partners.customers.warehouse_access.application.exceptions.CustomerWarehouseAccessNotFoundException;
+import com.cashly.cashly_api.sales.invoices.invoices.application.create.bulk.exceptions.BulkInvoiceValidationException;
 import com.cashly.cashly_api.sales.invoices.invoices.domain.exceptions.InvoiceNotFoundException;
 import com.cashly.cashly_api.sales.invoices.invoices.domain.exceptions.InvoiceNotReturnableException;
 import com.cashly.cashly_api.sales.invoices.invoices.domain.exceptions.ReturnQuantityExceedsException;
@@ -608,6 +609,19 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(createErrorResponse(HttpStatus.BAD_REQUEST,
                         "Return quantity exceeds allowed", ex.getMessage()));
+    }
+
+    @ExceptionHandler(BulkInvoiceValidationException.class)
+    public ResponseEntity<Map<String, Object>> handleBulkInvoiceValidation(
+            BulkInvoiceValidationException ex) {
+        Map<String, Object> body = new HashMap<>();
+        body.put("timestamp", LocalDateTime.now().toString());
+        body.put("status", HttpStatus.UNPROCESSABLE_ENTITY.value());
+        body.put("code", BulkInvoiceValidationException.CODE);
+        body.put("message", "No se pudieron crear las facturas");
+        body.put("errors", ex.errors());
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY)
+                .body(body);
     }
 
     @ExceptionHandler(CreditLimitExceededException.class)

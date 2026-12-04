@@ -48,6 +48,18 @@ public class InvoiceRepositoryAdapter implements InvoiceRepository {
     }
 
     @Override
+    public List<Invoice> saveAll(List<Invoice> invoices) {
+        if (invoices == null || invoices.isEmpty()) {
+            return List.of();
+        }
+        List<InvoiceEntity> entities = invoices.stream()
+                .map(InvoiceJpaMapper::toEntity).toList();
+        jpaRepository.saveAll(entities);
+        jpaRepository.flush();
+        return invoices;
+    }
+
+    @Override
     public Optional<Invoice> findById(InvoiceId id) {
         return jpaRepository.findWithLinesById(id.value())
                 .map(InvoiceJpaMapper::toDomain);
@@ -256,5 +268,25 @@ public class InvoiceRepositoryAdapter implements InvoiceRepository {
         sequence.setNextValue(next);
         sequenceJpaRepository.save(sequence);
         return next;
+    }
+
+    @Override
+    public int reserveNextSequenceBlock(int year, int count) {
+        if (count <= 0) {
+            throw new IllegalArgumentException(
+                    "Sequence block size must be positive");
+        }
+        InvoiceNumberSequenceEntity sequence = sequenceJpaRepository
+                .findByYearForUpdate(year).orElseGet(() -> {
+                    InvoiceNumberSequenceEntity newSeq = new InvoiceNumberSequenceEntity();
+                    newSeq.setYear(year);
+                    newSeq.setNextValue(0);
+                    return newSeq;
+                });
+
+        int first = sequence.getNextValue() + 1;
+        sequence.setNextValue(first + count - 1);
+        sequenceJpaRepository.save(sequence);
+        return first;
     }
 }

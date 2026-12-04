@@ -12,6 +12,7 @@ import com.cashly.cashly_api.catalog.products.application.ports.out.ProductRefer
 import com.cashly.cashly_api.catalog.products.domain.exceptions.ProductReferencedException;
 import com.cashly.cashly_api.catalog.products.domain.repository.ProductRepository;
 import com.cashly.cashly_api.catalog.products.domain.valueobjects.ProductPrice;
+import com.cashly.cashly_api.catalog.products.domain.valueobjects.ProductSummary;
 import com.cashly.cashly_api.catalog.products.infrastructure.persistence.entities.ProductCodeSequenceEntity;
 import com.cashly.cashly_api.catalog.products.infrastructure.persistence.entities.ProductEntity;
 import com.cashly.cashly_api.shared.dto.PageResponse;
@@ -89,6 +90,15 @@ public class JpaProductRepository implements ProductRepository {
     public Optional<Product> findById(UUID id) {
         return springDataRepository.findWithComponentsById(id)
                 .map(ProductEntity::toDomain);
+    }
+
+    @Override
+    public List<ProductSummary> findSummariesByIds(
+            java.util.Collection<UUID> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        return springDataRepository.findSummariesByIds(ids);
     }
 
     @Override

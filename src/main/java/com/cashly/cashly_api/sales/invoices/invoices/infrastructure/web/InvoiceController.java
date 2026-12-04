@@ -3,6 +3,9 @@ package com.cashly.cashly_api.sales.invoices.invoices.infrastructure.web;
 import com.cashly.cashly_api.sales.invoices.invoices.application.cancel.request.CancelInvoiceRequest;
 import com.cashly.cashly_api.sales.invoices.invoices.application.confirm.request.ConfirmInvoiceRequest;
 import com.cashly.cashly_api.sales.invoices.invoices.application.create.request.CreateInvoiceRequest;
+import com.cashly.cashly_api.sales.invoices.invoices.application.create.bulk.request.CreateBulkInvoicesRequest;
+import com.cashly.cashly_api.sales.invoices.invoices.application.create.bulk.response.BulkInvoiceResponse;
+import com.cashly.cashly_api.sales.invoices.invoices.application.create.bulk.use_case.CreateBulkInvoicesUseCase;
 import com.cashly.cashly_api.sales.invoices.invoices.application.duplicate.request.DuplicateInvoiceRequest;
 import com.cashly.cashly_api.sales.invoices.invoices.application.update.request.UpdateInvoiceRequest;
 import com.cashly.cashly_api.sales.invoices.invoices.application.dto.response.InvoiceDetailResponse;
@@ -36,6 +39,7 @@ import java.util.UUID;
 public class InvoiceController {
 
     private final CreateInvoiceUseCase createInvoiceUseCase;
+    private final CreateBulkInvoicesUseCase createBulkInvoicesUseCase;
     private final GetInvoiceByIdUseCase getInvoiceByIdUseCase;
     private final GetInvoicesUseCase getInvoicesUseCase;
     private final CancelInvoiceUseCase cancelInvoiceUseCase;
@@ -46,6 +50,7 @@ public class InvoiceController {
     private final InvoiceLinkedDocumentsQuery linkedDocuments;
 
     public InvoiceController(CreateInvoiceUseCase createInvoiceUseCase,
+            CreateBulkInvoicesUseCase createBulkInvoicesUseCase,
             GetInvoiceByIdUseCase getInvoiceByIdUseCase,
             GetInvoicesUseCase getInvoicesUseCase,
             CancelInvoiceUseCase cancelInvoiceUseCase,
@@ -55,6 +60,7 @@ public class InvoiceController {
             DeleteInvoiceUseCase deleteInvoiceUseCase,
             InvoiceLinkedDocumentsQuery linkedDocuments) {
         this.createInvoiceUseCase = createInvoiceUseCase;
+        this.createBulkInvoicesUseCase = createBulkInvoicesUseCase;
         this.getInvoiceByIdUseCase = getInvoiceByIdUseCase;
         this.getInvoicesUseCase = getInvoicesUseCase;
         this.cancelInvoiceUseCase = cancelInvoiceUseCase;
@@ -73,6 +79,17 @@ public class InvoiceController {
         UUID userId = UUID.fromString((String) authentication.getPrincipal());
         InvoiceDetailResponse response = createInvoiceUseCase.execute(request,
                 userId);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @PostMapping("/bulk")
+    @PreAuthorize("hasAuthority('SALES_INVOICES_INVOICES_CREATE')")
+    public ResponseEntity<BulkInvoiceResponse> createBulk(
+            @Valid @RequestBody CreateBulkInvoicesRequest request,
+            Authentication authentication) {
+        UUID userId = UUID.fromString((String) authentication.getPrincipal());
+        BulkInvoiceResponse response = createBulkInvoicesUseCase
+                .execute(request, userId);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 

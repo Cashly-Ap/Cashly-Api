@@ -2,9 +2,13 @@ package com.cashly.cashly_api.catalog.products.application.queries.services;
 
 import com.cashly.cashly_api.catalog.products.application.ports.in.StockCatalogEntry;
 import com.cashly.cashly_api.catalog.products.application.ports.in.StockCatalogQuery;
+import com.cashly.cashly_api.catalog.products.application.ports.in.StockCatalogSummary;
 import com.cashly.cashly_api.catalog.products.domain.repository.ProductRepository;
+import java.util.Collection;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 public class RepositoryStockCatalogQuery implements StockCatalogQuery {
     private final ProductRepository products;
@@ -24,5 +28,18 @@ public class RepositoryStockCatalogQuery implements StockCatalogQuery {
                                         component.getComponentProductId(),
                                         component.getQuantity()))
                                 .toList()));
+    }
+
+    @Override
+    public Map<UUID, StockCatalogSummary> findSummariesByIds(
+            Collection<UUID> productIds) {
+        if (productIds == null || productIds.isEmpty()) {
+            return Map.of();
+        }
+        return products.findSummariesByIds(productIds).stream()
+                .collect(Collectors.toMap(
+                        com.cashly.cashly_api.catalog.products.domain.valueobjects.ProductSummary::id,
+                        summary -> new StockCatalogSummary(summary.id(),
+                                summary.code(), summary.name())));
     }
 }

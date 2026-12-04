@@ -1,8 +1,11 @@
 package com.cashly.cashly_api.catalog.products.domain.repository;
 
 import com.cashly.cashly_api.catalog.products.domain.entity.Product;
+import com.cashly.cashly_api.catalog.products.domain.valueobjects.ProductSummary;
 import com.cashly.cashly_api.shared.dto.PageResponse;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -10,6 +13,7 @@ import java.util.UUID;
 public interface ProductRepository {
     Product save(Product product);
     Optional<Product> findById(UUID id);
+    List<ProductSummary> findSummariesByIds(Collection<UUID> ids);
     boolean existsByCode(String code);
     boolean existsByCodeAndIdNot(String code, UUID id);
     boolean existsByCategoryId(UUID categoryId);
