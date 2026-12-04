@@ -1,5 +1,6 @@
 package com.cashly.cashly_api.partners.customers.profile.infrastructure.persistence.repositories;
 
+import com.cashly.cashly_api.partners.customers.profile.application.ports.in.CustomerBulkProfile;
 import com.cashly.cashly_api.partners.customers.profile.infrastructure.persistence.entities.CustomerEntity;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -7,6 +8,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -47,6 +50,9 @@ public interface SpringDataCustomerRepository
                 JOIN WarehouseEntity w ON w.id = cwa.warehouseId
                 WHERE cwa.customerId = c.id AND w.active = true
             ))
+            AND (:creditEnabled IS NULL
+                OR (:creditEnabled = TRUE AND c.creditLimit > 0)
+                OR (:creditEnabled = FALSE AND c.creditLimit <= 0))
             """)
     Page<CustomerEntity> findAllWithFilters(@Param("search") String search,
             @Param("rif") String rif,
@@ -56,7 +62,17 @@ public interface SpringDataCustomerRepository
             @Param("municipalities") java.util.Collection<String> municipalities,
             @Param("postalCode") String postalCode,
             @Param("hasActiveWarehouse") Boolean hasActiveWarehouse,
+            @Param("creditEnabled") Boolean creditEnabled,
             Pageable pageable);
+
+    @Query("""
+            SELECT new com.cashly.cashly_api.partners.customers.profile.application.ports.in.CustomerBulkProfile(
+                c.id, c.legalName, c.rif, c.active, c.creditDays, c.creditLimit)
+            FROM CustomerEntity c
+            WHERE c.id IN :ids
+            """)
+    List<CustomerBulkProfile> findBulkProfilesByIds(
+            @Param("ids") Collection<UUID> ids);
 
     @Query("""
             SELECT c.id FROM CustomerEntity c WHERE c.id IN :ids AND (

@@ -55,8 +55,8 @@ class ListCustomersUseCaseTest {
 
         when(customerRepository.findAllWithFilters(eq("search"), eq("J-123"),
                 eq(List.of("BUSINESS")), eq(true), isNull(), isNull(),
-                isNull(), isNull(), eq(0), eq(10), isNull(), isNull()))
-                .thenReturn(page);
+                isNull(), isNull(), isNull(), eq(0), eq(10), isNull(),
+                isNull())).thenReturn(page);
         when(mapper.toListResponse(eq(customer), anyBoolean()))
                 .thenReturn(listResponse);
 
@@ -69,8 +69,8 @@ class ListCustomersUseCaseTest {
         assertEquals(1L, response.totalElements());
         assertEquals("Test", response.content().get(0).alias());
         verify(customerRepository).findAllWithFilters("search", "J-123",
-                List.of("BUSINESS"), true, null, null, null, null, 0, 10, null,
-                null);
+                List.of("BUSINESS"), true, null, null, null, null, null, 0, 10,
+                null, null);
     }
 
     @Test
@@ -80,8 +80,8 @@ class ListCustomersUseCaseTest {
                 0, true, true, true);
 
         when(customerRepository.findAllWithFilters(isNull(), isNull(), isNull(),
-                eq(true), isNull(), isNull(), isNull(), isNull(), eq(0), eq(10),
-                isNull(), isNull())).thenReturn(page);
+                eq(true), isNull(), isNull(), isNull(), isNull(), isNull(),
+                eq(0), eq(10), isNull(), isNull())).thenReturn(page);
 
         PageResponse<CustomerListResponse> response = useCase.execute(null,
                 null, null, null, null, null, null, null, 0, 10, null, null);
@@ -89,7 +89,7 @@ class ListCustomersUseCaseTest {
         assertNotNull(response);
         assertTrue(response.empty());
         verify(customerRepository).findAllWithFilters(null, null, null, true,
-                null, null, null, null, 0, 10, null, null);
+                null, null, null, null, null, 0, 10, null, null);
     }
 
     @Test
@@ -99,8 +99,8 @@ class ListCustomersUseCaseTest {
                 0, true, true, true);
 
         when(customerRepository.findAllWithFilters(any(), any(), any(),
-                anyBoolean(), any(), any(), any(), any(), anyInt(), anyInt(),
-                any(), any())).thenReturn(page);
+                anyBoolean(), any(), any(), any(), any(), any(), anyInt(),
+                anyInt(), any(), any())).thenReturn(page);
 
         PageResponse<CustomerListResponse> response = useCase.execute(null,
                 null, null, true, null, null, null, null, 0, 10, null, null);
@@ -109,5 +109,23 @@ class ListCustomersUseCaseTest {
         assertTrue(response.content().isEmpty());
         assertEquals(0L, response.totalElements());
         assertTrue(response.empty());
+    }
+
+    @Test
+    @DisplayName("should forward payment type filter to repository")
+    void shouldForwardPaymentTypeFilter() {
+        PageResponse<Customer> page = new PageResponse<>(List.of(), 0L, 0, 10,
+                0, true, true, true);
+
+        when(customerRepository.findAllWithFilters(isNull(), isNull(),
+                isNull(), eq(true), isNull(), isNull(), isNull(), isNull(),
+                eq(PaymentType.CREDIT), eq(0), eq(10), isNull(), isNull()))
+                .thenReturn(page);
+
+        useCase.execute(null, null, null, true, null, null, null, null,
+                PaymentType.CREDIT, 0, 10, null, null);
+
+        verify(customerRepository).findAllWithFilters(null, null, null, true,
+                null, null, null, null, PaymentType.CREDIT, 0, 10, null, null);
     }
 }

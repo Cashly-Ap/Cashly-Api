@@ -7,6 +7,7 @@ import com.cashly.cashly_api.shared.infrastructure.pagination.PageResponseMapper
 import com.cashly.cashly_api.partners.customers.profile.domain.entity.Customer;
 import com.cashly.cashly_api.partners.customers.profile.domain.repository.CustomerRepository;
 import com.cashly.cashly_api.partners.customers.profile.domain.valueobjects.CustomerId;
+import com.cashly.cashly_api.partners.customers.profile.domain.valueobjects.PaymentType;
 import com.cashly.cashly_api.partners.customers.profile.domain.valueobjects.Rif;
 import com.cashly.cashly_api.partners.customers.profile.infrastructure.persistence.entities.CustomerEntity;
 import com.cashly.cashly_api.shared.dto.PageResponse;
@@ -84,8 +85,8 @@ public class JpaCustomerRepository implements CustomerRepository {
             java.util.Collection<String> types, Boolean active,
             java.util.Collection<String> states,
             java.util.Collection<String> municipalities, String postalCode,
-            Boolean hasActiveWarehouse, int page, int size, String orderBy,
-            String orderDir) {
+            Boolean hasActiveWarehouse, PaymentType paymentType, int page,
+            int size, String orderBy, String orderDir) {
         String field = ALLOWED_ORDER_BY.contains(orderBy)
                 ? orderBy
                 : "legalName";
@@ -97,7 +98,7 @@ public class JpaCustomerRepository implements CustomerRepository {
         Page<CustomerEntity> result = springDataRepository.findAllWithFilters(
                 search, rif, emptyToNull(types), active, emptyToNull(states),
                 emptyToNull(municipalities), postalCode, hasActiveWarehouse,
-                pageable);
+                creditFilter(paymentType), pageable);
 
         Page<Customer> mapped = result.map(CustomerEntity::toDomain);
         return PageResponseMapper.from(mapped);
@@ -139,5 +140,12 @@ public class JpaCustomerRepository implements CustomerRepository {
     private static java.util.Collection<String> emptyToNull(
             java.util.Collection<String> values) {
         return values == null || values.isEmpty() ? null : values;
+    }
+
+    private static Boolean creditFilter(PaymentType paymentType) {
+        if (paymentType == null) {
+            return null;
+        }
+        return paymentType == PaymentType.CREDIT;
     }
 }

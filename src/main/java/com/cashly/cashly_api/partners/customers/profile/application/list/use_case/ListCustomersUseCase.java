@@ -4,6 +4,7 @@ import com.cashly.cashly_api.partners.customers.profile.application.dto.response
 import com.cashly.cashly_api.partners.customers.profile.application.mappers.CustomerMapper;
 import com.cashly.cashly_api.partners.customers.profile.domain.entity.Customer;
 import com.cashly.cashly_api.partners.customers.profile.domain.repository.CustomerRepository;
+import com.cashly.cashly_api.partners.customers.profile.domain.valueobjects.PaymentType;
 import com.cashly.cashly_api.shared.dto.PageResponse;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,13 +31,13 @@ public class ListCustomersUseCase {
             java.util.List<String> types, Boolean active,
             java.util.List<String> states,
             java.util.List<String> municipalities, String postalCode,
-            Boolean hasActiveWarehouse, int page, int size, String orderBy,
-            String orderDir) {
+            Boolean hasActiveWarehouse, PaymentType paymentType, int page,
+            int size, String orderBy, String orderDir) {
         Boolean effectiveActive = active != null ? active : true;
         PageResponse<Customer> customerPage = customerRepository
                 .findAllWithFilters(search, rif, types, effectiveActive,
                         states, municipalities, postalCode, hasActiveWarehouse,
-                        page, size, orderBy, orderDir);
+                        paymentType, page, size, orderBy, orderDir);
 
         Set<UUID> idsWithRecords = customerRepository
                 .findIdsWithAssociatedRecords(customerPage.content().stream()
@@ -58,13 +59,38 @@ public class ListCustomersUseCase {
             java.util.List<String> states,
             java.util.List<String> municipalities, String postalCode,
             Boolean hasActiveWarehouse, int page, int size, String orderBy,
-            String orderDir, DocumentAction action) {
-        if (action != DocumentAction.DELETE) return execute(search, rif, types,
-                active, states, municipalities, postalCode, hasActiveWarehouse,
-                page, size, orderBy, orderDir);
-        var all = execute(search, rif, types, active, states, municipalities,
-                postalCode, hasActiveWarehouse, 0, Integer.MAX_VALUE, orderBy,
+            String orderDir) {
+        return execute(search, rif, types, active, states, municipalities,
+                postalCode, hasActiveWarehouse, null, page, size, orderBy,
                 orderDir);
-        return PageResponses.filterAndPage(all.content(), CustomerListResponse::deletable, page, size);
+    }
+
+    public PageResponse<CustomerListResponse> execute(String search, String rif,
+            java.util.List<String> types, Boolean active,
+            java.util.List<String> states,
+            java.util.List<String> municipalities, String postalCode,
+            Boolean hasActiveWarehouse, int page, int size, String orderBy,
+            String orderDir, DocumentAction action) {
+        return execute(search, rif, types, active, states, municipalities,
+                postalCode, hasActiveWarehouse, null, page, size, orderBy,
+                orderDir, action);
+    }
+
+    public PageResponse<CustomerListResponse> execute(String search, String rif,
+            java.util.List<String> types, Boolean active,
+            java.util.List<String> states,
+            java.util.List<String> municipalities, String postalCode,
+            Boolean hasActiveWarehouse, PaymentType paymentType, int page,
+            int size, String orderBy, String orderDir, DocumentAction action) {
+        if (action != DocumentAction.DELETE) {
+            return execute(search, rif, types, active, states, municipalities,
+                    postalCode, hasActiveWarehouse, paymentType, page, size,
+                    orderBy, orderDir);
+        }
+        var all = execute(search, rif, types, active, states, municipalities,
+                postalCode, hasActiveWarehouse, paymentType, 0,
+                Integer.MAX_VALUE, orderBy, orderDir);
+        return PageResponses.filterAndPage(all.content(),
+                CustomerListResponse::deletable, page, size);
     }
 }

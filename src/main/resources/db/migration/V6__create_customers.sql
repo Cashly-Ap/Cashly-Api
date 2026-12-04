@@ -19,6 +19,7 @@ CREATE TABLE `customers` (
   KEY `idx_customers_code` (`code`),
   KEY `idx_customers_active` (`active`),
   KEY `idx_customers_type` (`type`),
+  KEY `idx_customers_credit_limit` (`credit_limit`),
   KEY `idx_customers_price_type` (`price_type_id`),
   KEY `fk_customers_company` (`company_id`),
   CONSTRAINT `fk_customers_company` FOREIGN KEY (`company_id`) REFERENCES `companies` (`id`),

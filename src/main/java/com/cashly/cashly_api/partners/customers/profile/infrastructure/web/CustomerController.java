@@ -3,6 +3,7 @@ package com.cashly.cashly_api.partners.customers.profile.infrastructure.web;
 import com.cashly.cashly_api.partners.customers.profile.application.register.request.CreateCustomerRequest;
 import com.cashly.cashly_api.partners.customers.profile.application.update.request.UpdateCustomerRequest;
 import com.cashly.cashly_api.partners.customers.profile.application.register.response.CustomerCreateResponse;
+import com.cashly.cashly_api.partners.customers.profile.domain.valueobjects.PaymentType;
 import com.cashly.cashly_api.partners.customers.profile.application.dto.response.CustomerDetailResponse;
 import com.cashly.cashly_api.partners.customers.profile.application.dto.response.CustomerListResponse;
 import com.cashly.cashly_api.partners.customers.profile.application.delete.use_case.DeleteCustomerUseCase;
@@ -65,6 +66,7 @@ public class CustomerController {
             @RequestParam(required = false) List<String> state,
             @RequestParam(required = false) List<String> municipality,
             @RequestParam(required = false) String postalCode,
+            @RequestParam(required = false) PaymentType paymentType,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(defaultValue = "legalName") String orderBy,
@@ -72,7 +74,8 @@ public class CustomerController {
             @RequestParam(required = false) DocumentAction action) {
         PageResponse<CustomerListResponse> customers = listCustomersUseCase
                 .execute(search, rif, type, active, state, municipality,
-                        postalCode, null, page, size, orderBy, orderDir, action);
+                        postalCode, null, paymentType, page, size, orderBy,
+                        orderDir, action);
         return ResponseEntity.ok(customers);
     }
 
@@ -80,8 +83,16 @@ public class CustomerController {
             List<String> type, Boolean active, List<String> state,
             List<String> municipality, String postalCode, int page, int size,
             String orderBy, String orderDir) {
-        return getAll(search, rif, type, active, state, municipality, postalCode, page, size,
-                orderBy, orderDir, null);
+        return getAll(search, rif, type, active, state, municipality,
+                postalCode, null, page, size, orderBy, orderDir, null);
+    }
+
+    public ResponseEntity<PageResponse<CustomerListResponse>> getAll(String search, String rif,
+            List<String> type, Boolean active, List<String> state,
+            List<String> municipality, String postalCode, PaymentType paymentType,
+            int page, int size, String orderBy, String orderDir) {
+        return getAll(search, rif, type, active, state, municipality,
+                postalCode, paymentType, page, size, orderBy, orderDir, null);
     }
 
     @GetMapping("/picker")
@@ -89,12 +100,13 @@ public class CustomerController {
     public ResponseEntity<PageResponse<CustomerListResponse>> getForPicker(
             @RequestParam(required = false) String search,
             @RequestParam(required = false) String type,
+            @RequestParam(required = false) PaymentType paymentType,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
         PageResponse<CustomerListResponse> customers = listCustomersUseCase
                 .execute(search, null, type == null ? null : List.of(type), true,
-                        null, null, null, true, page, size, "legalName",
-                        "asc");
+                        null, null, null, true, paymentType, page, size,
+                        "legalName", "asc");
         return ResponseEntity.ok(customers);
     }
 

@@ -10,6 +10,7 @@ import com.cashly.cashly_api.partners.customers.profile.application.get.use_case
 import com.cashly.cashly_api.partners.customers.profile.application.list.use_case.ListCustomersUseCase;
 import com.cashly.cashly_api.partners.customers.profile.application.register.use_case.RegisterCustomerUseCase;
 import com.cashly.cashly_api.partners.customers.profile.application.update.use_case.UpdateCustomerUseCase;
+import com.cashly.cashly_api.partners.customers.profile.domain.valueobjects.PaymentType;
 import com.cashly.cashly_api.shared.dto.PageResponse;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -93,7 +94,7 @@ class CustomerControllerTest {
                 List.of(customer), 1L, 1, 10, 0, true, true, false);
 
         when(listCustomersUseCase.execute(any(), any(), any(), any(), any(),
-                any(), any(), any(), anyInt(), anyInt(), anyString(),
+                any(), any(), any(), any(), anyInt(), anyInt(), anyString(),
                 anyString(), any())).thenReturn(pageResponse);
 
         ResponseEntity<PageResponse<CustomerListResponse>> result = customerController
@@ -103,7 +104,7 @@ class CustomerControllerTest {
         assertEquals(HttpStatus.OK, result.getStatusCode());
         assertEquals(1, result.getBody().content().size());
         verify(listCustomersUseCase).execute(null, null, null, null, null, null,
-                null, null, 0, 10, "legalName", "asc", null);
+                null, null, null, 0, 10, "legalName", "asc", null);
     }
 
     @Test
@@ -113,7 +114,7 @@ class CustomerControllerTest {
                 List.of(), 0L, 0, 10, 0, true, true, true);
 
         when(listCustomersUseCase.execute(any(), any(), any(), any(), any(),
-                any(), any(), any(), anyInt(), anyInt(), anyString(),
+                any(), any(), any(), any(), anyInt(), anyInt(), anyString(),
                 anyString(), any())).thenReturn(emptyPage);
 
         ResponseEntity<PageResponse<CustomerListResponse>> result = customerController
@@ -123,7 +124,7 @@ class CustomerControllerTest {
         assertEquals(HttpStatus.OK, result.getStatusCode());
         assertTrue(result.getBody().content().isEmpty());
         verify(listCustomersUseCase).execute(null, null, null, null, null, null,
-                null, null, 0, 10, "legalName", "asc", null);
+                null, null, null, 0, 10, "legalName", "asc", null);
     }
 
     @Test
@@ -182,6 +183,26 @@ class CustomerControllerTest {
         assertEquals(HttpStatus.NO_CONTENT, result.getStatusCode());
         assertNull(result.getBody());
         verify(deleteCustomerUseCase).execute(id);
+    }
+
+    @Test
+    @DisplayName("should filter customers by payment type")
+    void should_filter_customers_by_payment_type() {
+        PageResponse<CustomerListResponse> emptyPage = new PageResponse<>(
+                List.of(), 0L, 0, 10, 0, true, true, true);
+
+        when(listCustomersUseCase.execute(any(), any(), any(), any(), any(),
+                any(), any(), any(), any(), anyInt(), anyInt(), anyString(),
+                anyString(), any())).thenReturn(emptyPage);
+
+        ResponseEntity<PageResponse<CustomerListResponse>> result = customerController
+                .getAll(null, null, null, null, null, null, null,
+                        PaymentType.CREDIT, 0, 10, "legalName", "asc");
+
+        assertEquals(HttpStatus.OK, result.getStatusCode());
+        verify(listCustomersUseCase).execute(null, null, null, null, null,
+                null, null, null, PaymentType.CREDIT, 0, 10, "legalName",
+                "asc", null);
     }
 
 }
