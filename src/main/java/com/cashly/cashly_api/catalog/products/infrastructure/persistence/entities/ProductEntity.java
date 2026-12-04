@@ -2,6 +2,7 @@ package com.cashly.cashly_api.catalog.products.infrastructure.persistence.entiti
 
 import com.cashly.cashly_api.catalog.products.domain.entity.Product;
 import com.cashly.cashly_api.catalog.products.domain.valueobjects.ProductPrice;
+import com.cashly.cashly_api.shared.domain.valueobjects.UnitOfMeasure;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.JdbcTypeCode;
@@ -49,6 +50,9 @@ public class ProductEntity {
     @Column(name = "composite", nullable = false)
     private boolean composite;
 
+    @Column(name = "base_unit", length = 20, nullable = false)
+    private String baseUnit = UnitOfMeasure.UNIT.name();
+
     @Column(name = "active", nullable = false)
     private boolean active;
 
@@ -81,6 +85,7 @@ public class ProductEntity {
         entity.description = product.getDescription();
         entity.categoryId = product.getCategoryId();
         entity.composite = product.isComposite();
+        entity.baseUnit = product.getBaseUnit().name();
         entity.active = product.isActive();
         entity.photo = product.getPhoto();
         entity.purchasePrice = product.getPurchasePrice();
@@ -110,6 +115,7 @@ public class ProductEntity {
         this.description = product.getDescription();
         this.categoryId = product.getCategoryId();
         this.composite = product.isComposite();
+        this.baseUnit = product.getBaseUnit().name();
         this.active = product.isActive();
         this.photo = product.getPhoto();
         this.purchasePrice = product.getPurchasePrice();
@@ -126,8 +132,10 @@ public class ProductEntity {
                 .map(ProductComponentEntity::toDomain).toList();
         var domainPrices = this.productPrices.stream()
                 .map(ProductPriceEntity::toDomain).toList();
+        UnitOfMeasure unit = UnitOfMeasure.fromOrNull(baseUnit);
         return Product.reconstitute(id, code, name, description, categoryId,
-                composite, active, photo, purchasePrice, taxRate,
-                domainComponents, domainPrices, createdAt, updatedAt);
+                composite, unit != null ? unit : UnitOfMeasure.UNIT, active,
+                photo, purchasePrice, taxRate, domainComponents, domainPrices,
+                createdAt, updatedAt);
     }
 }

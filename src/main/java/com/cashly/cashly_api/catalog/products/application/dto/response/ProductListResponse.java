@@ -6,7 +6,16 @@ import java.util.List;
 public record ProductListResponse(String id, String code, String name,
         String categoryId, String categoryName, boolean composite,
         boolean active, BigDecimal purchasePrice, BigDecimal taxRate,
-        List<ProductPriceListItem> productPrices, boolean deletable) {
+        List<ProductPriceListItem> productPrices, boolean deletable,
+        String baseUnit) {
+    public ProductListResponse(String id, String code, String name,
+            String categoryId, String categoryName, boolean composite,
+            boolean active, BigDecimal purchasePrice, BigDecimal taxRate,
+            List<ProductPriceListItem> productPrices, boolean deletable) {
+        this(id, code, name, categoryId, categoryName, composite, active,
+                purchasePrice, taxRate, productPrices, deletable, "UNIT");
+    }
+
     public record ProductPriceListItem(String priceTypeId, BigDecimal price) {
     }
 }

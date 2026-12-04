@@ -25,7 +25,7 @@ public class ProductMapper {
                 product.getCategoryId().toString(), categoryName,
                 product.isComposite(), product.isActive(),
                 product.getPurchasePrice(), product.getTaxRate(), prices,
-                deletable);
+                deletable, product.getBaseUnit().name());
     }
 
     public ProductDetailResponse toDetailResponse(Product product,
@@ -62,7 +62,7 @@ public class ProductMapper {
                 product.getCategoryId().toString(), categoryName,
                 product.isComposite(), product.isActive(), product.getPhoto(),
                 product.getPurchasePrice(), product.getTaxRate(), components,
-                productPrices,
-                product.getCreatedAt(), product.getUpdatedAt());
+                productPrices, product.getCreatedAt(), product.getUpdatedAt(),
+                product.getBaseUnit().name());
     }
 }

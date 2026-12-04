@@ -10,7 +10,19 @@ public record ProductDetailResponse(String id, String code, String name,
         BigDecimal purchasePrice, BigDecimal taxRate,
         List<ComponentResponse> components,
         List<ProductPriceDetailResponse> productPrices, LocalDateTime createdAt,
-        LocalDateTime updatedAt) {
+        LocalDateTime updatedAt, String baseUnit) {
+    public ProductDetailResponse(String id, String code, String name,
+            String description, String categoryId, String categoryName,
+            boolean composite, boolean active, String photo,
+            BigDecimal purchasePrice, BigDecimal taxRate,
+            List<ComponentResponse> components,
+            List<ProductPriceDetailResponse> productPrices,
+            LocalDateTime createdAt, LocalDateTime updatedAt) {
+        this(id, code, name, description, categoryId, categoryName, composite,
+                active, photo, purchasePrice, taxRate, components,
+                productPrices, createdAt, updatedAt, "UNIT");
+    }
+
     public record ComponentResponse(String id, String componentProductId,
             String componentProductCode, String componentProductName,
             BigDecimal quantity) {

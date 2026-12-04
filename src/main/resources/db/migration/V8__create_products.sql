@@ -5,6 +5,7 @@ CREATE TABLE `products` (
   `description` varchar(500) DEFAULT NULL,
   `category_id` binary(16) NOT NULL,
   `composite` tinyint(1) NOT NULL DEFAULT '0',
+  `base_unit` varchar(20) NOT NULL DEFAULT 'UNIT',
   `purchase_price` decimal(15,2) DEFAULT NULL,
   `tax_rate` decimal(5,2) NOT NULL DEFAULT '0.00',
   `active` tinyint(1) NOT NULL DEFAULT '1',

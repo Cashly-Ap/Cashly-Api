@@ -1,6 +1,7 @@
 package com.cashly.cashly_api.catalog.products.application.create.request;
 
 import com.cashly.cashly_api.catalog.products.application.dto.request.ProductPriceRequest;
+import com.cashly.cashly_api.shared.domain.valueobjects.UnitOfMeasure;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMin;
@@ -29,7 +30,17 @@ public record CreateProductRequest(
 
         @Valid List<ComponentRequest> components,
 
-        @Valid List<ProductPriceRequest> productPrices) {
+        @Valid List<ProductPriceRequest> productPrices,
+
+        UnitOfMeasure baseUnit) {
+    public CreateProductRequest(String code, String name, String description,
+            UUID categoryId, Boolean composite, BigDecimal purchasePrice,
+            BigDecimal taxRate, List<ComponentRequest> components,
+            List<ProductPriceRequest> productPrices) {
+        this(code, name, description, categoryId, composite, purchasePrice,
+                taxRate, components, productPrices, UnitOfMeasure.UNIT);
+    }
+
     public record ComponentRequest(
             @NotNull(message = "Component product ID is required") UUID componentProductId,
 

@@ -1,6 +1,7 @@
 package com.cashly.cashly_api.catalog.products.domain.entity;
 
 import com.cashly.cashly_api.catalog.products.domain.valueobjects.ProductPrice;
+import com.cashly.cashly_api.shared.domain.valueobjects.UnitOfMeasure;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -18,6 +19,7 @@ public class Product {
     private String description;
     private UUID categoryId;
     private boolean composite;
+    private final UnitOfMeasure baseUnit;
     private boolean active;
     private String photo;
     private BigDecimal purchasePrice;
@@ -28,9 +30,9 @@ public class Product {
     private LocalDateTime updatedAt;
 
     private Product(UUID id, String code, String name, String description,
-            UUID categoryId, boolean composite, boolean active, String photo,
-            BigDecimal purchasePrice, BigDecimal taxRate,
-            List<ProductComponent> components,
+            UUID categoryId, boolean composite, UnitOfMeasure baseUnit,
+            boolean active, String photo, BigDecimal purchasePrice,
+            BigDecimal taxRate, List<ProductComponent> components,
             List<ProductPrice> productPrices, LocalDateTime createdAt,
             LocalDateTime updatedAt) {
         validateCode(code);
@@ -41,6 +43,7 @@ public class Product {
         this.description = description;
         this.categoryId = categoryId;
         this.composite = composite;
+        this.baseUnit = baseUnit != null ? baseUnit : UnitOfMeasure.UNIT;
         this.active = active;
         this.photo = photo;
         this.purchasePrice = purchasePrice;
@@ -62,10 +65,17 @@ public class Product {
     public static Product create(String code, String name, String description,
             UUID categoryId, boolean composite, BigDecimal purchasePrice,
             BigDecimal taxRate) {
+        return create(code, name, description, categoryId, composite,
+                UnitOfMeasure.UNIT, purchasePrice, taxRate);
+    }
+
+    public static Product create(String code, String name, String description,
+            UUID categoryId, boolean composite, UnitOfMeasure baseUnit,
+            BigDecimal purchasePrice, BigDecimal taxRate) {
         LocalDateTime now = LocalDateTime.now();
         return new Product(null, code, name, description, categoryId, composite,
-                true, null, purchasePrice, taxRate, List.of(), List.of(), now,
-                now);
+                baseUnit, true, null, purchasePrice, taxRate, List.of(),
+                List.of(), now, now);
     }
 
     public static Product reconstitute(UUID id, String code, String name,
@@ -84,9 +94,20 @@ public class Product {
             BigDecimal taxRate, List<ProductComponent> components,
             List<ProductPrice> productPrices, LocalDateTime createdAt,
             LocalDateTime updatedAt) {
+        return reconstitute(id, code, name, description, categoryId, composite,
+                UnitOfMeasure.UNIT, active, photo, purchasePrice, taxRate,
+                components, productPrices, createdAt, updatedAt);
+    }
+
+    public static Product reconstitute(UUID id, String code, String name,
+            String description, UUID categoryId, boolean composite,
+            UnitOfMeasure baseUnit, boolean active, String photo,
+            BigDecimal purchasePrice, BigDecimal taxRate,
+            List<ProductComponent> components, List<ProductPrice> productPrices,
+            LocalDateTime createdAt, LocalDateTime updatedAt) {
         return new Product(id, code, name, description, categoryId, composite,
-                active, photo, purchasePrice, taxRate, components, productPrices,
-                createdAt, updatedAt);
+                baseUnit, active, photo, purchasePrice, taxRate, components,
+                productPrices, createdAt, updatedAt);
     }
 
     public void update(String name, String description, UUID categoryId,
@@ -187,6 +208,9 @@ public class Product {
     }
     public boolean isComposite() {
         return composite;
+    }
+    public UnitOfMeasure getBaseUnit() {
+        return baseUnit;
     }
     public boolean isActive() {
         return active;

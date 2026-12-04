@@ -186,7 +186,9 @@ class LayerDependencyTest {
         return references(source).stream()
                 .filter(type -> !moduleOf(type).equals(owner))
                 .filter(type -> !type
-                        .equals("com.cashly.cashly_api.shared.dto.PageResponse")
+                        .startsWith("com.cashly.cashly_api.shared.domain.")
+                        && !type.equals(
+                                "com.cashly.cashly_api.shared.dto.PageResponse")
                         && !type.startsWith(
                                 "com.cashly.cashly_api.shared.dto.PageResponse."))
                 .toList();

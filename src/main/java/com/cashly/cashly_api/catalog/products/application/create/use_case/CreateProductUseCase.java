@@ -17,6 +17,8 @@ import com.cashly.cashly_api.catalog.products.domain.entity.Product;
 import com.cashly.cashly_api.catalog.products.domain.entity.ProductComponent;
 import com.cashly.cashly_api.catalog.products.domain.repository.ProductRepository;
 import com.cashly.cashly_api.catalog.products.domain.valueobjects.ProductPrice;
+import com.cashly.cashly_api.shared.domain.valueobjects.UnitOfMeasure;
+import com.cashly.cashly_api.platform.company.units.application.ports.in.CompanyUnitSettingsQuery;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashSet;
@@ -36,11 +38,23 @@ public class CreateProductUseCase {
 
     private final ActivityNotificationRecorder activityNotifications;
 
+    private final CompanyUnitSettingsQuery unitSettings;
+
     public CreateProductUseCase(ProductRepository productRepository,
             ProductCategoryGateway categoryRepository,
             ProductPriceTypeGateway priceTypeRepository,
             ProductMapper productMapper,
             ActivityNotificationRecorder activityNotifications) {
+        this(productRepository, categoryRepository, priceTypeRepository,
+                productMapper, activityNotifications, null);
+    }
+
+    public CreateProductUseCase(ProductRepository productRepository,
+            ProductCategoryGateway categoryRepository,
+            ProductPriceTypeGateway priceTypeRepository,
+            ProductMapper productMapper,
+            ActivityNotificationRecorder activityNotifications,
+            CompanyUnitSettingsQuery unitSettings) {
         this.activityNotifications = activityNotifications != null
                 ? activityNotifications
                 : ActivityNotificationRecorder.NONE;
@@ -48,6 +62,7 @@ public class CreateProductUseCase {
         this.categoryRepository = categoryRepository;
         this.priceTypeRepository = priceTypeRepository;
         this.productMapper = productMapper;
+        this.unitSettings = unitSettings;
     }
 
     @Transactional
@@ -62,9 +77,14 @@ public class CreateProductUseCase {
         List<ProductPrice> productPrices = buildProductPrices(
                 request.productPrices());
 
+        UnitOfMeasure baseUnit = request.baseUnit() != null
+                ? request.baseUnit()
+                : UnitOfMeasure.UNIT;
+        requireEnabledUnit(baseUnit);
+
         Product product = Product.create(code, request.name(),
                 request.description(), request.categoryId(),
-                Boolean.TRUE.equals(request.composite()),
+                Boolean.TRUE.equals(request.composite()), baseUnit,
                 request.purchasePrice(), request.taxRate());
 
         product.setProductPrices(productPrices);
@@ -88,6 +108,14 @@ public class CreateProductUseCase {
                 saved.getCode(), null));
         return productMapper.toDetailResponse(saved, category.name(),
                 componentProducts, priceTypeNames);
+    }
+
+    private void requireEnabledUnit(UnitOfMeasure baseUnit) {
+        if (unitSettings != null && !unitSettings.isEnabled(baseUnit)) {
+            throw new IllegalArgumentException(
+                    "Unit of measure is not enabled for this company: "
+                            + baseUnit.name());
+        }
     }
 
     private List<ProductPrice> buildProductPrices(
