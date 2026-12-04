@@ -21,6 +21,8 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/users")
 public class UserController {
@@ -53,7 +55,7 @@ public class UserController {
     @PreAuthorize("hasAuthority('USERS_VIEW_LIST')")
     public ResponseEntity<PageResponse<UserResponse>> getAll(
             Authentication authentication,
-            @RequestParam(required = false) java.util.UUID roleId,
+            @RequestParam(required = false) List<java.util.UUID> roleId,
             @RequestParam(required = false) Boolean active,
             @RequestParam(required = false) String search,
             @RequestParam(defaultValue = "0") int page,

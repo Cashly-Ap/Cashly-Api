@@ -31,12 +31,13 @@ public interface SpringDataUserRepository
     @Query("""
             SELECT u FROM UserEntity u
             WHERE (:search IS NULL OR LOWER(u.userName) LIKE LOWER(CONCAT('%', :search, '%')) OR LOWER(u.email) LIKE LOWER(CONCAT('%', :search, '%')))
-            AND (:roleId IS NULL OR u.roleId = :roleId)
+            AND (:allRoles = TRUE OR u.roleId IN :roleIds)
             AND (:active IS NULL OR u.active = :active)
             AND (:excludeId IS NULL OR u.id != :excludeId)
             """)
     Page<UserEntity> findAllWithFilters(@Param("search") String search,
-            @Param("roleId") UUID roleId, @Param("active") Boolean active,
+            @Param("allRoles") boolean allRoles,
+            @Param("roleIds") List<UUID> roleIds, @Param("active") Boolean active,
             @Param("excludeId") UUID excludeId, Pageable pageable);
 
     @Query("""

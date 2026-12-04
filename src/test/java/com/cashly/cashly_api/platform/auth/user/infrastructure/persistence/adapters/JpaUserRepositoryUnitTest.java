@@ -319,12 +319,12 @@ class JpaUserRepositoryUnitTest {
         PageRequest pageable = PageRequest.of(page, size);
         Page<UserEntity> entityPage = new PageImpl<>(entities, pageable, 1);
 
-        when(springDataUserRepository.findAllWithFilters(eq(search), eq(role),
-                eq(active), isNull(), any(PageRequest.class)))
+        when(springDataUserRepository.findAllWithFilters(eq(search), eq(false),
+                eq(List.of(role)), eq(active), isNull(), any(PageRequest.class)))
                 .thenReturn(entityPage);
 
         PageResponse<User> result = jpaUserRepository.findAllWithFilters(search,
-                role, active, excludeId, page, size, orderBy, orderDir);
+                List.of(role), active, excludeId, page, size, orderBy, orderDir);
 
         assertNotNull(result);
         assertEquals(1, result.content().size());
@@ -337,7 +337,7 @@ class JpaUserRepositoryUnitTest {
         assertTrue(result.last());
         assertFalse(result.empty());
         verify(springDataUserRepository, times(1)).findAllWithFilters(
-                eq(search), eq(role), eq(active), isNull(),
+                eq(search), eq(false), eq(List.of(role)), eq(active), isNull(),
                 any(PageRequest.class));
     }
 
@@ -358,12 +358,13 @@ class JpaUserRepositoryUnitTest {
         PageRequest pageable = PageRequest.of(page, size);
         Page<UserEntity> entityPage = new PageImpl<>(entities, pageable, 1);
 
-        when(springDataUserRepository.findAllWithFilters(isNull(), isNull(),
-                isNull(), eq(excludeUuid), any(PageRequest.class)))
+        when(springDataUserRepository.findAllWithFilters(isNull(), eq(true),
+                eq(List.of(new UUID(0L, 0L))), isNull(), eq(excludeUuid),
+                any(PageRequest.class)))
                 .thenReturn(entityPage);
 
         PageResponse<User> result = jpaUserRepository.findAllWithFilters(search,
-                role, active, excludeId, page, size, orderBy, orderDir);
+                null, active, excludeId, page, size, orderBy, orderDir);
 
         assertNotNull(result);
         assertEquals(1, result.content().size());
@@ -374,7 +375,8 @@ class JpaUserRepositoryUnitTest {
         assertTrue(result.first());
         assertTrue(result.last());
         verify(springDataUserRepository, times(1)).findAllWithFilters(isNull(),
-                isNull(), isNull(), eq(excludeUuid), any(PageRequest.class));
+                eq(true), eq(List.of(new UUID(0L, 0L))), isNull(),
+                eq(excludeUuid), any(PageRequest.class));
     }
 
     @Test
@@ -393,19 +395,19 @@ class JpaUserRepositoryUnitTest {
         PageRequest pageable = PageRequest.of(page, size);
         Page<UserEntity> entityPage = new PageImpl<>(entities, pageable, 0);
 
-        when(springDataUserRepository.findAllWithFilters(eq(search), eq(role),
-                eq(active), isNull(), any(PageRequest.class)))
+        when(springDataUserRepository.findAllWithFilters(eq(search), eq(false),
+                eq(List.of(role)), eq(active), isNull(), any(PageRequest.class)))
                 .thenReturn(entityPage);
 
         PageResponse<User> result = jpaUserRepository.findAllWithFilters(search,
-                role, active, excludeId, page, size, orderBy, orderDir);
+                List.of(role), active, excludeId, page, size, orderBy, orderDir);
 
         assertNotNull(result);
         assertTrue(result.content().isEmpty());
         assertEquals(0, result.totalElements());
         assertTrue(result.empty());
         verify(springDataUserRepository, times(1)).findAllWithFilters(
-                eq(search), eq(role), eq(active), isNull(),
+                eq(search), eq(false), eq(List.of(role)), eq(active), isNull(),
                 any(PageRequest.class));
     }
 }

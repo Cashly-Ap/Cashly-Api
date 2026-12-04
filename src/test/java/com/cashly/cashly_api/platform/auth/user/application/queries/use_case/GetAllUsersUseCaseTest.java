@@ -116,22 +116,18 @@ class GetAllUsersUseCaseTest {
     void should_PassRoleFilter_When_RoleProvided() {
         PageResponse<User> emptyPage = new PageResponse<>(List.of(), 0L, 0, 10,
                 0, true, true, true);
+        List<java.util.UUID> roleIds = List.of(java.util.UUID
+                .fromString("90000000-0000-0000-0000-000000000001"));
 
-        when(userRepository.findAllWithFilters(eq(null),
-                eq(java.util.UUID
-                        .fromString("90000000-0000-0000-0000-000000000001")),
+        when(userRepository.findAllWithFilters(eq(null), eq(roleIds),
                 eq(true), eq(authenticatedUserId), eq(0), eq(10), eq("name"),
                 eq("asc"))).thenReturn(emptyPage);
 
         PageResponse<UserResponse> result = useCase.execute(authenticatedUserId,
-                java.util.UUID
-                        .fromString("90000000-0000-0000-0000-000000000001"),
-                null, null, 0, 10, "name", "asc");
+                roleIds, null, null, 0, 10, "name", "asc");
 
         assertNotNull(result);
-        verify(userRepository).findAllWithFilters(eq(null),
-                eq(java.util.UUID
-                        .fromString("90000000-0000-0000-0000-000000000001")),
+        verify(userRepository).findAllWithFilters(eq(null), eq(roleIds),
                 eq(true), eq(authenticatedUserId), eq(0), eq(10), eq("name"),
                 eq("asc"));
     }

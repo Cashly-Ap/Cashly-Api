@@ -29,11 +29,11 @@ public class GetAllUsersUseCase {
     }
 
     public PageResponse<UserResponse> execute(String authenticatedUserId,
-            UUID roleId, Boolean active, String search, int page, int size,
+            List<UUID> roleIds, Boolean active, String search, int page, int size,
             String orderBy, String orderDir) {
         Boolean effectiveActive = active != null ? active : true;
         PageResponse<User> userPage = userRepository.findAllWithFilters(search,
-                roleId, effectiveActive, authenticatedUserId, page, size,
+                roleIds, effectiveActive, authenticatedUserId, page, size,
                 orderBy, orderDir);
 
         Set<UUID> idsWithRecords = userRepository.findIdsWithAssociatedRecords(

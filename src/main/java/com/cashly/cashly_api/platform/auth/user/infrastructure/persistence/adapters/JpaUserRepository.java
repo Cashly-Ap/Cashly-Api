@@ -141,7 +141,7 @@ public class JpaUserRepository implements UserRepository {
     }
 
     @Override
-    public PageResponse<User> findAllWithFilters(String search, UUID roleId,
+    public PageResponse<User> findAllWithFilters(String search, List<UUID> roleIds,
             Boolean active, String excludeId, int page, int size,
             String orderBy, String orderDir) {
         String field = ALLOWED_ORDER_BY.contains(orderBy)
@@ -155,8 +155,12 @@ public class JpaUserRepository implements UserRepository {
         UUID excludeUuid = excludeId != null
                 ? UUID.fromString(excludeId)
                 : null;
+        boolean allRoles = roleIds == null || roleIds.isEmpty();
+        List<UUID> effectiveRoleIds = allRoles
+                ? List.of(new UUID(0L, 0L))
+                : roleIds;
         Page<UserEntity> result = springDataUserRepository.findAllWithFilters(
-                search, roleId, active, excludeUuid, pageable);
+                search, allRoles, effectiveRoleIds, active, excludeUuid, pageable);
         Page<User> mapped = result.map(UserEntity::toDomain);
         return PageResponseMapper.from(mapped);
     }
