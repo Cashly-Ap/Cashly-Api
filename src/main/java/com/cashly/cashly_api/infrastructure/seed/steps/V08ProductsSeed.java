@@ -31,6 +31,18 @@ public class V08ProductsSeed implements SeedStep {
                 CATEGORY_DRINKS, "4.50");
         persistSimple(PRODUCT_WATER, "PRD-0002", "Mineral water",
                 CATEGORY_DRINKS, "0.60");
+        persistUnitLot(PRODUCT_SCREW, "PRD-0004", "Steel screw 1/4",
+                CATEGORY_HARDWARE, "0.10", "BOX", 5);
+        persistMeasured(PRODUCT_CABLE, "PRD-0005", "Electrical cable 12 AWG",
+                CATEGORY_HARDWARE, "0.35", "CM");
+        persistMeasured(PRODUCT_FLOUR, "PRD-0006", "Wheat flour",
+                CATEGORY_FOOD, "1.20", "KG");
+        persistMeasured(PRODUCT_PAINT, "PRD-0007", "White paint",
+                CATEGORY_BUILDING, "3.50", "L");
+        persistMeasured(PRODUCT_TILE, "PRD-0008", "Ceramic tile",
+                CATEGORY_BUILDING, "8.00", "M2");
+        persistUnitLot(PRODUCT_COFFEE_BULK, "PRD-0009", "Coffee bulk bag",
+                CATEGORY_DRINKS, "4.20", "BAG", 10);
         UUID bundleId = id("product.breakfast-bundle");
         if (entityManager.find(ProductEntity.class, bundleId) == null) {
             var bundle = product(bundleId, "PRD-0003", "Breakfast bundle",
@@ -46,6 +58,32 @@ public class V08ProductsSeed implements SeedStep {
         if (entityManager.find(ProductEntity.class, id) == null)
             entityManager.persist(
                     product(id, code, name, categoryId, purchasePrice, false));
+    }
+
+    private void persistMeasured(UUID id, String code, String name,
+            UUID categoryId, String purchasePrice, String baseUnit) {
+        if (entityManager.find(ProductEntity.class, id) != null) {
+            return;
+        }
+        var product = product(id, code, name, categoryId, purchasePrice,
+                false);
+        product.setBaseUnit(baseUnit);
+        entityManager.persist(product);
+    }
+
+    private void persistUnitLot(UUID id, String code, String name,
+            UUID categoryId, String purchasePrice, String lotType,
+            int unitsPerLot) {
+        if (entityManager.find(ProductEntity.class, id) != null) {
+            return;
+        }
+        var product = product(id, code, name, categoryId, purchasePrice,
+                false);
+        product.setBaseUnit("UNIT");
+        product.setSellByLot(true);
+        product.setLotType(lotType);
+        product.setUnitsPerLot(unitsPerLot);
+        entityManager.persist(product);
     }
 
     private static ProductEntity product(UUID id, String code, String name,

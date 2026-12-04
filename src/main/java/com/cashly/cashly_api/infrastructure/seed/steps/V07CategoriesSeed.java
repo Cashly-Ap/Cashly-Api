@@ -25,6 +25,9 @@ public class V07CategoriesSeed implements SeedStep {
     public void seed() {
         persist(CATEGORY_FOOD, "Food", "Packaged foods");
         persist(CATEGORY_DRINKS, "Drinks", "Hot and cold beverages");
+        persist(CATEGORY_HARDWARE, "Hardware", "Tools and hardware");
+        persist(CATEGORY_BUILDING, "Building materials",
+                "Construction and building supplies");
     }
     private void persist(UUID id, String name, String description) {
         if (entityManager.find(CategoryEntity.class, id) != null)

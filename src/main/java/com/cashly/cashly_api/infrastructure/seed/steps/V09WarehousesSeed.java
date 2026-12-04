@@ -39,6 +39,20 @@ public class V09WarehousesSeed implements SeedStep {
         stock("reserve-water", WAREHOUSE_RESERVE, PRODUCT_WATER, 80, 15);
         stock("reserve-bundle", WAREHOUSE_RESERVE,
                 id("product.breakfast-bundle"), 15, 5);
+        stock("main-screw", WAREHOUSE_MAIN, PRODUCT_SCREW, 500, 50);
+        stock("main-cable", WAREHOUSE_MAIN, PRODUCT_CABLE, 5000, 500);
+        stock("main-flour", WAREHOUSE_MAIN, PRODUCT_FLOUR, 500, 50);
+        stock("main-paint", WAREHOUSE_MAIN, PRODUCT_PAINT, 200, 20);
+        stock("main-tile", WAREHOUSE_MAIN, PRODUCT_TILE, 300, 30);
+        stock("main-coffee-bulk", WAREHOUSE_MAIN, PRODUCT_COFFEE_BULK, 100,
+                10);
+        stock("reserve-screw", WAREHOUSE_RESERVE, PRODUCT_SCREW, 200, 20);
+        stock("reserve-cable", WAREHOUSE_RESERVE, PRODUCT_CABLE, 2000, 200);
+        stock("reserve-flour", WAREHOUSE_RESERVE, PRODUCT_FLOUR, 200, 20);
+        stock("reserve-paint", WAREHOUSE_RESERVE, PRODUCT_PAINT, 80, 8);
+        stock("reserve-tile", WAREHOUSE_RESERVE, PRODUCT_TILE, 120, 12);
+        stock("reserve-coffee-bulk", WAREHOUSE_RESERVE, PRODUCT_COFFEE_BULK,
+                40, 4);
         movement("coffee-entry", WAREHOUSE_MAIN, PRODUCT_COFFEE, 120);
         movement("water-entry", WAREHOUSE_MAIN, PRODUCT_WATER, 200);
         movement("bundle-entry", WAREHOUSE_MAIN, id("product.breakfast-bundle"),
@@ -48,6 +62,19 @@ public class V09WarehousesSeed implements SeedStep {
         movement("reserve-water-entry", WAREHOUSE_RESERVE, PRODUCT_WATER, 80);
         movement("reserve-bundle-entry", WAREHOUSE_RESERVE,
                 id("product.breakfast-bundle"), 15);
+        movement("screw-entry", WAREHOUSE_MAIN, PRODUCT_SCREW, 500);
+        movement("cable-entry", WAREHOUSE_MAIN, PRODUCT_CABLE, 5000);
+        movement("flour-entry", WAREHOUSE_MAIN, PRODUCT_FLOUR, 500);
+        movement("paint-entry", WAREHOUSE_MAIN, PRODUCT_PAINT, 200);
+        movement("tile-entry", WAREHOUSE_MAIN, PRODUCT_TILE, 300);
+        movement("coffee-bulk-entry", WAREHOUSE_MAIN, PRODUCT_COFFEE_BULK, 100);
+        movement("reserve-screw-entry", WAREHOUSE_RESERVE, PRODUCT_SCREW, 200);
+        movement("reserve-cable-entry", WAREHOUSE_RESERVE, PRODUCT_CABLE, 2000);
+        movement("reserve-flour-entry", WAREHOUSE_RESERVE, PRODUCT_FLOUR, 200);
+        movement("reserve-paint-entry", WAREHOUSE_RESERVE, PRODUCT_PAINT, 80);
+        movement("reserve-tile-entry", WAREHOUSE_RESERVE, PRODUCT_TILE, 120);
+        movement("reserve-coffee-bulk-entry", WAREHOUSE_RESERVE,
+                PRODUCT_COFFEE_BULK, 40);
         access("customer-one-main", CUSTOMER_ONE, WAREHOUSE_MAIN);
         access("customer-two-main", CUSTOMER_TWO, WAREHOUSE_MAIN);
     }

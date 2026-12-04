@@ -18,8 +18,16 @@ public final class SeedIds {
     public static final UUID CUSTOMER_TWO = id("customer.two");
     public static final UUID CATEGORY_FOOD = id("category.food");
     public static final UUID CATEGORY_DRINKS = id("category.drinks");
+    public static final UUID CATEGORY_HARDWARE = id("category.hardware");
+    public static final UUID CATEGORY_BUILDING = id("category.building");
     public static final UUID PRODUCT_COFFEE = id("product.coffee");
     public static final UUID PRODUCT_WATER = id("product.water");
+    public static final UUID PRODUCT_SCREW = id("product.screw");
+    public static final UUID PRODUCT_CABLE = id("product.cable");
+    public static final UUID PRODUCT_FLOUR = id("product.flour");
+    public static final UUID PRODUCT_PAINT = id("product.paint");
+    public static final UUID PRODUCT_TILE = id("product.tile");
+    public static final UUID PRODUCT_COFFEE_BULK = id("product.coffee-bulk");
     public static final UUID WAREHOUSE_MAIN = id("warehouse.main");
     public static final UUID WAREHOUSE_RESERVE = id("warehouse.reserve");
     public static final UUID ORDER_ONE = id("order.one");

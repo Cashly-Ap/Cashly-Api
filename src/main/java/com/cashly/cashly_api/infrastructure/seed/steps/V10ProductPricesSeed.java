@@ -30,6 +30,18 @@ public class V10ProductPricesSeed implements SeedStep {
                 "60.00", "64.00");
         prices("bundle", bundleId, "8.00", "7.20", "7.50", "56.86", "52.00",
                 "54.00");
+        prices("screw", PRODUCT_SCREW, "0.12", "0.10", "0.11", "20.00",
+                "0.00", "10.00");
+        prices("cable", PRODUCT_CABLE, "0.40", "0.35", "0.38", "14.29",
+                "0.00", "8.57");
+        prices("flour", PRODUCT_FLOUR, "1.50", "1.30", "1.40", "25.00",
+                "8.33", "16.67");
+        prices("paint", PRODUCT_PAINT, "4.20", "3.80", "4.00", "20.00",
+                "8.57", "14.29");
+        prices("tile", PRODUCT_TILE, "9.50", "8.50", "9.00", "18.75",
+                "6.25", "12.50");
+        prices("coffee-bulk", PRODUCT_COFFEE_BULK, "5.00", "4.50", "4.75",
+                "19.05", "7.14", "13.10");
     }
 
     private void prices(String key, UUID productId, String base,
