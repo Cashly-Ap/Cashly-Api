@@ -32,13 +32,29 @@ public record CreateProductRequest(
 
         @Valid List<ProductPriceRequest> productPrices,
 
-        UnitOfMeasure baseUnit) {
+        UnitOfMeasure baseUnit,
+
+        Boolean sellByLot,
+
+        @Size(max = 20, message = "Lot type cannot exceed 20 characters") String lotType,
+
+        Integer unitsPerLot) {
     public CreateProductRequest(String code, String name, String description,
             UUID categoryId, Boolean composite, BigDecimal purchasePrice,
             BigDecimal taxRate, List<ComponentRequest> components,
             List<ProductPriceRequest> productPrices) {
         this(code, name, description, categoryId, composite, purchasePrice,
-                taxRate, components, productPrices, UnitOfMeasure.UNIT);
+                taxRate, components, productPrices, UnitOfMeasure.UNIT, false,
+                null, null);
+    }
+
+    public CreateProductRequest(String code, String name, String description,
+            UUID categoryId, Boolean composite, BigDecimal purchasePrice,
+            BigDecimal taxRate, List<ComponentRequest> components,
+            List<ProductPriceRequest> productPrices, UnitOfMeasure baseUnit) {
+        this(code, name, description, categoryId, composite, purchasePrice,
+                taxRate, components, productPrices, baseUnit, false, null,
+                null);
     }
 
     public record ComponentRequest(

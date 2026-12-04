@@ -1,5 +1,6 @@
 package com.cashly.cashly_api.catalog.products.domain.entity;
 
+import com.cashly.cashly_api.catalog.products.domain.valueobjects.LotType;
 import com.cashly.cashly_api.catalog.products.domain.valueobjects.ProductPrice;
 import com.cashly.cashly_api.shared.domain.valueobjects.UnitOfMeasure;
 
@@ -20,6 +21,9 @@ public class Product {
     private UUID categoryId;
     private boolean composite;
     private final UnitOfMeasure baseUnit;
+    private boolean sellByLot;
+    private LotType lotType;
+    private Integer unitsPerLot;
     private boolean active;
     private String photo;
     private BigDecimal purchasePrice;
@@ -31,6 +35,7 @@ public class Product {
 
     private Product(UUID id, String code, String name, String description,
             UUID categoryId, boolean composite, UnitOfMeasure baseUnit,
+            boolean sellByLot, LotType lotType, Integer unitsPerLot,
             boolean active, String photo, BigDecimal purchasePrice,
             BigDecimal taxRate, List<ProductComponent> components,
             List<ProductPrice> productPrices, LocalDateTime createdAt,
@@ -44,6 +49,10 @@ public class Product {
         this.categoryId = categoryId;
         this.composite = composite;
         this.baseUnit = baseUnit != null ? baseUnit : UnitOfMeasure.UNIT;
+        validateLot(this.baseUnit, sellByLot, lotType, unitsPerLot);
+        this.sellByLot = sellByLot;
+        this.lotType = sellByLot ? lotType : null;
+        this.unitsPerLot = sellByLot ? unitsPerLot : null;
         this.active = active;
         this.photo = photo;
         this.purchasePrice = purchasePrice;
@@ -72,10 +81,18 @@ public class Product {
     public static Product create(String code, String name, String description,
             UUID categoryId, boolean composite, UnitOfMeasure baseUnit,
             BigDecimal purchasePrice, BigDecimal taxRate) {
+        return create(code, name, description, categoryId, composite, baseUnit,
+                false, null, null, purchasePrice, taxRate);
+    }
+
+    public static Product create(String code, String name, String description,
+            UUID categoryId, boolean composite, UnitOfMeasure baseUnit,
+            boolean sellByLot, LotType lotType, Integer unitsPerLot,
+            BigDecimal purchasePrice, BigDecimal taxRate) {
         LocalDateTime now = LocalDateTime.now();
         return new Product(null, code, name, description, categoryId, composite,
-                baseUnit, true, null, purchasePrice, taxRate, List.of(),
-                List.of(), now, now);
+                baseUnit, sellByLot, lotType, unitsPerLot, true, null,
+                purchasePrice, taxRate, List.of(), List.of(), now, now);
     }
 
     public static Product reconstitute(UUID id, String code, String name,
@@ -105,9 +122,22 @@ public class Product {
             BigDecimal purchasePrice, BigDecimal taxRate,
             List<ProductComponent> components, List<ProductPrice> productPrices,
             LocalDateTime createdAt, LocalDateTime updatedAt) {
+        return reconstitute(id, code, name, description, categoryId, composite,
+                baseUnit, false, null, null, active, photo, purchasePrice,
+                taxRate, components, productPrices, createdAt, updatedAt);
+    }
+
+    public static Product reconstitute(UUID id, String code, String name,
+            String description, UUID categoryId, boolean composite,
+            UnitOfMeasure baseUnit, boolean sellByLot, LotType lotType,
+            Integer unitsPerLot, boolean active, String photo,
+            BigDecimal purchasePrice, BigDecimal taxRate,
+            List<ProductComponent> components, List<ProductPrice> productPrices,
+            LocalDateTime createdAt, LocalDateTime updatedAt) {
         return new Product(id, code, name, description, categoryId, composite,
-                baseUnit, active, photo, purchasePrice, taxRate, components,
-                productPrices, createdAt, updatedAt);
+                baseUnit, sellByLot, lotType, unitsPerLot, active, photo,
+                purchasePrice, taxRate, components, productPrices, createdAt,
+                updatedAt);
     }
 
     public void update(String name, String description, UUID categoryId,
@@ -126,6 +156,16 @@ public class Product {
         this.taxRate = taxRate == null ? BigDecimal.ZERO : taxRate;
         if (active != null)
             this.active = active;
+        this.updatedAt = LocalDateTime.now();
+    }
+
+    public void updateLot(Boolean sellByLot, LotType lotType,
+            Integer unitsPerLot) {
+        boolean effectiveSellByLot = Boolean.TRUE.equals(sellByLot);
+        validateLot(this.baseUnit, effectiveSellByLot, lotType, unitsPerLot);
+        this.sellByLot = effectiveSellByLot;
+        this.lotType = effectiveSellByLot ? lotType : null;
+        this.unitsPerLot = effectiveSellByLot ? unitsPerLot : null;
         this.updatedAt = LocalDateTime.now();
     }
 
@@ -167,6 +207,24 @@ public class Product {
     public void removePhoto() {
         this.photo = null;
         this.updatedAt = LocalDateTime.now();
+    }
+
+    private static void validateLot(UnitOfMeasure baseUnit, boolean sellByLot,
+            LotType lotType, Integer unitsPerLot) {
+        if (!sellByLot) {
+            return;
+        }
+        if (baseUnit != UnitOfMeasure.UNIT) {
+            throw new IllegalArgumentException(
+                    "Lots can only be sold for products measured in units");
+        }
+        if (lotType == null) {
+            throw new IllegalArgumentException("Lot type is required");
+        }
+        if (unitsPerLot == null || unitsPerLot <= 0) {
+            throw new IllegalArgumentException(
+                    "Units per lot must be greater than zero");
+        }
     }
 
     private void validateCode(String code) {
@@ -211,6 +269,15 @@ public class Product {
     }
     public UnitOfMeasure getBaseUnit() {
         return baseUnit;
+    }
+    public boolean isSellByLot() {
+        return sellByLot;
+    }
+    public LotType getLotType() {
+        return lotType;
+    }
+    public Integer getUnitsPerLot() {
+        return unitsPerLot;
     }
     public boolean isActive() {
         return active;

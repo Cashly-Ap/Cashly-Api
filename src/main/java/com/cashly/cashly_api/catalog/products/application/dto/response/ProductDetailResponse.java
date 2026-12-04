@@ -10,7 +10,8 @@ public record ProductDetailResponse(String id, String code, String name,
         BigDecimal purchasePrice, BigDecimal taxRate,
         List<ComponentResponse> components,
         List<ProductPriceDetailResponse> productPrices, LocalDateTime createdAt,
-        LocalDateTime updatedAt, String baseUnit) {
+        LocalDateTime updatedAt, String baseUnit, boolean sellByLot,
+        String lotType, Integer unitsPerLot) {
     public ProductDetailResponse(String id, String code, String name,
             String description, String categoryId, String categoryName,
             boolean composite, boolean active, String photo,
@@ -20,7 +21,20 @@ public record ProductDetailResponse(String id, String code, String name,
             LocalDateTime createdAt, LocalDateTime updatedAt) {
         this(id, code, name, description, categoryId, categoryName, composite,
                 active, photo, purchasePrice, taxRate, components,
-                productPrices, createdAt, updatedAt, "UNIT");
+                productPrices, createdAt, updatedAt, "UNIT", false, null, null);
+    }
+
+    public ProductDetailResponse(String id, String code, String name,
+            String description, String categoryId, String categoryName,
+            boolean composite, boolean active, String photo,
+            BigDecimal purchasePrice, BigDecimal taxRate,
+            List<ComponentResponse> components,
+            List<ProductPriceDetailResponse> productPrices,
+            LocalDateTime createdAt, LocalDateTime updatedAt, String baseUnit) {
+        this(id, code, name, description, categoryId, categoryName, composite,
+                active, photo, purchasePrice, taxRate, components,
+                productPrices, createdAt, updatedAt, baseUnit, false, null,
+                null);
     }
 
     public record ComponentResponse(String id, String componentProductId,

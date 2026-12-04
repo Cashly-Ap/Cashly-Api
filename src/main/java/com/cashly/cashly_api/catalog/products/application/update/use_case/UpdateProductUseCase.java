@@ -16,6 +16,7 @@ import com.cashly.cashly_api.catalog.products.application.mappers.ProductMapper;
 import com.cashly.cashly_api.catalog.products.domain.entity.Product;
 import com.cashly.cashly_api.catalog.products.domain.entity.ProductComponent;
 import com.cashly.cashly_api.catalog.products.domain.repository.ProductRepository;
+import com.cashly.cashly_api.catalog.products.domain.valueobjects.LotType;
 import com.cashly.cashly_api.catalog.products.domain.valueobjects.ProductPrice;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -62,6 +63,12 @@ public class UpdateProductUseCase {
         product.update(request.name(), request.description(),
                 request.categoryId(), request.purchasePrice(),
                 request.taxRate(), request.active());
+        if (request.sellByLot() != null || request.lotType() != null
+                || request.unitsPerLot() != null) {
+            product.updateLot(request.sellByLot(),
+                    LotType.fromOrNull(request.lotType()),
+                    request.unitsPerLot());
+        }
 
         if (Boolean.TRUE.equals(request.composite())
                 && !product.isComposite()) {

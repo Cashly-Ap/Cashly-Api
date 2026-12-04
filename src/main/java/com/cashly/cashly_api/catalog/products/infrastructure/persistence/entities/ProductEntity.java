@@ -1,6 +1,7 @@
 package com.cashly.cashly_api.catalog.products.infrastructure.persistence.entities;
 
 import com.cashly.cashly_api.catalog.products.domain.entity.Product;
+import com.cashly.cashly_api.catalog.products.domain.valueobjects.LotType;
 import com.cashly.cashly_api.catalog.products.domain.valueobjects.ProductPrice;
 import com.cashly.cashly_api.shared.domain.valueobjects.UnitOfMeasure;
 import jakarta.persistence.*;
@@ -53,6 +54,15 @@ public class ProductEntity {
     @Column(name = "base_unit", length = 20, nullable = false)
     private String baseUnit = UnitOfMeasure.UNIT.name();
 
+    @Column(name = "sell_by_lot", nullable = false)
+    private boolean sellByLot;
+
+    @Column(name = "lot_type", length = 20)
+    private String lotType;
+
+    @Column(name = "units_per_lot")
+    private Integer unitsPerLot;
+
     @Column(name = "active", nullable = false)
     private boolean active;
 
@@ -86,6 +96,11 @@ public class ProductEntity {
         entity.categoryId = product.getCategoryId();
         entity.composite = product.isComposite();
         entity.baseUnit = product.getBaseUnit().name();
+        entity.sellByLot = product.isSellByLot();
+        entity.lotType = product.getLotType() != null
+                ? product.getLotType().name()
+                : null;
+        entity.unitsPerLot = product.getUnitsPerLot();
         entity.active = product.isActive();
         entity.photo = product.getPhoto();
         entity.purchasePrice = product.getPurchasePrice();
@@ -116,6 +131,11 @@ public class ProductEntity {
         this.categoryId = product.getCategoryId();
         this.composite = product.isComposite();
         this.baseUnit = product.getBaseUnit().name();
+        this.sellByLot = product.isSellByLot();
+        this.lotType = product.getLotType() != null
+                ? product.getLotType().name()
+                : null;
+        this.unitsPerLot = product.getUnitsPerLot();
         this.active = product.isActive();
         this.photo = product.getPhoto();
         this.purchasePrice = product.getPurchasePrice();
@@ -134,7 +154,8 @@ public class ProductEntity {
                 .map(ProductPriceEntity::toDomain).toList();
         UnitOfMeasure unit = UnitOfMeasure.fromOrNull(baseUnit);
         return Product.reconstitute(id, code, name, description, categoryId,
-                composite, unit != null ? unit : UnitOfMeasure.UNIT, active,
+                composite, unit != null ? unit : UnitOfMeasure.UNIT,
+                sellByLot, LotType.fromOrNull(lotType), unitsPerLot, active,
                 photo, purchasePrice, taxRate, domainComponents, domainPrices,
                 createdAt, updatedAt);
     }

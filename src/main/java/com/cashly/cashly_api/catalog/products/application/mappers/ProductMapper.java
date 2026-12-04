@@ -25,7 +25,12 @@ public class ProductMapper {
                 product.getCategoryId().toString(), categoryName,
                 product.isComposite(), product.isActive(),
                 product.getPurchasePrice(), product.getTaxRate(), prices,
-                deletable, product.getBaseUnit().name());
+                deletable, product.getBaseUnit().name(),
+                product.isSellByLot(),
+                product.getLotType() != null
+                        ? product.getLotType().name()
+                        : null,
+                product.getUnitsPerLot());
     }
 
     public ProductDetailResponse toDetailResponse(Product product,
@@ -63,6 +68,10 @@ public class ProductMapper {
                 product.isComposite(), product.isActive(), product.getPhoto(),
                 product.getPurchasePrice(), product.getTaxRate(), components,
                 productPrices, product.getCreatedAt(), product.getUpdatedAt(),
-                product.getBaseUnit().name());
+                product.getBaseUnit().name(), product.isSellByLot(),
+                product.getLotType() != null
+                        ? product.getLotType().name()
+                        : null,
+                product.getUnitsPerLot());
     }
 }

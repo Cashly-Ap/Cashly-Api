@@ -29,7 +29,21 @@ public record UpdateProductRequest(
 
         @Valid List<ProductPriceRequest> productPrices,
 
-        Boolean active) {
+        Boolean active,
+
+        Boolean sellByLot,
+
+        @Size(max = 20, message = "Lot type cannot exceed 20 characters") String lotType,
+
+        Integer unitsPerLot) {
+    public UpdateProductRequest(String name, String description,
+            UUID categoryId, BigDecimal purchasePrice, BigDecimal taxRate,
+            Boolean composite, List<ComponentRequest> components,
+            List<ProductPriceRequest> productPrices, Boolean active) {
+        this(name, description, categoryId, purchasePrice, taxRate, composite,
+                components, productPrices, active, null, null, null);
+    }
+
     public record ComponentRequest(
             @NotNull(message = "Component product ID is required") UUID componentProductId,
 

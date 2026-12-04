@@ -16,6 +16,7 @@ import com.cashly.cashly_api.catalog.products.application.mappers.ProductMapper;
 import com.cashly.cashly_api.catalog.products.domain.entity.Product;
 import com.cashly.cashly_api.catalog.products.domain.entity.ProductComponent;
 import com.cashly.cashly_api.catalog.products.domain.repository.ProductRepository;
+import com.cashly.cashly_api.catalog.products.domain.valueobjects.LotType;
 import com.cashly.cashly_api.catalog.products.domain.valueobjects.ProductPrice;
 import com.cashly.cashly_api.shared.domain.valueobjects.UnitOfMeasure;
 import com.cashly.cashly_api.platform.company.units.application.ports.in.CompanyUnitSettingsQuery;
@@ -85,6 +86,8 @@ public class CreateProductUseCase {
         Product product = Product.create(code, request.name(),
                 request.description(), request.categoryId(),
                 Boolean.TRUE.equals(request.composite()), baseUnit,
+                Boolean.TRUE.equals(request.sellByLot()),
+                LotType.fromOrNull(request.lotType()), request.unitsPerLot(),
                 request.purchasePrice(), request.taxRate());
 
         product.setProductPrices(productPrices);
