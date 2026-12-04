@@ -163,6 +163,16 @@
                   "descriptionKey": "platform.auth.permissions.sales_invoices_invoices.report_pdf.description"
                 },
                 {
+                  "code": "SALES_INVOICES_INVOICES_REPORT_SALES",
+                  "labelKey": "platform.auth.permissions.sales_invoices_invoices.report_sales",
+                  "descriptionKey": "platform.auth.permissions.sales_invoices_invoices.report_sales.description"
+                },
+                {
+                  "code": "SALES_INVOICES_INVOICES_REPORT_TOP_PRODUCTS",
+                  "labelKey": "platform.auth.permissions.sales_invoices_invoices.report_top_products",
+                  "descriptionKey": "platform.auth.permissions.sales_invoices_invoices.report_top_products.description"
+                },
+                {
                   "code": "SALES_INVOICES_INVOICES_DOWNLOAD_PDF",
                   "labelKey": "platform.auth.permissions.sales_invoices_invoices.download_pdf",
                   "descriptionKey": "platform.auth.permissions.sales_invoices_invoices.download_pdf.description"

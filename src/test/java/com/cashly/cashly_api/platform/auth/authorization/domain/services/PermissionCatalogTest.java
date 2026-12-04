@@ -29,7 +29,7 @@ class PermissionCatalogTest {
                 .map(PermissionCatalog.PermissionEntry::code)
                 .toList();
 
-        assertThat(codes).hasSize(140).doesNotHaveDuplicates();
+        assertThat(codes).hasSize(142).doesNotHaveDuplicates();
         assertThat(Set.copyOf(codes)).isEqualTo(PermissionRegistry.codes());
     }
 
@@ -96,7 +96,7 @@ class PermissionCatalogTest {
                 Map.entry(PermissionModule.CATALOG_CATEGORIES, 5),
                 Map.entry(PermissionModule.CATALOG_PRICES, 5),
                 Map.entry(PermissionModule.INVENTORY_WAREHOUSES, 11),
-                Map.entry(PermissionModule.SALES_INVOICES_INVOICES, 10),
+                Map.entry(PermissionModule.SALES_INVOICES_INVOICES, 12),
                 Map.entry(PermissionModule.SALES_INVOICES_RETURNS, 4),
                 Map.entry(PermissionModule.SALES_INVOICES_CREDIT_NOTES, 4),
                 Map.entry(PermissionModule.SALES_INVOICES_DEBIT_NOTES, 4),

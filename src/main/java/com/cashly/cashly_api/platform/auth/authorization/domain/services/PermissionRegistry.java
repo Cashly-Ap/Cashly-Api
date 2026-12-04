@@ -24,7 +24,9 @@ import static com.cashly.cashly_api.platform.auth.authorization.domain.valueobje
 import static com.cashly.cashly_api.platform.auth.authorization.domain.valueobjects.PermissionAction.REJECT_PAYMENT;
 import static com.cashly.cashly_api.platform.auth.authorization.domain.valueobjects.PermissionAction.REPORT_MOVEMENTS;
 import static com.cashly.cashly_api.platform.auth.authorization.domain.valueobjects.PermissionAction.REPORT_PDF;
+import static com.cashly.cashly_api.platform.auth.authorization.domain.valueobjects.PermissionAction.REPORT_SALES;
 import static com.cashly.cashly_api.platform.auth.authorization.domain.valueobjects.PermissionAction.REPORT_STOCK;
+import static com.cashly.cashly_api.platform.auth.authorization.domain.valueobjects.PermissionAction.REPORT_TOP_PRODUCTS;
 import static com.cashly.cashly_api.platform.auth.authorization.domain.valueobjects.PermissionAction.VIEW;
 import static com.cashly.cashly_api.platform.auth.authorization.domain.valueobjects.PermissionAction.VIEW_BALANCE;
 import static com.cashly.cashly_api.platform.auth.authorization.domain.valueobjects.PermissionAction.VIEW_DEBT;
@@ -76,7 +78,8 @@ public final class PermissionRegistry {
                 RECORD_ENTRY, RECORD_EXIT, REPORT_STOCK, REPORT_MOVEMENTS));
         result.put(PermissionModule.SALES_INVOICES_INVOICES, EnumSet.of(
                 VIEW_LIST, VIEW_DETAIL, EDIT, DELETE, CREATE, REPORT_PDF,
-                DOWNLOAD_PDF, CONFIRM, CANCEL, DUPLICATE));
+                REPORT_SALES, REPORT_TOP_PRODUCTS, DOWNLOAD_PDF, CONFIRM,
+                CANCEL, DUPLICATE));
         result.put(PermissionModule.SALES_INVOICES_RETURNS, EnumSet.of(
                 VIEW_LIST, VIEW_DETAIL, DELETE, CREATE));
         result.put(PermissionModule.SALES_INVOICES_CREDIT_NOTES, EnumSet.of(

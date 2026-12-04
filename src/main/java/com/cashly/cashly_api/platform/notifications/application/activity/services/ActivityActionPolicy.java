@@ -14,7 +14,8 @@ public final class ActivityActionPolicy {
 
     private static final Set<String> READ_ONLY = Set.of("VIEW_LIST",
             "VIEW_DETAIL", "VIEW_STOCK", "MOVEMENT_HISTORY",
-            "VIEW_DEBT", "VIEW_BALANCE", "VIEW", "REPORT_PDF", "DOWNLOAD_PDF",
+            "VIEW_DEBT", "VIEW_BALANCE", "VIEW", "REPORT_PDF",
+            "REPORT_SALES", "REPORT_TOP_PRODUCTS", "DOWNLOAD_PDF",
             "COMMERCIAL_CATALOG_PDF", "REPORT_STOCK", "REPORT_MOVEMENTS");
 
     private ActivityActionPolicy() {

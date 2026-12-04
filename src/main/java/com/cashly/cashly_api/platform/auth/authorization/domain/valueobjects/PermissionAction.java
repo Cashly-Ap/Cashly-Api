@@ -7,6 +7,8 @@ public enum PermissionAction {
     DELETE,
     CREATE,
     REPORT_PDF,
+    REPORT_SALES,
+    REPORT_TOP_PRODUCTS,
     DOWNLOAD_PDF,
     COMMERCIAL_CATALOG_PDF,
     CONVERT_TO_ORDER,

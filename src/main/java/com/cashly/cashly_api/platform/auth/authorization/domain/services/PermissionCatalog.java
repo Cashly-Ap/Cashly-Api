@@ -164,6 +164,8 @@ public final class PermissionCatalog {
         orders.put(PermissionAction.DELETE, 40);
         orders.put(PermissionAction.CREATE, 50);
         orders.put(PermissionAction.REPORT_PDF, 60);
+        orders.put(PermissionAction.REPORT_SALES, 65);
+        orders.put(PermissionAction.REPORT_TOP_PRODUCTS, 66);
         orders.put(PermissionAction.DOWNLOAD_PDF, 70);
         orders.put(PermissionAction.COMMERCIAL_CATALOG_PDF, 80);
         orders.put(PermissionAction.CONVERT_TO_ORDER, 90);

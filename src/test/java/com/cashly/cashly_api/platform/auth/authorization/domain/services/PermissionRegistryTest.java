@@ -40,7 +40,7 @@ class PermissionRegistryTest {
 
     @Test
     void declares_the_agreed_permission_set() {
-        assertThat(PermissionRegistry.codes()).hasSize(140).doesNotHaveDuplicates();
+        assertThat(PermissionRegistry.codes()).hasSize(142).doesNotHaveDuplicates();
         assertThat(PermissionRegistry.modules()).hasSize(22);
     }
 
