@@ -39,7 +39,9 @@ public class GetProductsForOrderUseCase {
                                         stock.warehouseCode(),
                                         stock.warehouseName(), stock.quantity(),
                                         stock.reserved(), stock.available()))
-                                .toList()))
+                                .toList(),
+                        product.sellByLot(), product.lotType(),
+                        product.unitsPerLot()))
                 .toList();
         return new PageResponse<>(content, result.totalElements(),
                 result.totalPages(), result.size(), result.number(),

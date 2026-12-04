@@ -36,7 +36,8 @@ public class GetProductsForQuoteUseCase {
                                 : product.categoryId().toString(),
                         product.categoryName(), product.composite(),
                         product.active(), product.photo(),
-                        product.customerPrice()))
+                        product.customerPrice(), product.sellByLot(),
+                        product.lotType(), product.unitsPerLot()))
                 .toList();
         return new PageResponse<>(content, result.totalElements(),
                 result.totalPages(), result.size(), result.number(),
