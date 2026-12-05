@@ -80,7 +80,7 @@ public class InvoicePdfGenerator implements InvoicePdfPort {
             document.add(buildClientTable(invoice, bold, regular));
             document.add(buildSectionTitle(
                     ReportMessages.text(
-                            "sales.invoices.reports.noteDetails"),
+                            "sales.invoices.reports.invoiceDetails"),
                     bold));
             document.add(buildLinesTable(invoice, bold, regular));
             document.add(buildTotalsTable(invoice, bold, regular));
@@ -128,7 +128,7 @@ public class InvoicePdfGenerator implements InvoicePdfPort {
                 .format(ReportMessages.dateTimeFormatter());
         Cell infoCell = new Cell()
                 .add(new Paragraph(ReportMessages
-                        .text("sales.invoices.reports.noteNo")
+                        .text("sales.invoices.reports.invoiceNoLabel")
                         + invoice.invoiceNumber()).setFont(bold).setFontSize(11)
                         .setTextAlignment(TextAlignment.RIGHT)
                         .setMarginBottom(2))

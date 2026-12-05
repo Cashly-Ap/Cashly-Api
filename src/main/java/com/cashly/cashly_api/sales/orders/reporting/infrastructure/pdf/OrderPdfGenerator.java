@@ -78,7 +78,7 @@ public class OrderPdfGenerator implements OrderPdfPort {
                     bold));
             document.add(buildClientTable(order, bold, regular));
             document.add(buildSectionTitle(
-                    ReportMessages.text("sales.orders.reports.invoiceDetails"),
+                    ReportMessages.text("sales.orders.reports.orderDetails"),
                     bold));
             document.add(buildLinesTable(order, bold, regular));
             document.add(buildTotalsTable(order, bold, regular));
@@ -126,7 +126,7 @@ public class OrderPdfGenerator implements OrderPdfPort {
                 .format(ReportMessages.dateTimeFormatter());
         Cell infoCell = new Cell()
                 .add(new Paragraph(
-                        ReportMessages.text("sales.orders.reports.noteNo")
+                        ReportMessages.text("sales.orders.reports.orderNoLabel")
                                 + order.orderNumber())
                         .setFont(bold).setFontSize(11)
                         .setTextAlignment(TextAlignment.RIGHT)
