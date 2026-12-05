@@ -81,6 +81,8 @@ public class GetProductsForPurchaseUseCase {
         return new PurchaseProductResponse(product.id().toString(),
                 product.code(), product.name(), product.categoryId().toString(),
                 categoryName, product.active(), totalStock, stockItems,
-                product.purchasePrice());
+                product.purchasePrice(), product.baseUnit(),
+                product.sellByLot(), product.lotType(),
+                product.unitsPerLot());
     }
 }

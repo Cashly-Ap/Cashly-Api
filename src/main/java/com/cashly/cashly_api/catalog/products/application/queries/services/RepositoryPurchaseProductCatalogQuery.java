@@ -25,7 +25,12 @@ public class RepositoryPurchaseProductCatalogQuery
         var content = result.content().stream()
                 .map(product -> new Entry(product.getId(), product.getCode(),
                         product.getName(), product.getCategoryId(),
-                        product.isActive(), product.getPurchasePrice()))
+                        product.isActive(), product.getPurchasePrice(),
+                        product.getBaseUnit().name(), product.isSellByLot(),
+                        product.getLotType() != null
+                                ? product.getLotType().name()
+                                : null,
+                        product.getUnitsPerLot()))
                 .toList();
         return new PageResponse<>(content, result.totalElements(),
                 result.totalPages(), result.size(), result.number(),
