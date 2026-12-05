@@ -23,8 +23,8 @@ public class LocalQuoteProductCatalogAdapter
         return products.findProduct(productId)
                 .map(product -> new ProductReference(product.id(),
                         product.code(), product.name(), product.categoryId(),
-                        product.sellByLot(), product.lotType(),
-                        product.unitsPerLot()));
+                        product.baseUnit(), product.sellByLot(),
+                        product.lotType(), product.unitsPerLot()));
     }
 
     @Override

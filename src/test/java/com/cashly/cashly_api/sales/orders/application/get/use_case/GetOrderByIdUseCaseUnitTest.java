@@ -47,7 +47,8 @@ class GetOrderByIdUseCaseUnitTest {
     void setUp() {
         getOrderByIdUseCase = new GetOrderByIdUseCase(orderRepository,
                 stockEnrichmentService, creditGuard,
-                org.mockito.Mockito.mock(com.cashly.cashly_api.sales.orders.application.ports.out.OrderLinkedDocumentsQuery.class));
+                org.mockito.Mockito.mock(com.cashly.cashly_api.sales.orders.application.ports.out.OrderLinkedDocumentsQuery.class),
+                org.mockito.Mockito.mock(com.cashly.cashly_api.sales.orders.application.ports.out.OrderProductCatalogGateway.class));
     }
 
     @Test

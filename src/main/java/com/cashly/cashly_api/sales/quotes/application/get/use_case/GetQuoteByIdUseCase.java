@@ -1,5 +1,6 @@
 package com.cashly.cashly_api.sales.quotes.application.get.use_case;
 
+import com.cashly.cashly_api.sales.quotes.application.ports.out.QuoteProductCatalogGateway;
 import com.cashly.cashly_api.sales.quotes.application.ports.out.QuoteWarehouseGateway;
 import com.cashly.cashly_api.sales.quotes.application.dto.response.QuoteDetailResponse;
 import com.cashly.cashly_api.sales.quotes.application.mappers.QuoteMapper;
@@ -17,11 +18,14 @@ public class GetQuoteByIdUseCase {
 
     private final QuoteRepository quoteRepository;
     private final QuoteWarehouseGateway warehouses;
+    private final QuoteProductCatalogGateway products;
 
     public GetQuoteByIdUseCase(QuoteRepository quoteRepository,
-            QuoteWarehouseGateway warehouses) {
+            QuoteWarehouseGateway warehouses,
+            QuoteProductCatalogGateway products) {
         this.quoteRepository = quoteRepository;
         this.warehouses = warehouses;
+        this.products = products;
     }
 
     public QuoteDetailResponse execute(UUID id) {
@@ -32,8 +36,17 @@ public class GetQuoteByIdUseCase {
                 .getLines().stream().map(QuoteLine::getProductId).distinct()
                 .collect(Collectors.toMap(productId -> productId,
                         this::fetchStockForProduct));
+        Map<UUID, String> baseUnits = quote.getLines().stream()
+                .map(QuoteLine::getProductId).distinct()
+                .map(productId -> products.findProduct(productId)
+                        .map(product -> Map.entry(productId,
+                                product.baseUnit()))
+                        .orElse(null))
+                .filter(java.util.Objects::nonNull)
+                .collect(Collectors.toMap(Map.Entry::getKey,
+                        Map.Entry::getValue));
 
-        return QuoteMapper.toDetailResponse(quote, stockByProduct);
+        return QuoteMapper.toDetailResponse(quote, stockByProduct, baseUnits);
     }
 
     private List<QuoteMapper.WarehouseStockInfo> fetchStockForProduct(

@@ -29,8 +29,8 @@ public record OrderDetailResponse(UUID id, String orderNumber, UUID customerId,
     }
 
     public record OrderLineDetailResponse(UUID id, UUID productId,
-            String productName, String productCode, BigDecimal quantity,
-            BigDecimal unitPrice, BigDecimal lineTotal,
+            String productName, String productCode, String baseUnit,
+            BigDecimal quantity, BigDecimal unitPrice, BigDecimal lineTotal,
             List<AllocationDetail> warehouseAllocations,
             List<WarehouseStockDetail> warehouseStocks, boolean sellByLot,
             String lotType, Integer unitsPerLot, BigDecimal baseQuantity) {
@@ -39,9 +39,9 @@ public record OrderDetailResponse(UUID id, String orderNumber, UUID customerId,
                 BigDecimal unitPrice, BigDecimal lineTotal,
                 List<AllocationDetail> warehouseAllocations,
                 List<WarehouseStockDetail> warehouseStocks) {
-            this(id, productId, productName, productCode, quantity, unitPrice,
-                    lineTotal, warehouseAllocations, warehouseStocks, false,
-                    null, null, quantity);
+            this(id, productId, productName, productCode, "UNIT", quantity,
+                    unitPrice, lineTotal, warehouseAllocations,
+                    warehouseStocks, false, null, null, quantity);
         }
 
         public record AllocationDetail(UUID warehouseId, String warehouseCode,

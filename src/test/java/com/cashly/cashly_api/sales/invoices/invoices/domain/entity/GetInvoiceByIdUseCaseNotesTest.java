@@ -2,7 +2,10 @@ package com.cashly.cashly_api.sales.invoices.invoices.domain.entity;
 
 import com.cashly.cashly_api.sales.invoices.invoices.application.get.use_case.GetInvoiceByIdUseCase;
 
+import com.cashly.cashly_api.sales.invoices.invoices.application.ports.out.InvoiceCatalogGateway;
 import com.cashly.cashly_api.sales.invoices.invoices.application.ports.out.InvoiceNoteDetailsGateway;
+import com.cashly.cashly_api.sales.invoices.invoices.application.ports.out.InvoiceOrderGateway;
+import com.cashly.cashly_api.sales.invoices.invoices.application.ports.out.InvoiceQuoteGateway;
 import com.cashly.cashly_api.sales.invoices.invoices.application.ports.out.InvoiceReturnDetailsGateway;
 import com.cashly.cashly_api.sales.invoices.invoices.application.dto.response.InvoiceDetailResponse;
 import com.cashly.cashly_api.sales.invoices.invoices.domain.entity.Invoice;
@@ -13,6 +16,7 @@ import com.cashly.cashly_api.sales.invoices.invoices.domain.valueobjects.Invoice
 import com.cashly.cashly_api.sales.invoices.invoices.domain.valueobjects.InvoiceStatus;
 import com.cashly.cashly_api.sales.invoices.invoices.domain.valueobjects.PaymentType;
 import com.cashly.cashly_api.sales.invoices.invoices.application.ports.out.StockAvailabilityGateway;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -46,8 +50,23 @@ class GetInvoiceByIdUseCaseNotesTest {
     @Mock
     private InvoiceReturnDetailsGateway returnDetails;
 
+    @Mock
+    private InvoiceOrderGateway orders;
+
+    @Mock
+    private InvoiceQuoteGateway quotes;
+
+    @Mock
+    private InvoiceCatalogGateway catalog;
+
     @InjectMocks
     private GetInvoiceByIdUseCase getInvoiceByIdUseCase;
+
+    @BeforeEach
+    void setUp() {
+        lenient().when(catalog.findProducts(any()))
+                .thenReturn(java.util.Map.of());
+    }
 
     @Test
     void should_ReturnNotesAndComputedTotal_When_InvoiceHasNotes() {

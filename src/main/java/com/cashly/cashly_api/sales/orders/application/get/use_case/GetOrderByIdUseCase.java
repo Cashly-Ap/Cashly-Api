@@ -8,6 +8,7 @@ import com.cashly.cashly_api.sales.orders.domain.exceptions.OrderNotFoundExcepti
 import com.cashly.cashly_api.sales.orders.domain.repository.OrderRepository;
 import com.cashly.cashly_api.sales.orders.domain.valueobjects.OrderId;
 import com.cashly.cashly_api.sales.orders.application.ports.out.OrderLinkedDocumentsQuery;
+import com.cashly.cashly_api.sales.orders.application.ports.out.OrderProductCatalogGateway;
 import com.cashly.cashly_api.sales.orders.application.ports.out.StockAvailabilityGateway;
 import com.cashly.cashly_api.sales.orders.application.ports.out.CustomerCreditGateway;
 
@@ -23,15 +24,18 @@ public class GetOrderByIdUseCase {
     private final StockAvailabilityGateway stockEnrichmentService;
     private final CustomerCreditGateway creditGuard;
     private final OrderLinkedDocumentsQuery linkedDocuments;
+    private final OrderProductCatalogGateway products;
 
     public GetOrderByIdUseCase(OrderRepository orderRepository,
             StockAvailabilityGateway stockEnrichmentService,
             CustomerCreditGateway creditGuard,
-            OrderLinkedDocumentsQuery linkedDocuments) {
+            OrderLinkedDocumentsQuery linkedDocuments,
+            OrderProductCatalogGateway products) {
         this.orderRepository = orderRepository;
         this.stockEnrichmentService = stockEnrichmentService;
         this.creditGuard = creditGuard;
         this.linkedDocuments = linkedDocuments;
+        this.products = products;
     }
 
     public OrderDetailResponse execute(UUID id) {
@@ -79,10 +83,18 @@ public class GetOrderByIdUseCase {
                 .map(OrderLine::getProductId).toList();
         Map<UUID, List<StockAvailabilityGateway.WarehouseStockInfo>> productStocks = stockEnrichmentService
                 .getAllStockByProducts(order.getCustomerId(), productIds);
+        Map<UUID, String> baseUnits = productIds.stream()
+                .map(productId -> products.findProduct(productId)
+                        .map(product -> Map.entry(productId,
+                                product.baseUnit()))
+                        .orElse(null))
+                .filter(java.util.Objects::nonNull)
+                .collect(java.util.stream.Collectors.toMap(Map.Entry::getKey,
+                        Map.Entry::getValue));
 
         return OrderMapper.toDetailResponse(order, enrichmentMap, productStocks,
                 thisOrderAllocations, creditLimit, availableCredit,
                 linkedDocuments.hasLinkedQuotes(id),
-                linkedDocuments.hasLinkedInvoices(id));
+                linkedDocuments.hasLinkedInvoices(id), baseUnits);
     }
 }

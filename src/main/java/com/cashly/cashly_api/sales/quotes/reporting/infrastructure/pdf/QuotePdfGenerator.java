@@ -211,9 +211,9 @@ public class QuotePdfGenerator implements QuotePdfPort {
             addTableCell(table,
                     line.productCode() != null ? line.productCode() : "-",
                     regular, rowBg, TextAlignment.CENTER);
-            addTableCell(table, line.productName(), regular, rowBg,
+            addTableCell(table, describe(line), regular, rowBg,
                     TextAlignment.LEFT);
-            addTableCell(table, formatDecimal(line.quantity()), regular, rowBg,
+            addTableCell(table, quantity(line), regular, rowBg,
                     TextAlignment.CENTER);
             addTableCell(table, "$ " + formatDecimal(line.unitPrice()), regular,
                     rowBg, TextAlignment.RIGHT);
@@ -222,6 +222,42 @@ public class QuotePdfGenerator implements QuotePdfPort {
         }
 
         return table;
+    }
+
+    private static String describe(QuoteReportData.Line line) {
+        if (!line.sellByLot()) {
+            return line.productName();
+        }
+        return line.productName() + " (" + lotLabel(line.lotType()) + " x "
+                + line.unitsPerLot() + ")";
+    }
+
+    private static String quantity(QuoteReportData.Line line) {
+        if (!line.sellByLot()) {
+            return formatDecimal(line.quantity());
+        }
+        return formatDecimal(line.quantity()) + " "
+                + lotLabel(line.lotType()) + " ("
+                + formatDecimal(line.baseQuantity()) + " u)";
+    }
+
+    private static String lotLabel(String lotType) {
+        if (lotType == null) {
+            return "Lote";
+        }
+        return switch (lotType) {
+            case "BOX" -> "Caja";
+            case "BAG" -> "Bolsa";
+            case "PACK" -> "Bulto";
+            case "SACK" -> "Saco";
+            case "CASE" -> "Caja máster";
+            case "ROLL" -> "Rollo";
+            case "PALLET" -> "Pallet";
+            case "CONTAINER" -> "Contenedor";
+            case "DOZEN" -> "Docena";
+            case "PAIR" -> "Par";
+            default -> "Lote";
+        };
     }
 
     private Table buildTotalsTable(QuoteReportData quote, PdfFont bold,

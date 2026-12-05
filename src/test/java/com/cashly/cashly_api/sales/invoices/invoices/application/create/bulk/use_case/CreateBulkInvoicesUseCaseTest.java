@@ -164,7 +164,7 @@ class CreateBulkInvoicesUseCaseTest {
                         customerB, terms(customerB, "Customer B", 30)));
         when(catalog.findProducts(any()))
                 .thenReturn(Map.of(productId, new Product(productId,
-                        "Product", "PRD-00001", true, "BOX", 5)));
+                        "Product", "PRD-00001", "UNIT", true, "BOX", 5)));
         when(stock.getAvailability(any()))
                 .thenReturn(List.of(new Availability(warehouseId, productId,
                         new BigDecimal("100"))));

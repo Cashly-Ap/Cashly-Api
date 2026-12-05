@@ -38,9 +38,10 @@ public class OrderConfig {
             OrderRepository orderRepository,
             StockAvailabilityGateway stockEnrichmentService,
             CustomerCreditGateway creditGuard,
-            com.cashly.cashly_api.sales.orders.application.ports.out.OrderLinkedDocumentsQuery linkedDocuments) {
+            com.cashly.cashly_api.sales.orders.application.ports.out.OrderLinkedDocumentsQuery linkedDocuments,
+            com.cashly.cashly_api.sales.orders.application.ports.out.OrderProductCatalogGateway products) {
         return new GetOrderByIdUseCase(orderRepository, stockEnrichmentService,
-                creditGuard, linkedDocuments);
+                creditGuard, linkedDocuments, products);
     }
 
     @Bean

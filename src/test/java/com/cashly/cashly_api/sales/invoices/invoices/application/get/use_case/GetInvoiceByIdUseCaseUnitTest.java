@@ -50,10 +50,14 @@ class GetInvoiceByIdUseCaseUnitTest {
 
     @BeforeEach
     void setUp() {
+        var catalog = mock(
+                com.cashly.cashly_api.sales.invoices.invoices.application.ports.out.InvoiceCatalogGateway.class);
+        lenient().when(catalog.findProducts(any())).thenReturn(java.util.Map.of());
         getInvoiceByIdUseCase = new GetInvoiceByIdUseCase(invoiceRepository,
                 stockEnrichmentService, noteDetails, returnDetails,
                 mock(com.cashly.cashly_api.sales.invoices.invoices.application.ports.out.InvoiceOrderGateway.class),
-                mock(com.cashly.cashly_api.sales.invoices.invoices.application.ports.out.InvoiceQuoteGateway.class));
+                mock(com.cashly.cashly_api.sales.invoices.invoices.application.ports.out.InvoiceQuoteGateway.class),
+                catalog);
         lenient().when(noteDetails.findCreditNotes(any()))
                 .thenReturn(List.of());
         lenient().when(noteDetails.findDebitNotes(any())).thenReturn(List.of());

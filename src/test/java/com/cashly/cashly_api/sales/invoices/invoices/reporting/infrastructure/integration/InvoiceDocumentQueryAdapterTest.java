@@ -27,8 +27,9 @@ class InvoiceDocumentQueryAdapterTest {
         var date = LocalDateTime.of(2026, 1, 2, 10, 30);
         var line = new InvoiceDetailResponse.InvoiceLineDetailResponse(
                 UUID.randomUUID(), UUID.randomUUID(), "Product", "P01",
-                new BigDecimal("2.25"), new BigDecimal("12.40"),
-                new BigDecimal("27.90"), List.of(), List.of(), BigDecimal.ZERO);
+                "UNIT", new BigDecimal("2.25"), new BigDecimal("12.40"),
+                new BigDecimal("27.90"), List.of(), BigDecimal.ZERO, false,
+                null, null, new BigDecimal("2.25"));
         var source = new InvoiceDetailResponse(id, "INV01", UUID.randomUUID(),
                 "Customer", "RIF01", UUID.randomUUID(), "Operator",
                 UUID.randomUUID(), "ORD01", "CANCELLED", "Cancelled", "CREDIT",

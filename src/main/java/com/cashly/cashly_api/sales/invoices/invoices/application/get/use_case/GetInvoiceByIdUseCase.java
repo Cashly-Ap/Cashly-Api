@@ -1,5 +1,6 @@
 package com.cashly.cashly_api.sales.invoices.invoices.application.get.use_case;
 
+import com.cashly.cashly_api.sales.invoices.invoices.application.ports.out.InvoiceCatalogGateway;
 import com.cashly.cashly_api.sales.invoices.invoices.application.ports.out.InvoiceNoteDetailsGateway;
 import com.cashly.cashly_api.sales.invoices.invoices.application.ports.out.InvoiceOrderGateway;
 import com.cashly.cashly_api.sales.invoices.invoices.application.ports.out.InvoiceQuoteGateway;
@@ -28,18 +29,20 @@ public class GetInvoiceByIdUseCase {
     private final InvoiceReturnDetailsGateway returnDetails;
     private final InvoiceOrderGateway orders;
     private final InvoiceQuoteGateway quotes;
+    private final InvoiceCatalogGateway catalog;
 
     public GetInvoiceByIdUseCase(InvoiceRepository invoiceRepository,
             StockAvailabilityGateway stockAvailability,
             InvoiceNoteDetailsGateway noteDetails,
             InvoiceReturnDetailsGateway returnDetails, InvoiceOrderGateway orders,
-            InvoiceQuoteGateway quotes) {
+            InvoiceQuoteGateway quotes, InvoiceCatalogGateway catalog) {
         this.invoiceRepository = invoiceRepository;
         this.stockAvailability = stockAvailability;
         this.noteDetails = noteDetails;
         this.returnDetails = returnDetails;
         this.orders = orders;
         this.quotes = quotes;
+        this.catalog = catalog;
     }
 
     public InvoiceDetailResponse execute(UUID id) {
@@ -95,9 +98,14 @@ public class GetInvoiceByIdUseCase {
         boolean hasLinkedOrders = invoice.getOrderId() != null
                 || !invoice.getOrderIds().isEmpty();
         boolean hasLinkedQuotes = !invoice.getQuoteIds().isEmpty();
+        Map<UUID, String> baseUnits = catalog.findProducts(productIds)
+                .entrySet().stream()
+                .collect(java.util.stream.Collectors.toMap(
+                        Map.Entry::getKey,
+                        entry -> entry.getValue().baseUnit()));
         return InvoiceMapper.toDetailResponse(invoice, enrichmentMap,
-                productStocks, thisInvoiceAllocations, creditApplied,
-                debitApplied, notes, returns, hasLinkedOrders,
+                productStocks, thisInvoiceAllocations, baseUnits,
+                creditApplied, debitApplied, notes, returns, hasLinkedOrders,
                 hasLinkedQuotes);
     }
 

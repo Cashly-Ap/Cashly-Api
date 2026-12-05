@@ -51,9 +51,10 @@ public class PurchaseConfig {
     @Bean
     public GetPurchaseByIdUseCase getPurchaseByIdUseCase(
             PurchaseRepository purchaseRepository,
-            PurchaseWarehouseGateway warehouseRepository) {
+            PurchaseWarehouseGateway warehouseRepository,
+            PurchaseProductGateway products) {
         return new GetPurchaseByIdUseCase(purchaseRepository,
-                warehouseRepository);
+                warehouseRepository, products);
     }
 
     @Bean

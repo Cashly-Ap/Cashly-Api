@@ -18,10 +18,11 @@ public interface OrderProductCatalogGateway {
             int size);
 
     record ProductReference(UUID id, String code, String name, UUID categoryId,
-            boolean sellByLot, String lotType, Integer unitsPerLot) {
+            String baseUnit, boolean sellByLot, String lotType,
+            Integer unitsPerLot) {
         public ProductReference(UUID id, String code, String name,
                 UUID categoryId) {
-            this(id, code, name, categoryId, false, null, null);
+            this(id, code, name, categoryId, "UNIT", false, null, null);
         }
     }
 

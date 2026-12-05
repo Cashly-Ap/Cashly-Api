@@ -48,7 +48,8 @@ class OrderConfigTest {
                 activityNotifications));
         assertNotNull(
                 config.getOrderByIdUseCase(orders, stockAvailability, credit,
-                        org.mockito.Mockito.mock(com.cashly.cashly_api.sales.orders.application.ports.out.OrderLinkedDocumentsQuery.class)));
+                        org.mockito.Mockito.mock(com.cashly.cashly_api.sales.orders.application.ports.out.OrderLinkedDocumentsQuery.class),
+                        products));
         assertNotNull(config.getOrdersUseCase(orders, products));
         assertNotNull(config.updateOrderUseCase(orders, products, inventory,
                 org.mockito.Mockito.mock(com.cashly.cashly_api.sales.orders.application.ports.out.OrderQuoteLinkGateway.class),

@@ -29,10 +29,11 @@ public class OrderMapper {
             Map<WarehouseProductKey, BigDecimal> thisOrderAllocations,
             java.math.BigDecimal creditLimit,
             java.math.BigDecimal availableCredit, boolean hasLinkedQuotes,
-            boolean hasLinkedInvoices) {
+            boolean hasLinkedInvoices, Map<UUID, String> baseUnits) {
         List<OrderDetailResponse.OrderLineDetailResponse> lineResponses = order
                 .getLines().stream().map(line -> toLineDetailResponse(line,
-                        enrichmentMap, productStocks, thisOrderAllocations))
+                        enrichmentMap, productStocks, thisOrderAllocations,
+                        baseUnits))
                 .toList();
 
         return new OrderDetailResponse(order.getId().value(),
@@ -61,7 +62,7 @@ public class OrderMapper {
             java.math.BigDecimal availableCredit) {
         return toDetailResponse(order, enrichmentMap, productStocks,
                 thisOrderAllocations, creditLimit, availableCredit, false,
-                false);
+                false, Map.of());
     }
 
     public static OrderDetailResponse toDetailResponse(Order order,
@@ -88,7 +89,8 @@ public class OrderMapper {
             OrderLine line,
             Map<WarehouseProductKey, WarehouseEnrichment> enrichmentMap,
             Map<UUID, List<StockAvailabilityGateway.WarehouseStockInfo>> productStocks,
-            Map<WarehouseProductKey, BigDecimal> thisOrderAllocations) {
+            Map<WarehouseProductKey, BigDecimal> thisOrderAllocations,
+            Map<UUID, String> baseUnits) {
 
         List<OrderDetailResponse.OrderLineDetailResponse.AllocationDetail> allocationDetails = line
                 .getAllocations().stream().map(a -> {
@@ -123,6 +125,7 @@ public class OrderMapper {
         return new OrderDetailResponse.OrderLineDetailResponse(
                 line.getId().value(), line.getProductId(),
                 line.getProductName(), line.getProductCode(),
+                baseUnits.getOrDefault(line.getProductId(), "UNIT"),
                 line.getQuantity(), line.getUnitPrice(), line.getLineTotal(),
                 allocationDetails, stockDetails, line.isSellByLot(),
                 line.getLotType(), line.getUnitsPerLot(),

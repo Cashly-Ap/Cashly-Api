@@ -29,21 +29,23 @@ public class InvoiceMapper {
             Map<UUID, List<StockAvailabilityGateway.WarehouseStockInfo>> productStocks,
             Map<WarehouseProductKey, BigDecimal> thisInvoiceAllocations) {
         return toDetailResponse(invoice, enrichmentMap, productStocks,
-                thisInvoiceAllocations, BigDecimal.ZERO, BigDecimal.ZERO,
-                List.of(), List.of(), false, false);
+                thisInvoiceAllocations, Map.of(), BigDecimal.ZERO,
+                BigDecimal.ZERO, List.of(), List.of(), false, false);
     }
 
     public static InvoiceDetailResponse toDetailResponse(Invoice invoice,
             Map<WarehouseProductKey, WarehouseEnrichment> enrichmentMap,
             Map<UUID, List<StockAvailabilityGateway.WarehouseStockInfo>> productStocks,
             Map<WarehouseProductKey, BigDecimal> thisInvoiceAllocations,
+            Map<UUID, String> baseUnits,
             BigDecimal creditApplied, BigDecimal debitApplied,
             List<InvoiceDetailResponse.NoteInfo> notes,
             List<InvoiceDetailResponse.ReturnDetail> returns,
             boolean hasLinkedOrders, boolean hasLinkedQuotes) {
         List<InvoiceDetailResponse.InvoiceLineDetailResponse> lineResponses = invoice
                 .getLines().stream().map(line -> toLineDetailResponse(line,
-                        enrichmentMap, productStocks, thisInvoiceAllocations))
+                        enrichmentMap, productStocks, thisInvoiceAllocations,
+                        baseUnits))
                 .toList();
 
         BigDecimal total;
@@ -77,7 +79,8 @@ public class InvoiceMapper {
             BigDecimal creditApplied, BigDecimal debitApplied,
             List<InvoiceDetailResponse.NoteInfo> notes) {
         return toDetailResponse(invoice, Map.of(), Map.of(), Map.of(),
-                creditApplied, debitApplied, notes, List.of(), false, false);
+                Map.of(), creditApplied, debitApplied, notes, List.of(),
+                false, false);
     }
 
     public static InvoiceDetailResponse toDetailResponse(Invoice invoice,
@@ -134,43 +137,52 @@ public class InvoiceMapper {
             InvoiceLine line,
             Map<WarehouseProductKey, WarehouseEnrichment> enrichmentMap,
             Map<UUID, List<StockAvailabilityGateway.WarehouseStockInfo>> productStocks,
-            Map<WarehouseProductKey, BigDecimal> thisInvoiceAllocations) {
+            Map<WarehouseProductKey, BigDecimal> thisInvoiceAllocations,
+            Map<UUID, String> baseUnits) {
+        List<StockAvailabilityGateway.WarehouseStockInfo> stocks = productStocks
+                .getOrDefault(line.getProductId(), List.of());
 
         List<InvoiceDetailResponse.WarehouseAllocationResponse> allocationDetails = line
-                .getAllocations().stream().map(a -> {
+                .getAllocations().stream().map(allocation -> {
                     WarehouseProductKey key = new WarehouseProductKey(
-                            a.getWarehouseId(), line.getProductId());
+                            allocation.getWarehouseId(), line.getProductId());
                     WarehouseEnrichment enrichment = enrichmentMap.get(key);
-                    String code = enrichment != null ? enrichment.code() : null;
-                    String name = enrichment != null ? enrichment.name() : null;
-                    BigDecimal availableStock = enrichment != null
-                            ? enrichment.availableStock()
-                            : BigDecimal.ZERO;
-                    return new InvoiceDetailResponse.WarehouseAllocationResponse(
-                            a.getId(), a.getWarehouseId(), code, name,
-                            availableStock, a.getAllocated());
-                }).toList();
-
-        List<InvoiceDetailResponse.WarehouseStockDetail> stockDetails = productStocks
-                .getOrDefault(line.getProductId(), List.of()).stream()
-                .map(s -> {
-                    WarehouseProductKey key = new WarehouseProductKey(
-                            s.warehouseId(), line.getProductId());
+                    StockAvailabilityGateway.WarehouseStockInfo stock = stocks
+                            .stream()
+                            .filter(item -> item.warehouseId()
+                                    .equals(allocation.getWarehouseId()))
+                            .findFirst().orElse(null);
+                    String code = enrichment != null
+                            ? enrichment.code()
+                            : stock != null ? stock.warehouseCode() : null;
+                    String name = enrichment != null
+                            ? enrichment.name()
+                            : stock != null ? stock.warehouseName() : null;
                     BigDecimal thisAllocation = thisInvoiceAllocations
                             .getOrDefault(key, BigDecimal.ZERO);
-                    return new InvoiceDetailResponse.WarehouseStockDetail(
-                            s.warehouseId(), s.warehouseCode(),
-                            s.warehouseName(), s.quantity(),
-                            s.reserved().subtract(thisAllocation)
-                                    .max(BigDecimal.ZERO),
-                            s.available().add(thisAllocation));
+                    BigDecimal quantity = stock != null
+                            ? stock.quantity()
+                            : thisAllocation;
+                    BigDecimal reserved = stock != null
+                            ? stock.reserved()
+                            : BigDecimal.ZERO;
+                    BigDecimal available = stock != null
+                            ? stock.available()
+                            : enrichment != null
+                                    ? enrichment.availableStock()
+                                    : BigDecimal.ZERO;
+                    return new InvoiceDetailResponse.WarehouseAllocationResponse(
+                            allocation.getId(), allocation.getWarehouseId(),
+                            code, name, quantity, reserved, available,
+                            allocation.getAllocated());
                 }).toList();
 
         return new InvoiceDetailResponse.InvoiceLineDetailResponse(
                 line.getId().value(), line.getProductId(),
                 line.getProductName(), line.getProductCode(),
+                baseUnits.getOrDefault(line.getProductId(), "UNIT"),
                 line.getQuantity(), line.getUnitPrice(), line.getLineTotal(),
-                allocationDetails, stockDetails, line.getReturnedQuantity(),
+                allocationDetails, line.getReturnedQuantity(),
                 line.isSellByLot(), line.getLotType(), line.getUnitsPerLot(),
                 line.getBaseQuantity());
     }

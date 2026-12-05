@@ -30,14 +30,21 @@ public class QuoteMapper {
     }
 
     public static QuoteDetailResponse toDetailResponse(Quote quote) {
-        return toDetailResponse(quote, Map.of());
+        return toDetailResponse(quote, Map.of(), Map.of());
     }
 
     public static QuoteDetailResponse toDetailResponse(Quote quote,
             Map<UUID, List<WarehouseStockInfo>> stockByProduct) {
+        return toDetailResponse(quote, stockByProduct, Map.of());
+    }
+
+    public static QuoteDetailResponse toDetailResponse(Quote quote,
+            Map<UUID, List<WarehouseStockInfo>> stockByProduct,
+            Map<UUID, String> baseUnits) {
         List<QuoteLineDetailResponse> lineResponses = quote.getLines().stream()
                 .map(line -> toLineDetailResponse(line,
-                        stockByProduct.get(line.getProductId())))
+                        stockByProduct.get(line.getProductId()),
+                        baseUnits.getOrDefault(line.getProductId(), "UNIT")))
                 .toList();
 
         return new QuoteDetailResponse(quote.getId(),
@@ -54,7 +61,7 @@ public class QuoteMapper {
     }
 
     private static QuoteLineDetailResponse toLineDetailResponse(QuoteLine line,
-            List<WarehouseStockInfo> stockInfo) {
+            List<WarehouseStockInfo> stockInfo, String baseUnit) {
         List<QuoteAllocationDetailResponse> allocationResponses = line
                 .getAllocations().stream()
                 .map(QuoteMapper::toAllocationDetailResponse).toList();
@@ -67,9 +74,9 @@ public class QuoteMapper {
                 : List.of();
         return new QuoteLineDetailResponse(line.getId().value(),
                 line.getProductId(), line.getProductName(),
-                line.getProductCode(), line.getQuantity(), line.getUnitPrice(),
-                line.getLineTotal(), allocationResponses, warehouseStocks,
-                line.isSellByLot(), line.getLotType(),
+                line.getProductCode(), baseUnit, line.getQuantity(),
+                line.getUnitPrice(), line.getLineTotal(), allocationResponses,
+                warehouseStocks, line.isSellByLot(), line.getLotType(),
                 line.getUnitsPerLot(), line.getBaseQuantity());
     }
 

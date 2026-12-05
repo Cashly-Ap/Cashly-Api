@@ -42,32 +42,31 @@ public record InvoiceDetailResponse(UUID id, String invoiceNumber,
     }
 
     public record InvoiceLineDetailResponse(UUID id, UUID productId,
-            String productName, String productCode, BigDecimal quantity,
-            BigDecimal unitPrice, BigDecimal lineTotal,
+            String productName, String productCode, String baseUnit,
+            BigDecimal quantity, BigDecimal unitPrice, BigDecimal lineTotal,
             List<WarehouseAllocationResponse> warehouseAllocations,
-            List<WarehouseStockDetail> warehouseStocks,
             BigDecimal returnedQuantity, boolean sellByLot, String lotType,
             Integer unitsPerLot, BigDecimal baseQuantity) {
         public InvoiceLineDetailResponse(UUID id, UUID productId,
                 String productName, String productCode, BigDecimal quantity,
                 BigDecimal unitPrice, BigDecimal lineTotal,
                 List<WarehouseAllocationResponse> warehouseAllocations,
-                List<WarehouseStockDetail> warehouseStocks,
                 BigDecimal returnedQuantity) {
-            this(id, productId, productName, productCode, quantity, unitPrice,
-                    lineTotal, warehouseAllocations, warehouseStocks,
+            this(id, productId, productName, productCode, "UNIT", quantity,
+                    unitPrice, lineTotal, warehouseAllocations,
                     returnedQuantity, false, null, null, quantity);
         }
     }
 
     public record WarehouseAllocationResponse(UUID id, UUID warehouseId,
-            String warehouseCode, String warehouseName,
-            BigDecimal available, BigDecimal allocated) {
-    }
-
-    public record WarehouseStockDetail(UUID warehouseId, String warehouseCode,
-            String warehouseName, BigDecimal quantity, BigDecimal reserved,
-            BigDecimal available) {
+            String warehouseCode, String warehouseName, BigDecimal quantity,
+            BigDecimal reserved, BigDecimal available, BigDecimal allocated) {
+        public WarehouseAllocationResponse(UUID id, UUID warehouseId,
+                String warehouseCode, String warehouseName,
+                BigDecimal available, BigDecimal allocated) {
+            this(id, warehouseId, warehouseCode, warehouseName,
+                    allocated, BigDecimal.ZERO, available, allocated);
+        }
     }
 
     public record ReturnDetail(UUID id, String returnNumber, String returnType,

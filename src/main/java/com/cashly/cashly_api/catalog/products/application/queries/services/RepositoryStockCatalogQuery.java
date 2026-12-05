@@ -22,6 +22,9 @@ public class RepositoryStockCatalogQuery implements StockCatalogQuery {
         return products.findById(productId)
                 .map(product -> new StockCatalogEntry(product.getId(),
                         product.getCode(), product.getName(),
+                        product.getBaseUnit() != null
+                                ? product.getBaseUnit().name()
+                                : "UNIT",
                         product.isComposite(),
                         product.getComponents().stream().map(
                                 component -> new StockCatalogEntry.Component(

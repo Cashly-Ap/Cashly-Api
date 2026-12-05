@@ -58,8 +58,9 @@ public class QuoteConfig {
 
     @Bean
     public GetQuoteByIdUseCase getQuoteByIdUseCase(
-            QuoteRepository quoteRepository, QuoteWarehouseGateway warehouses) {
-        return new GetQuoteByIdUseCase(quoteRepository, warehouses);
+            QuoteRepository quoteRepository, QuoteWarehouseGateway warehouses,
+            QuoteProductCatalogGateway products) {
+        return new GetQuoteByIdUseCase(quoteRepository, warehouses, products);
     }
 
     @Bean

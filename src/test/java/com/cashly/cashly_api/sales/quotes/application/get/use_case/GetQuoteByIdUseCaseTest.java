@@ -34,7 +34,9 @@ class GetQuoteByIdUseCaseTest {
 
     @BeforeEach
     void setUp() {
-        useCase = new GetQuoteByIdUseCase(quotes, warehouses);
+        useCase = new GetQuoteByIdUseCase(quotes, warehouses,
+                org.mockito.Mockito.mock(
+                        com.cashly.cashly_api.sales.quotes.application.ports.out.QuoteProductCatalogGateway.class));
     }
 
     @Test
