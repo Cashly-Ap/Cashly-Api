@@ -44,6 +44,6 @@ public class StockReportRepositoryAdapter implements StockReportRepositoryPort {
                                 : "IN_STOCK";
         return new StockReportResponse(p.getWarehouseName(), p.getProductName(),
                 p.getSku(), p.getCategoryName(), p.getQuantity(),
-                p.getMinimumStock(), status);
+                p.getMinimumStock(), status, p.getBaseUnit());
     }
 }

@@ -1,6 +1,7 @@
 package com.cashly.cashly_api.inventory.warehouses.reporting.infrastructure.excel;
 
 import com.cashly.cashly_api.shared.infrastructure.i18n.ReportMessages;
+import com.cashly.cashly_api.shared.infrastructure.format.QuantityFormatter;
 import com.cashly.cashly_api.inventory.warehouses.reporting.application.dto.response.MovementReportResponse;
 import com.cashly.cashly_api.inventory.warehouses.reporting.application.ports.out.MovementsExcelPort;
 import org.apache.poi.ss.usermodel.*;
@@ -81,13 +82,21 @@ public class MovementsExcelGenerator implements MovementsExcelPort {
                 createStringCell(row, 3, item.sku(), cellStyle);
                 createStringCell(row, 4,
                         ReportMessages.code(item.movementType()), cellStyle);
-                createNumericCell(row, 5, item.quantity().doubleValue(), cellStyle);
-                createNumericCell(row, 6, item.previousStock().doubleValue(), cellStyle);
-                createNumericCell(row, 7, item.newStock().doubleValue(), cellStyle);
-                createNumericCell(row, 8,
-                        item.minimumStock() != null
-                                ? item.minimumStock().doubleValue()
-                                : 0,
+                createStringCell(row, 5,
+                        QuantityFormatter.format(item.quantity(),
+                                item.baseUnit()),
+                        cellStyle);
+                createStringCell(row, 6,
+                        QuantityFormatter.format(item.previousStock(),
+                                item.baseUnit()),
+                        cellStyle);
+                createStringCell(row, 7,
+                        QuantityFormatter.format(item.newStock(),
+                                item.baseUnit()),
+                        cellStyle);
+                createStringCell(row, 8,
+                        QuantityFormatter.format(item.minimumStock(),
+                                item.baseUnit()),
                         cellStyle);
                 createStringCell(row, 9,
                         item.notes() != null ? item.notes() : "-", cellStyle);

@@ -1,6 +1,7 @@
 package com.cashly.cashly_api.inventory.warehouses.reporting.infrastructure.excel;
 
 import com.cashly.cashly_api.shared.infrastructure.i18n.ReportMessages;
+import com.cashly.cashly_api.shared.infrastructure.format.QuantityFormatter;
 import com.cashly.cashly_api.inventory.warehouses.reporting.application.dto.response.StockReportResponse;
 import com.cashly.cashly_api.inventory.warehouses.reporting.application.ports.out.StockExcelPort;
 import org.apache.poi.ss.usermodel.*;
@@ -70,11 +71,13 @@ public class StockExcelGenerator implements StockExcelPort {
                 createStringCell(row, 1, item.productName(), cellStyle);
                 createStringCell(row, 2, item.sku(), cellStyle);
                 createStringCell(row, 3, item.categoryName(), cellStyle);
-                createNumericCell(row, 4, item.quantity().doubleValue(), cellStyle);
-                createNumericCell(row, 5,
-                        item.minimumStock() != null
-                                ? item.minimumStock().doubleValue()
-                                : 0,
+                createStringCell(row, 4,
+                        QuantityFormatter.format(item.quantity(),
+                                item.baseUnit()),
+                        cellStyle);
+                createStringCell(row, 5,
+                        QuantityFormatter.format(item.minimumStock(),
+                                item.baseUnit()),
                         cellStyle);
                 createStringCell(row, 6, ReportMessages.code(item.status()),
                         cellStyle);

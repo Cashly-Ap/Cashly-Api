@@ -25,7 +25,8 @@ public interface CatalogReportJpaRepository
               p.composite AS composite,
               COALESCE(SUM(ws.quantity), 0) AS quantity,
               COALESCE(SUM(ws.minimum_stock), 0) AS minimumStock,
-              p.active AS active
+              p.active AS active,
+              p.base_unit AS baseUnit
             FROM products p
             JOIN categories c ON c.id = p.category_id
             LEFT JOIN warehouse_stock ws ON ws.product_id = p.id
@@ -33,7 +34,8 @@ public interface CatalogReportJpaRepository
             WHERE (:search IS NULL OR p.name LIKE CONCAT('%', :search, '%'))
               AND (:allCategories = TRUE OR BIN_TO_UUID(p.category_id) IN (:categoryIds))
               AND (:composite IS NULL OR p.composite = :composite)
-            GROUP BY p.id, p.name, p.code, c.id, c.name, p.composite, p.active
+            GROUP BY p.id, p.name, p.code, c.id, c.name, p.composite, p.active,
+                     p.base_unit
             HAVING (:withStock IS NULL
                 OR (:withStock = TRUE AND COALESCE(SUM(ws.quantity), 0) > 0)
                 OR (:withStock = FALSE AND COALESCE(SUM(ws.quantity), 0) = 0))
@@ -51,7 +53,8 @@ public interface CatalogReportJpaRepository
               WHERE (:search IS NULL OR p.name LIKE CONCAT('%', :search, '%'))
                 AND (:allCategories = TRUE OR BIN_TO_UUID(p.category_id) IN (:categoryIds))
                 AND (:composite IS NULL OR p.composite = :composite)
-              GROUP BY p.id, p.name, p.code, c.id, c.name, p.composite, p.active
+              GROUP BY p.id, p.name, p.code, c.id, c.name, p.composite, p.active,
+                       p.base_unit
               HAVING (:withStock IS NULL
                   OR (:withStock = TRUE AND COALESCE(SUM(ws.quantity), 0) > 0)
                   OR (:withStock = FALSE AND COALESCE(SUM(ws.quantity), 0) = 0))

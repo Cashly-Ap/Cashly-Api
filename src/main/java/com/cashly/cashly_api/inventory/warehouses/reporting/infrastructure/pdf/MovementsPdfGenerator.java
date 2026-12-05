@@ -3,6 +3,7 @@ package com.cashly.cashly_api.inventory.warehouses.reporting.infrastructure.pdf;
 import com.cashly.cashly_api.inventory.warehouses.reporting.application.dto.response.MovementReportResponse;
 import com.cashly.cashly_api.inventory.warehouses.reporting.application.ports.out.MovementsPdfPort;
 import com.cashly.cashly_api.shared.infrastructure.i18n.ReportMessages;
+import com.cashly.cashly_api.shared.infrastructure.format.QuantityFormatter;
 import com.cashly.cashly_api.shared.infrastructure.pdf.FastTablePdfRenderer;
 import com.cashly.cashly_api.shared.infrastructure.pdf.FastTablePdfRenderer.Column;
 import com.cashly.cashly_api.shared.infrastructure.pdf.PdfBranding;
@@ -65,10 +66,14 @@ public class MovementsPdfGenerator implements MovementsPdfPort {
                                 : "-",
                         item.warehouseName(), item.productName(), item.sku(),
                         ReportMessages.code(item.movementType()),
-                        formatQuantity(item.quantity()),
-                        formatQuantity(item.previousStock()),
-                        formatQuantity(item.newStock()),
-                        formatQuantity(item.minimumStock()),
+                        QuantityFormatter.format(item.quantity(),
+                                item.baseUnit()),
+                        QuantityFormatter.format(item.previousStock(),
+                                item.baseUnit()),
+                        QuantityFormatter.format(item.newStock(),
+                                item.baseUnit()),
+                        QuantityFormatter.format(item.minimumStock(),
+                                item.baseUnit()),
                         item.notes() != null ? item.notes() : "-"})
                 .toList();
         String subtitle = ReportMessages
@@ -80,9 +85,5 @@ public class MovementsPdfGenerator implements MovementsPdfPort {
                 subtitle, columns, rows, List.of(),
                 ReportMessages.text("inventory.warehouses.reports.page"),
                 ReportMessages.text("inventory.warehouses.reports.of"));
-    }
-
-    private static String formatQuantity(java.math.BigDecimal value) {
-        return value != null ? value.stripTrailingZeros().toPlainString() : "";
     }
 }

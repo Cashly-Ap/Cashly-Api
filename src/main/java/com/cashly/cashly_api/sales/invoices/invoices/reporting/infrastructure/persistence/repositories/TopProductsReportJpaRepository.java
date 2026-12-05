@@ -46,4 +46,12 @@ public interface TopProductsReportJpaRepository
             """)
     List<Object[]> stockByProductIds(
             @Param("productIds") Collection<UUID> productIds);
+
+    @Query("""
+            SELECT p.id, p.baseUnit
+            FROM ProductEntity p
+            WHERE p.id IN :productIds
+            """)
+    List<Object[]> unitsByProductIds(
+            @Param("productIds") Collection<UUID> productIds);
 }

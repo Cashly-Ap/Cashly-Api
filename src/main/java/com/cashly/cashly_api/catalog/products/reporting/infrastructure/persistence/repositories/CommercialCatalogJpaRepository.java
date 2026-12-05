@@ -25,7 +25,8 @@ public interface CommercialCatalogJpaRepository
               pp.price AS price,
               pt.name AS priceTypeName,
               p.tax_rate AS taxRate,
-              COALESCE(SUM(ws.quantity), 0) AS stock
+              COALESCE(SUM(ws.quantity), 0) AS stock,
+              p.base_unit AS baseUnit
             FROM products p
             JOIN categories c ON c.id = p.category_id
             LEFT JOIN product_prices pp ON pp.product_id = p.id
@@ -37,7 +38,7 @@ public interface CommercialCatalogJpaRepository
               AND (:search IS NULL OR p.name LIKE CONCAT('%', :search, '%'))
               AND (:allCategories = TRUE OR BIN_TO_UUID(p.category_id) IN (:categoryIds))
             GROUP BY p.id, p.name, p.code, p.description, p.photo, c.id,
-                     c.name, pp.price, pt.name, p.tax_rate
+                     c.name, pp.price, pt.name, p.tax_rate, p.base_unit
             ORDER BY c.name ASC, p.name ASC
             """, nativeQuery = true)
     List<CommercialCatalogProjection> findCommercialCatalog(

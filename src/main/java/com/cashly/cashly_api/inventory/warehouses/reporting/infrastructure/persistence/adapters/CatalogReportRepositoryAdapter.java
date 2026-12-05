@@ -52,7 +52,7 @@ public class CatalogReportRepositoryAdapter
                 p.getQuantity() != null ? p.getQuantity() : BigDecimal.ZERO,
                 p.getMinimumStock() != null ? p.getMinimumStock()
                         : BigDecimal.ZERO,
-                p.getActive());
+                p.getActive(), p.getBaseUnit());
     }
 
     private List<String> ids(List<UUID> values) {

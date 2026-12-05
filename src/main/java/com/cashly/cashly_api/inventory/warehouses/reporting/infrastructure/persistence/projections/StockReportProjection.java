@@ -9,4 +9,5 @@ public interface StockReportProjection {
     String getCategoryName();
     BigDecimal getQuantity();
     BigDecimal getMinimumStock();
+    String getBaseUnit();
 }

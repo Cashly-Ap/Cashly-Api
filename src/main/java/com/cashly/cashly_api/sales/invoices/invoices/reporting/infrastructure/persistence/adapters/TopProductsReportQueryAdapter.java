@@ -42,9 +42,13 @@ public class TopProductsReportQueryAdapter
                 .map(row -> UUID.fromString(row.productId())).distinct()
                 .toList();
         Map<UUID, BigDecimal> stock = new HashMap<>();
+        Map<UUID, String> units = new HashMap<>();
         if (!productIds.isEmpty()) {
             for (Object[] value : repository.stockByProductIds(productIds)) {
                 stock.put((UUID) value[0], decimal(value[1]));
+            }
+            for (Object[] value : repository.unitsByProductIds(productIds)) {
+                units.put((UUID) value[0], text(value[1]));
             }
         }
 
@@ -52,12 +56,13 @@ public class TopProductsReportQueryAdapter
                 rows.size());
         int rank = 1;
         for (TopProductReportRow row : rows) {
+            UUID productId = UUID.fromString(row.productId());
             withStock.add(new TopProductReportRow(rank++, row.productId(),
                     row.code(), row.name(), row.invoiceCount(), row.quantity(),
                     row.returnedQuantity(),
-                    stock.getOrDefault(UUID.fromString(row.productId()),
-                            BigDecimal.ZERO),
-                    row.grossTotal(), row.returns(), row.netTotal()));
+                    stock.getOrDefault(productId, BigDecimal.ZERO),
+                    row.grossTotal(), row.returns(), row.netTotal(),
+                    units.get(productId)));
         }
 
         return new TopProductReportData(LocalDateTime.now(),

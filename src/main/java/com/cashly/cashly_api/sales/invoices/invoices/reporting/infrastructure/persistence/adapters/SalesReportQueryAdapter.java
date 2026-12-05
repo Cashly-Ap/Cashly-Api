@@ -9,7 +9,9 @@ import com.cashly.cashly_api.sales.invoices.invoices.reporting.infrastructure.pe
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
 
@@ -31,14 +33,36 @@ public class SalesReportQueryAdapter implements SalesReportQueryGateway {
                 .stream().map(this::customerRow).toList();
 
         List<SalesReportDetailLine> details = filter.detailed()
-                ? repository.detailByCustomerProduct(filter.dateFrom(),
-                        filter.dateTo(), customerIds).stream()
-                        .map(this::productDetail).toList()
+                ? details(filter, customerIds)
                 : List.of();
 
         return new SalesReportData(LocalDateTime.now(), filter.dateFrom(),
                 filter.dateTo(), filter.mode(), rows, details,
                 totals(rows, details));
+    }
+
+    private List<SalesReportDetailLine> details(SalesReportFilter filter,
+            List<UUID> customerIds) {
+        List<Object[]> rows = repository.detailByCustomerProduct(
+                filter.dateFrom(), filter.dateTo(), customerIds);
+        List<UUID> productIds = rows.stream()
+                .map(values -> (UUID) values[1]).distinct().toList();
+        Map<UUID, String> units = units(productIds);
+        return rows.stream()
+                .map(values -> productDetail(values,
+                        units.get((UUID) values[1])))
+                .toList();
+    }
+
+    private Map<UUID, String> units(List<UUID> productIds) {
+        Map<UUID, String> units = new HashMap<>();
+        if (productIds.isEmpty()) {
+            return units;
+        }
+        for (Object[] value : repository.unitsByProductIds(productIds)) {
+            units.put((UUID) value[0], text(value[1]));
+        }
+        return units;
     }
 
     private SalesReportRow customerRow(Object[] values) {
@@ -49,13 +73,14 @@ public class SalesReportQueryAdapter implements SalesReportQueryGateway {
                 gross.subtract(returns));
     }
 
-    private SalesReportDetailLine productDetail(Object[] values) {
+    private SalesReportDetailLine productDetail(Object[] values,
+            String baseUnit) {
         BigDecimal gross = decimal(values[7]);
         BigDecimal returns = decimal(values[8]);
         return new SalesReportDetailLine(text(values[0]), text(values[2]),
                 text(values[3]), longValue(values[4]), decimal(values[5]),
                 decimal(values[6]), gross, returns,
-                gross.subtract(returns));
+                gross.subtract(returns), baseUnit);
     }
 
     private static SalesReportData.Totals totals(List<SalesReportRow> rows,

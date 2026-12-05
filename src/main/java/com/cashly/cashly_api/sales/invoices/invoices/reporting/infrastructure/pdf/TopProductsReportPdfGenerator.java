@@ -4,6 +4,7 @@ import com.cashly.cashly_api.sales.invoices.invoices.reporting.application.dto.m
 import com.cashly.cashly_api.sales.invoices.invoices.reporting.application.dto.model.TopProductReportRow;
 import com.cashly.cashly_api.sales.invoices.invoices.reporting.application.ports.out.TopProductsReportPdfPort;
 import com.cashly.cashly_api.shared.infrastructure.i18n.ReportMessages;
+import com.cashly.cashly_api.shared.infrastructure.format.QuantityFormatter;
 import com.cashly.cashly_api.shared.infrastructure.pdf.FastTablePdfRenderer;
 import com.cashly.cashly_api.shared.infrastructure.pdf.PdfBranding;
 import com.itextpdf.kernel.geom.PageSize;
@@ -76,8 +77,11 @@ public class TopProductsReportPdfGenerator
                 : row.code() + " · " + row.name();
         return new String[]{String.valueOf(row.rank()), label,
                 String.valueOf(row.invoiceCount()),
-                number(row.stockQuantity()), number(row.quantity()),
-                number(row.returnedQuantity()), money(row.grossTotal()),
+                QuantityFormatter.format(row.stockQuantity(), row.baseUnit()),
+                QuantityFormatter.format(row.quantity(), row.baseUnit()),
+                QuantityFormatter.format(row.returnedQuantity(),
+                        row.baseUnit()),
+                money(row.grossTotal()),
                 money(row.returns()), money(row.netTotal())};
     }
 

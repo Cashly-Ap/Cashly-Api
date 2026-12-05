@@ -4,6 +4,7 @@ import com.cashly.cashly_api.catalog.products.reporting.application.dto.response
 import com.cashly.cashly_api.catalog.products.reporting.application.ports.out.CommercialCatalogPdfPort;
 import com.cashly.cashly_api.catalog.products.reporting.application.ports.out.MediaGateway;
 import com.cashly.cashly_api.shared.infrastructure.i18n.ReportMessages;
+import com.cashly.cashly_api.shared.infrastructure.format.QuantityFormatter;
 import com.cashly.cashly_api.shared.infrastructure.pdf.PdfBranding;
 import com.itextpdf.io.font.constants.StandardFonts;
 import com.itextpdf.io.image.ImageData;
@@ -190,7 +191,8 @@ public class CommercialCatalogPdfGenerator implements CommercialCatalogPdfPort {
         if (showStock) {
             drawText(cursor.canvas, ReportMessages.text(
                     "inventory.warehouses.reports.stock")
-                    + " " + formatQuantity(item.stock()), regular, 9f,
+                    + " " + QuantityFormatter.format(item.stock(),
+                            item.baseUnit()), regular, 9f,
                     ColorConstants.BLACK, infoX,
                     hasPrice ? top - 134f : top - 96f, infoWidth);
         }
@@ -233,10 +235,6 @@ public class CommercialCatalogPdfGenerator implements CommercialCatalogPdfPort {
                     regular, 8f, ColorConstants.GRAY, size.getWidth() / 2f,
                     24f, size.getWidth() - 2 * MARGIN);
         }
-    }
-
-    private static String formatQuantity(BigDecimal value) {
-        return value != null ? value.stripTrailingZeros().toPlainString() : "0";
     }
 
     private static void drawText(PdfCanvas canvas, String text, PdfFont font,

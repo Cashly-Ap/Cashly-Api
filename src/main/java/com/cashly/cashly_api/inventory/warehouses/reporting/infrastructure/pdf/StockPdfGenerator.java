@@ -3,6 +3,7 @@ package com.cashly.cashly_api.inventory.warehouses.reporting.infrastructure.pdf;
 import com.cashly.cashly_api.inventory.warehouses.reporting.application.dto.response.StockReportResponse;
 import com.cashly.cashly_api.inventory.warehouses.reporting.application.ports.out.StockPdfPort;
 import com.cashly.cashly_api.shared.infrastructure.i18n.ReportMessages;
+import com.cashly.cashly_api.shared.infrastructure.format.QuantityFormatter;
 import com.cashly.cashly_api.shared.infrastructure.pdf.FastTablePdfRenderer;
 import com.cashly.cashly_api.shared.infrastructure.pdf.FastTablePdfRenderer.Column;
 import com.cashly.cashly_api.shared.infrastructure.pdf.PdfBranding;
@@ -50,8 +51,10 @@ public class StockPdfGenerator implements StockPdfPort {
         List<String[]> rows = items.stream()
                 .map(item -> new String[]{item.warehouseName(),
                         item.productName(), item.sku(), item.categoryName(),
-                        formatQuantity(item.quantity()),
-                        formatQuantity(item.minimumStock()),
+                        QuantityFormatter.format(item.quantity(),
+                                item.baseUnit()),
+                        QuantityFormatter.format(item.minimumStock(),
+                                item.baseUnit()),
                         ReportMessages.code(item.status())})
                 .toList();
         String subtitle = ReportMessages
@@ -66,9 +69,5 @@ public class StockPdfGenerator implements StockPdfPort {
                 subtitle, columns, rows, List.of(trailingNote),
                 ReportMessages.text("inventory.warehouses.reports.page"),
                 ReportMessages.text("inventory.warehouses.reports.of"));
-    }
-
-    private static String formatQuantity(java.math.BigDecimal value) {
-        return value != null ? value.stripTrailingZeros().toPlainString() : "";
     }
 }

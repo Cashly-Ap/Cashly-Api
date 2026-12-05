@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
@@ -47,4 +48,12 @@ public interface SalesReportJpaRepository
             @Param("dateFrom") LocalDate dateFrom,
             @Param("dateTo") LocalDate dateTo,
             @Param("customerIds") List<UUID> customerIds);
+
+    @Query("""
+            SELECT p.id, p.baseUnit
+            FROM ProductEntity p
+            WHERE p.id IN :productIds
+            """)
+    List<Object[]> unitsByProductIds(
+            @Param("productIds") Collection<UUID> productIds);
 }

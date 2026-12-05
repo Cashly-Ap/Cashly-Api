@@ -5,6 +5,7 @@ import com.cashly.cashly_api.sales.invoices.invoices.reporting.application.dto.m
 import com.cashly.cashly_api.sales.invoices.invoices.reporting.application.dto.model.SalesReportRow;
 import com.cashly.cashly_api.sales.invoices.invoices.reporting.application.ports.out.SalesReportPdfPort;
 import com.cashly.cashly_api.shared.infrastructure.i18n.ReportMessages;
+import com.cashly.cashly_api.shared.infrastructure.format.QuantityFormatter;
 import com.cashly.cashly_api.shared.infrastructure.pdf.FastTablePdfRenderer;
 import com.cashly.cashly_api.shared.infrastructure.pdf.PdfBranding;
 import com.itextpdf.kernel.geom.PageSize;
@@ -102,8 +103,10 @@ public class SalesReportPdfGenerator implements SalesReportPdfPort {
                 : detail.code() + " · " + detail.label();
         return new String[]{"    • " + label,
                 String.valueOf(detail.invoiceCount()),
-                number(detail.quantity()),
-                number(detail.returnedQuantity()),
+                QuantityFormatter.format(detail.quantity(),
+                        detail.baseUnit()),
+                QuantityFormatter.format(detail.returnedQuantity(),
+                        detail.baseUnit()),
                 money(detail.grossTotal()), money(detail.returns()),
                 money(detail.netTotal())};
     }

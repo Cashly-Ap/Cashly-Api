@@ -3,6 +3,7 @@ package com.cashly.cashly_api.inventory.warehouses.reporting.infrastructure.exce
 import com.cashly.cashly_api.inventory.warehouses.reporting.application.dto.response.CatalogReportResponse;
 import com.cashly.cashly_api.inventory.warehouses.reporting.application.ports.out.CatalogExcelPort;
 import com.cashly.cashly_api.shared.infrastructure.i18n.ReportMessages;
+import com.cashly.cashly_api.shared.infrastructure.format.QuantityFormatter;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.streaming.SXSSFWorkbook;
 
@@ -69,13 +70,13 @@ public class CatalogExcelGenerator implements CatalogExcelPort {
                         : ReportMessages.text(
                                 "inventory.warehouses.reports.simple"),
                         cellStyle);
-                createNumericCell(row, 4,
-                        item.quantity() != null ? item.quantity().doubleValue() : 0,
+                createStringCell(row, 4,
+                        QuantityFormatter.format(item.quantity(),
+                                item.baseUnit()),
                         cellStyle);
-                createNumericCell(row, 5,
-                        item.minimumStock() != null
-                                ? item.minimumStock().doubleValue()
-                                : 0,
+                createStringCell(row, 5,
+                        QuantityFormatter.format(item.minimumStock(),
+                                item.baseUnit()),
                         cellStyle);
                 createStringCell(row, 6, Boolean.TRUE.equals(item.active())
                         ? ReportMessages.text(

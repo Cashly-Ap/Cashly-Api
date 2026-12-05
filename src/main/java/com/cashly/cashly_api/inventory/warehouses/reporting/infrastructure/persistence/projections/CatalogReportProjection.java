@@ -12,4 +12,5 @@ public interface CatalogReportProjection {
     BigDecimal getQuantity();
     BigDecimal getMinimumStock();
     Boolean getActive();
+    String getBaseUnit();
 }

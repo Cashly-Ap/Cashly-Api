@@ -3,6 +3,7 @@ package com.cashly.cashly_api.inventory.warehouses.reporting.infrastructure.pdf;
 import com.cashly.cashly_api.inventory.warehouses.reporting.application.dto.response.CatalogReportResponse;
 import com.cashly.cashly_api.inventory.warehouses.reporting.application.ports.out.CatalogPdfPort;
 import com.cashly.cashly_api.shared.infrastructure.i18n.ReportMessages;
+import com.cashly.cashly_api.shared.infrastructure.format.QuantityFormatter;
 import com.cashly.cashly_api.shared.infrastructure.pdf.FastTablePdfRenderer;
 import com.cashly.cashly_api.shared.infrastructure.pdf.FastTablePdfRenderer.Column;
 import com.cashly.cashly_api.shared.infrastructure.pdf.PdfBranding;
@@ -56,10 +57,12 @@ public class CatalogPdfGenerator implements CatalogPdfPort {
                                 : ReportMessages.text(
                                         "inventory.warehouses.reports.simple"),
                         item.quantity() != null
-                                ? item.quantity().toPlainString()
+                                ? QuantityFormatter.format(item.quantity(),
+                                        item.baseUnit())
                                 : "0",
                         item.minimumStock() != null
-                                ? item.minimumStock().toPlainString()
+                                ? QuantityFormatter.format(item.minimumStock(),
+                                        item.baseUnit())
                                 : "0",
                         Boolean.TRUE.equals(item.active())
                                 ? ReportMessages.text(

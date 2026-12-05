@@ -57,6 +57,6 @@ public class MovementsReportRepositoryAdapter
                 p.getWarehouseName(), p.getProductName(), p.getSku(),
                 p.getMovementType(), p.getQuantity(), p.getPreviousStock(),
                 p.getNewStock(), p.getMinimumStock(), p.getNotes(),
-                p.getCreatedAt());
+                p.getCreatedAt(), p.getBaseUnit());
     }
 }

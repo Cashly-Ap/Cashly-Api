@@ -59,7 +59,7 @@ public class CommercialCatalogRepositoryAdapter
                 p.getProductName(), p.getSku(), p.getDescription(),
                 p.getPhoto(), UUID.fromString(p.getCategoryId()),
                 p.getCategoryName(), p.getPrice(), taxRate, pvp, stock,
-                p.getPriceTypeName());
+                p.getPriceTypeName(), p.getBaseUnit());
     }
 
     private List<String> ids(List<UUID> values) {

@@ -4,6 +4,7 @@ import com.cashly.cashly_api.sales.invoices.invoices.reporting.application.dto.m
 import com.cashly.cashly_api.sales.invoices.invoices.reporting.application.dto.model.TopProductReportRow;
 import com.cashly.cashly_api.sales.invoices.invoices.reporting.application.ports.out.TopProductsReportExcelPort;
 import com.cashly.cashly_api.shared.infrastructure.i18n.ReportMessages;
+import com.cashly.cashly_api.shared.infrastructure.format.QuantityFormatter;
 import org.apache.poi.ss.usermodel.BorderStyle;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
@@ -65,10 +66,17 @@ public class TopProductsReportExcelGenerator
                 numericCell(row, 0, item.rank(), cellStyle);
                 stringCell(row, 1, label, cellStyle);
                 numericCell(row, 2, item.invoiceCount(), cellStyle);
-                numericCell(row, 3, item.stockQuantity().doubleValue(),
+                stringCell(row, 3,
+                        QuantityFormatter.format(item.stockQuantity(),
+                                item.baseUnit()),
                         cellStyle);
-                numericCell(row, 4, item.quantity().doubleValue(), cellStyle);
-                numericCell(row, 5, item.returnedQuantity().doubleValue(),
+                stringCell(row, 4,
+                        QuantityFormatter.format(item.quantity(),
+                                item.baseUnit()),
+                        cellStyle);
+                stringCell(row, 5,
+                        QuantityFormatter.format(item.returnedQuantity(),
+                                item.baseUnit()),
                         cellStyle);
                 moneyCell(row, 6, item.grossTotal().doubleValue(), moneyStyle);
                 moneyCell(row, 7, item.returns().doubleValue(), moneyStyle);

@@ -5,6 +5,7 @@ import com.cashly.cashly_api.sales.invoices.invoices.reporting.application.dto.m
 import com.cashly.cashly_api.sales.invoices.invoices.reporting.application.dto.model.SalesReportRow;
 import com.cashly.cashly_api.sales.invoices.invoices.reporting.application.ports.out.SalesReportExcelPort;
 import com.cashly.cashly_api.shared.infrastructure.i18n.ReportMessages;
+import com.cashly.cashly_api.shared.infrastructure.format.QuantityFormatter;
 import org.apache.poi.ss.usermodel.BorderStyle;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
@@ -138,8 +139,14 @@ public class SalesReportExcelGenerator implements SalesReportExcelPort {
                 : detail.code() + " · " + detail.label();
         stringCell(row, 0, "    • " + label, textStyle);
         numericCell(row, 1, detail.invoiceCount(), textStyle);
-        numericCell(row, 2, detail.quantity().doubleValue(), textStyle);
-        numericCell(row, 3, detail.returnedQuantity().doubleValue(), textStyle);
+        stringCell(row, 2,
+                QuantityFormatter.format(detail.quantity(),
+                        detail.baseUnit()),
+                textStyle);
+        stringCell(row, 3,
+                QuantityFormatter.format(detail.returnedQuantity(),
+                        detail.baseUnit()),
+                textStyle);
         moneyCell(row, 4, detail.grossTotal().doubleValue(), moneyStyle);
         moneyCell(row, 5, detail.returns().doubleValue(), moneyStyle);
         moneyCell(row, 6, detail.netTotal().doubleValue(), moneyStyle);

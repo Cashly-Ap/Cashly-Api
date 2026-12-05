@@ -27,7 +27,8 @@ public interface MovementsReportJpaRepository
               sm.new_stock as newStock,
               ws.minimum_stock as minimumStock,
               sm.notes as notes,
-              sm.created_at as createdAt
+              sm.created_at as createdAt,
+              p.base_unit as baseUnit
             FROM stock_movements sm
             JOIN warehouses w ON w.id = sm.warehouse_id
             JOIN products p ON p.id = sm.product_id
