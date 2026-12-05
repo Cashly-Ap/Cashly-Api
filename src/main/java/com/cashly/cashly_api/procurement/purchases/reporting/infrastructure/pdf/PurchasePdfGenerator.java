@@ -239,26 +239,16 @@ public class PurchasePdfGenerator implements PurchasePdfPort {
         }
         return formatDecimal(line.quantity()) + " "
                 + lotLabel(line.lotType()) + " ("
-                + formatDecimal(line.baseQuantity()) + " u)";
+                + formatDecimal(line.baseQuantity()) + " "
+                + ReportMessages.text("shared.reports.lots.unitSuffix")
+                + ")";
     }
 
     private static String lotLabel(String lotType) {
         if (lotType == null) {
-            return "Lote";
+            return ReportMessages.text("shared.reports.lots.UNKNOWN");
         }
-        return switch (lotType) {
-            case "BOX" -> "Caja";
-            case "BAG" -> "Bolsa";
-            case "PACK" -> "Bulto";
-            case "SACK" -> "Saco";
-            case "CASE" -> "Caja máster";
-            case "ROLL" -> "Rollo";
-            case "PALLET" -> "Pallet";
-            case "CONTAINER" -> "Contenedor";
-            case "DOZEN" -> "Docena";
-            case "PAIR" -> "Par";
-            default -> "Lote";
-        };
+        return ReportMessages.code(lotType);
     }
 
     private Table buildTotalsTable(PurchaseReportData purchase, PdfFont bold,
