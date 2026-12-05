@@ -27,14 +27,14 @@ class RequestLanguageFilterTest {
         SecurityContextHolder.clearContext();
     }
     @Test
-    void authenticatedPreferenceWinsOverRequestHeader() throws Exception {
+    void requestHeaderWinsOverAuthenticatedPreference() throws Exception {
         var user = UUID.randomUUID();
-        when(preferences.languageFor(user)).thenReturn("en");
+        when(preferences.languageFor(user)).thenReturn("es");
         SecurityContextHolder.getContext().setAuthentication(
                 new UsernamePasswordAuthenticationToken(user.toString(), "",
                         List.of()));
         var request = new MockHttpServletRequest();
-        request.addHeader("Accept-Language", "es");
+        request.addHeader("Accept-Language", "en");
         var response = new MockHttpServletResponse();
         filter.doFilter(request, response, (req, res) -> {
             assertThat(MessageTranslator.currentLocale().getLanguage())
@@ -44,6 +44,22 @@ class RequestLanguageFilterTest {
         });
         assertThat(response.getHeader("Content-Language")).isEqualTo("en");
         assertThat(LocaleContextHolder.getLocaleContext()).isNull();
+    }
+
+    @Test
+    void authenticatedPreferenceIsUsedWhenRequestHeaderIsMissing()
+            throws Exception {
+        var user = UUID.randomUUID();
+        when(preferences.languageFor(user)).thenReturn("en");
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(user.toString(), "",
+                        List.of()));
+        var request = new MockHttpServletRequest();
+        var response = new MockHttpServletResponse();
+        filter.doFilter(request, response, (req, res) -> assertThat(
+                MessageTranslator.currentLocale().getLanguage())
+                .isEqualTo("en"));
+        assertThat(response.getHeader("Content-Language")).isEqualTo("en");
     }
     @Test
     void unauthenticatedRequestUsesSupportedHeaderAndRestoresOriginalContext()

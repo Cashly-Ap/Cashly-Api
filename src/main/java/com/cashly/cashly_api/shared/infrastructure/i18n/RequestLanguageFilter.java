@@ -27,10 +27,12 @@ public class RequestLanguageFilter extends OncePerRequestFilter {
             HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
         var previous = LocaleContextHolder.getLocaleContext();
-        var language = requestedLanguage(request.getHeader("Accept-Language"));
+        var language = requestedLanguageOrNull(
+                request.getHeader("Accept-Language"));
         var authentication = SecurityContextHolder.getContext()
                 .getAuthentication();
-        if (authentication != null && authentication.isAuthenticated()) {
+        if (language == null && authentication != null
+                && authentication.isAuthenticated()) {
             try {
                 var id = UUID.fromString(authentication.getName());
                 String saved = preferences.languageFor(id);
@@ -38,6 +40,9 @@ public class RequestLanguageFilter extends OncePerRequestFilter {
                     language = saved;
             } catch (IllegalArgumentException ignored) {
             }
+        }
+        if (language == null) {
+            language = "es";
         }
         var locale = Locale.forLanguageTag(language);
         LocaleContextHolder.setLocale(locale);
@@ -50,8 +55,13 @@ public class RequestLanguageFilter extends OncePerRequestFilter {
         }
     }
     public static String requestedLanguage(String header) {
+        String language = requestedLanguageOrNull(header);
+        return language != null ? language : "es";
+    }
+
+    public static String requestedLanguageOrNull(String header) {
         if (header == null || header.isBlank())
-            return "es";
+            return null;
         try {
             for (var range : Locale.LanguageRange.parse(header)) {
                 if (range.getWeight() == 0)
@@ -63,6 +73,6 @@ public class RequestLanguageFilter extends OncePerRequestFilter {
             }
         } catch (IllegalArgumentException ignored) {
         }
-        return "es";
+        return null;
     }
 }
