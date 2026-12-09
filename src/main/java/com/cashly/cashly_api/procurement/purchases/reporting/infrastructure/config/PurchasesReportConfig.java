@@ -1,5 +1,6 @@
 package com.cashly.cashly_api.procurement.purchases.reporting.infrastructure.config;
 import com.cashly.cashly_api.shared.infrastructure.pdf.PdfBranding;
+import com.cashly.cashly_api.shared.domain.services.CompanyFeatureFlags;
 import com.cashly.cashly_api.procurement.purchases.reporting.application.ports.out.PurchaseReportQueryGateway;
 import com.cashly.cashly_api.procurement.purchases.reporting.application.ports.out.PurchasePdfPort;
 import com.cashly.cashly_api.procurement.purchases.reporting.application.ports.out.PurchasesReportPdfPort;
@@ -14,8 +15,9 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class PurchasesReportConfig {
     @Bean
-    public PurchasePdfPort purchasePdfPort(PdfBranding branding) {
-        return new PurchasePdfGenerator(branding);
+    public PurchasePdfPort purchasePdfPort(PdfBranding branding,
+            CompanyFeatureFlags flags) {
+        return new PurchasePdfGenerator(branding, flags);
     }
     @Bean
     public PurchasesReportPdfPort purchasesReportPdfPort(PdfBranding branding) {

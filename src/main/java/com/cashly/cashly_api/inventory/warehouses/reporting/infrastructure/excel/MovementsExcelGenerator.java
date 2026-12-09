@@ -2,6 +2,7 @@ package com.cashly.cashly_api.inventory.warehouses.reporting.infrastructure.exce
 
 import com.cashly.cashly_api.shared.infrastructure.i18n.ReportMessages;
 import com.cashly.cashly_api.shared.infrastructure.format.QuantityFormatter;
+import com.cashly.cashly_api.shared.domain.services.CompanyFeatureFlags;
 import com.cashly.cashly_api.inventory.warehouses.reporting.application.dto.response.MovementReportResponse;
 import com.cashly.cashly_api.inventory.warehouses.reporting.application.ports.out.MovementsExcelPort;
 import org.apache.poi.ss.usermodel.*;
@@ -14,6 +15,16 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 public class MovementsExcelGenerator implements MovementsExcelPort {
+
+    private final CompanyFeatureFlags flags;
+
+    public MovementsExcelGenerator() {
+        this(CompanyFeatureFlags.allEnabled());
+    }
+
+    public MovementsExcelGenerator(CompanyFeatureFlags flags) {
+        this.flags = flags != null ? flags : CompanyFeatureFlags.allEnabled();
+    }
 
     private static String[] headers() {
         return new String[]{
@@ -84,19 +95,19 @@ public class MovementsExcelGenerator implements MovementsExcelPort {
                         ReportMessages.code(item.movementType()), cellStyle);
                 createStringCell(row, 5,
                         QuantityFormatter.format(item.quantity(),
-                                item.baseUnit()),
+                                item.baseUnit(), flags.unitsEnabled()),
                         cellStyle);
                 createStringCell(row, 6,
                         QuantityFormatter.format(item.previousStock(),
-                                item.baseUnit()),
+                                item.baseUnit(), flags.unitsEnabled()),
                         cellStyle);
                 createStringCell(row, 7,
                         QuantityFormatter.format(item.newStock(),
-                                item.baseUnit()),
+                                item.baseUnit(), flags.unitsEnabled()),
                         cellStyle);
                 createStringCell(row, 8,
                         QuantityFormatter.format(item.minimumStock(),
-                                item.baseUnit()),
+                                item.baseUnit(), flags.unitsEnabled()),
                         cellStyle);
                 createStringCell(row, 9,
                         item.notes() != null ? item.notes() : "-", cellStyle);

@@ -6,6 +6,7 @@ import com.cashly.cashly_api.sales.invoices.invoices.reporting.application.dto.m
 import com.cashly.cashly_api.sales.invoices.invoices.reporting.application.ports.out.SalesReportExcelPort;
 import com.cashly.cashly_api.shared.infrastructure.i18n.ReportMessages;
 import com.cashly.cashly_api.shared.infrastructure.format.QuantityFormatter;
+import com.cashly.cashly_api.shared.domain.services.CompanyFeatureFlags;
 import org.apache.poi.ss.usermodel.BorderStyle;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
@@ -27,6 +28,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class SalesReportExcelGenerator implements SalesReportExcelPort {
+
+    private final CompanyFeatureFlags flags;
+
+    public SalesReportExcelGenerator() {
+        this(CompanyFeatureFlags.allEnabled());
+    }
+
+    public SalesReportExcelGenerator(CompanyFeatureFlags flags) {
+        this.flags = flags != null ? flags : CompanyFeatureFlags.allEnabled();
+    }
 
     @Override
     public byte[] generateExcel(SalesReportData data) {
@@ -132,7 +143,7 @@ public class SalesReportExcelGenerator implements SalesReportExcelPort {
         }
     }
 
-    private static void fillDetailRow(Row row, SalesReportDetailLine detail,
+    private void fillDetailRow(Row row, SalesReportDetailLine detail,
             CellStyle textStyle, CellStyle moneyStyle) {
         String label = detail.code() == null || detail.code().isBlank()
                 ? detail.label()
@@ -141,11 +152,11 @@ public class SalesReportExcelGenerator implements SalesReportExcelPort {
         numericCell(row, 1, detail.invoiceCount(), textStyle);
         stringCell(row, 2,
                 QuantityFormatter.format(detail.quantity(),
-                        detail.baseUnit()),
+                        detail.baseUnit(), flags.unitsEnabled()),
                 textStyle);
         stringCell(row, 3,
                 QuantityFormatter.format(detail.returnedQuantity(),
-                        detail.baseUnit()),
+                        detail.baseUnit(), flags.unitsEnabled()),
                 textStyle);
         moneyCell(row, 4, detail.grossTotal().doubleValue(), moneyStyle);
         moneyCell(row, 5, detail.returns().doubleValue(), moneyStyle);

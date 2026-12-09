@@ -1,6 +1,9 @@
 package com.cashly.cashly_api.sales.orders.reporting.infrastructure.pdf;
 
 import com.cashly.cashly_api.sales.orders.reporting.application.dto.model.OrderReportData;
+import com.cashly.cashly_api.shared.domain.services.CompanyFeatureFlags;
+import com.cashly.cashly_api.shared.domain.valueobjects.UnitOfMeasure;
+import com.cashly.cashly_api.shared.infrastructure.pdf.PdfBranding;
 import com.itextpdf.kernel.pdf.PdfDocument;
 import com.itextpdf.kernel.pdf.PdfReader;
 import com.itextpdf.kernel.pdf.canvas.parser.PdfTextExtractor;
@@ -45,6 +48,33 @@ class OrderPdfGeneratorLotTest {
         } finally {
             LocaleContextHolder.resetLocaleContext();
         }
+    }
+
+    @Test
+    void hides_lot_details_when_sell_by_lot_disabled() throws Exception {
+        CompanyFeatureFlags flags = new CompanyFeatureFlags() {
+            @Override
+            public boolean unitsEnabled() {
+                return true;
+            }
+
+            @Override
+            public boolean isUnitEnabled(UnitOfMeasure unit) {
+                return true;
+            }
+
+            @Override
+            public boolean sellByLotEnabled() {
+                return false;
+            }
+        };
+
+        String text = extractText(new OrderPdfGenerator(new PdfBranding(),
+                flags).generatePdf(order()));
+
+        assertThat(text).contains("Coffee bulk bag");
+        assertThat(text).doesNotContain("Bolsa x 10");
+        assertThat(text).doesNotContain("Bolsa (");
     }
 
     private OrderReportData order() {

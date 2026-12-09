@@ -1,6 +1,7 @@
 package com.cashly.cashly_api.inventory.warehouses.reporting.infrastructure.config;
 
 import com.cashly.cashly_api.shared.infrastructure.pdf.PdfBranding;
+import com.cashly.cashly_api.shared.domain.services.CompanyFeatureFlags;
 import com.cashly.cashly_api.inventory.warehouses.reporting.application.ports.out.StockExcelPort;
 import com.cashly.cashly_api.inventory.warehouses.reporting.application.ports.out.StockPdfPort;
 import com.cashly.cashly_api.inventory.warehouses.reporting.application.ports.out.StockReportRepositoryPort;
@@ -25,13 +26,14 @@ public class StockReportConfig {
     }
 
     @Bean
-    public StockPdfPort stockPdfPort(PdfBranding branding) {
-        return new StockPdfGenerator(branding);
+    public StockPdfPort stockPdfPort(PdfBranding branding,
+            CompanyFeatureFlags flags) {
+        return new StockPdfGenerator(branding, flags);
     }
 
     @Bean
-    public StockExcelPort stockExcelPort() {
-        return new StockExcelGenerator();
+    public StockExcelPort stockExcelPort(CompanyFeatureFlags flags) {
+        return new StockExcelGenerator(flags);
     }
 
     @Bean

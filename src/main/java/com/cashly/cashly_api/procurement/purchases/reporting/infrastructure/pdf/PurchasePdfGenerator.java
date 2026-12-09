@@ -2,6 +2,7 @@ package com.cashly.cashly_api.procurement.purchases.reporting.infrastructure.pdf
 
 import com.cashly.cashly_api.shared.infrastructure.i18n.ReportMessages;
 import com.cashly.cashly_api.shared.infrastructure.pdf.PdfBranding;
+import com.cashly.cashly_api.shared.domain.services.CompanyFeatureFlags;
 import com.itextpdf.kernel.colors.ColorConstants;
 import com.itextpdf.kernel.colors.DeviceRgb;
 import com.itextpdf.kernel.events.Event;
@@ -37,13 +38,20 @@ import java.util.Locale;
 public class PurchasePdfGenerator implements PurchasePdfPort {
 
     private final PdfBranding branding;
+    private final CompanyFeatureFlags flags;
 
     public PurchasePdfGenerator() {
         this(new PdfBranding());
     }
 
     public PurchasePdfGenerator(PdfBranding branding) {
+        this(branding, CompanyFeatureFlags.allEnabled());
+    }
+
+    public PurchasePdfGenerator(PdfBranding branding,
+            CompanyFeatureFlags flags) {
         this.branding = branding;
+        this.flags = flags != null ? flags : CompanyFeatureFlags.allEnabled();
     }
 
     private static final DeviceRgb LIGHT_GRAY_ROW = new DeviceRgb(245, 245,
@@ -225,16 +233,16 @@ public class PurchasePdfGenerator implements PurchasePdfPort {
         return table;
     }
 
-    private static String describe(PurchaseReportData.Line line) {
-        if (!line.sellByLot()) {
+    private String describe(PurchaseReportData.Line line) {
+        if (!flags.sellByLotEnabled() || !line.sellByLot()) {
             return line.productName();
         }
         return line.productName() + " (" + lotLabel(line.lotType()) + " x "
                 + line.unitsPerLot() + ")";
     }
 
-    private static String quantity(PurchaseReportData.Line line) {
-        if (!line.sellByLot()) {
+    private String quantity(PurchaseReportData.Line line) {
+        if (!flags.sellByLotEnabled() || !line.sellByLot()) {
             return formatDecimal(line.quantity());
         }
         return formatDecimal(line.quantity()) + " "

@@ -1,6 +1,7 @@
 package com.cashly.cashly_api.sales.invoices.invoices.reporting.infrastructure.config;
 
 import com.cashly.cashly_api.shared.infrastructure.pdf.PdfBranding;
+import com.cashly.cashly_api.shared.domain.services.CompanyFeatureFlags;
 import com.cashly.cashly_api.sales.invoices.invoices.reporting.application.ports.out.InvoiceReportQueryGateway;
 import com.cashly.cashly_api.sales.invoices.invoices.reporting.application.ports.out.InvoicePdfPort;
 import com.cashly.cashly_api.sales.invoices.invoices.reporting.application.ports.out.InvoicesReportPdfPort;
@@ -71,10 +72,13 @@ class InvoicesReportConfigTest {
     void should_create_port_beans() {
         var config = new InvoicesReportConfig();
 
-        assertNotNull(config.invoicePdfPort(new PdfBranding()));
+        assertNotNull(config.invoicePdfPort(new PdfBranding(),
+                CompanyFeatureFlags.allEnabled()));
         assertNotNull(config.invoicesReportPdfPort(new PdfBranding()));
-        assertNotNull(config.salesReportPdfPort(new PdfBranding()));
-        assertNotNull(config.salesReportExcelPort());
+        assertNotNull(config.salesReportPdfPort(new PdfBranding(),
+                CompanyFeatureFlags.allEnabled()));
+        assertNotNull(config.salesReportExcelPort(
+                CompanyFeatureFlags.allEnabled()));
     }
 
     @Test
@@ -99,8 +103,10 @@ class InvoicesReportConfigTest {
                 topProductsReportJpaRepository);
 
         assertNotNull(gateway);
-        assertNotNull(config.topProductsReportPdfPort(new PdfBranding()));
-        assertNotNull(config.topProductsReportExcelPort());
+        assertNotNull(config.topProductsReportPdfPort(new PdfBranding(),
+                CompanyFeatureFlags.allEnabled()));
+        assertNotNull(config.topProductsReportExcelPort(
+                CompanyFeatureFlags.allEnabled()));
         assertNotNull(config.generateTopProductsReportPdfUseCase(gateway,
                 topProductsReportPdfPort));
         assertNotNull(config.generateTopProductsReportExcelUseCase(gateway,

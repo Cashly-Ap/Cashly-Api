@@ -1,6 +1,7 @@
 package com.cashly.cashly_api.sales.invoices.invoices.reporting.infrastructure.config;
 
 import com.cashly.cashly_api.shared.infrastructure.pdf.PdfBranding;
+import com.cashly.cashly_api.shared.domain.services.CompanyFeatureFlags;
 import com.cashly.cashly_api.sales.invoices.invoices.reporting.application.ports.out.InvoicePdfPort;
 import com.cashly.cashly_api.sales.invoices.invoices.reporting.application.ports.out.InvoicesReportPdfPort;
 import com.cashly.cashly_api.sales.invoices.invoices.reporting.application.ports.out.SalesReportExcelPort;
@@ -39,8 +40,9 @@ import org.springframework.context.annotation.Configuration;
 public class InvoicesReportConfig {
 
     @Bean
-    public InvoicePdfPort invoicePdfPort(PdfBranding branding) {
-        return new InvoicePdfGenerator(branding);
+    public InvoicePdfPort invoicePdfPort(PdfBranding branding,
+            CompanyFeatureFlags flags) {
+        return new InvoicePdfGenerator(branding, flags);
     }
 
     @Bean
@@ -69,13 +71,15 @@ public class InvoicesReportConfig {
     }
 
     @Bean
-    public SalesReportPdfPort salesReportPdfPort(PdfBranding branding) {
-        return new SalesReportPdfGenerator(branding);
+    public SalesReportPdfPort salesReportPdfPort(PdfBranding branding,
+            CompanyFeatureFlags flags) {
+        return new SalesReportPdfGenerator(branding, flags);
     }
 
     @Bean
-    public SalesReportExcelPort salesReportExcelPort() {
-        return new SalesReportExcelGenerator();
+    public SalesReportExcelPort salesReportExcelPort(
+            CompanyFeatureFlags flags) {
+        return new SalesReportExcelGenerator(flags);
     }
 
     @Bean
@@ -98,13 +102,14 @@ public class InvoicesReportConfig {
 
     @Bean
     public TopProductsReportPdfPort topProductsReportPdfPort(
-            PdfBranding branding) {
-        return new TopProductsReportPdfGenerator(branding);
+            PdfBranding branding, CompanyFeatureFlags flags) {
+        return new TopProductsReportPdfGenerator(branding, flags);
     }
 
     @Bean
-    public TopProductsReportExcelPort topProductsReportExcelPort() {
-        return new TopProductsReportExcelGenerator();
+    public TopProductsReportExcelPort topProductsReportExcelPort(
+            CompanyFeatureFlags flags) {
+        return new TopProductsReportExcelGenerator(flags);
     }
 
     @Bean

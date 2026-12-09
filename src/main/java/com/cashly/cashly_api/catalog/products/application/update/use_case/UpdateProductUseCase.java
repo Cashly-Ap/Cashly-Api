@@ -18,6 +18,7 @@ import com.cashly.cashly_api.catalog.products.domain.entity.ProductComponent;
 import com.cashly.cashly_api.catalog.products.domain.repository.ProductRepository;
 import com.cashly.cashly_api.catalog.products.domain.valueobjects.LotType;
 import com.cashly.cashly_api.catalog.products.domain.valueobjects.ProductPrice;
+import com.cashly.cashly_api.catalog.products.application.ports.out.ProductSettingsGateway;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashSet;
@@ -37,11 +38,23 @@ public class UpdateProductUseCase {
 
     private final ActivityNotificationRecorder activityNotifications;
 
+    private final ProductSettingsGateway settings;
+
     public UpdateProductUseCase(ProductRepository productRepository,
             ProductCategoryGateway categoryRepository,
             ProductPriceTypeGateway priceTypeRepository,
             ProductMapper productMapper,
             ActivityNotificationRecorder activityNotifications) {
+        this(productRepository, categoryRepository, priceTypeRepository,
+                productMapper, activityNotifications, null);
+    }
+
+    public UpdateProductUseCase(ProductRepository productRepository,
+            ProductCategoryGateway categoryRepository,
+            ProductPriceTypeGateway priceTypeRepository,
+            ProductMapper productMapper,
+            ActivityNotificationRecorder activityNotifications,
+            ProductSettingsGateway settings) {
         this.activityNotifications = activityNotifications != null
                 ? activityNotifications
                 : ActivityNotificationRecorder.NONE;
@@ -49,6 +62,7 @@ public class UpdateProductUseCase {
         this.categoryRepository = categoryRepository;
         this.priceTypeRepository = priceTypeRepository;
         this.productMapper = productMapper;
+        this.settings = settings;
     }
 
     @Transactional
@@ -65,6 +79,7 @@ public class UpdateProductUseCase {
                 request.taxRate(), request.active());
         if (request.sellByLot() != null || request.lotType() != null
                 || request.unitsPerLot() != null) {
+            requireLotSupport(request.sellByLot());
             product.updateLot(request.sellByLot(),
                     LotType.fromOrNull(request.lotType()),
                     request.unitsPerLot());
@@ -118,6 +133,14 @@ public class UpdateProductUseCase {
                 saved.getCode(), null));
         return productMapper.toDetailResponse(saved, category.name(),
                 componentProducts, priceTypeNames);
+    }
+
+    private void requireLotSupport(Boolean sellByLot) {
+        if (settings != null && !settings.sellByLotEnabled()
+                && Boolean.TRUE.equals(sellByLot)) {
+            throw new IllegalArgumentException(
+                    "Selling by lot is disabled for this company");
+        }
     }
 
     private List<ProductPrice> buildProductPrices(

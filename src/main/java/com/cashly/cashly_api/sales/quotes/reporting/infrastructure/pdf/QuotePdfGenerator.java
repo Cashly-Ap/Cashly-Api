@@ -26,6 +26,7 @@ import com.itextpdf.layout.properties.VerticalAlignment;
 import com.cashly.cashly_api.sales.quotes.reporting.application.dto.model.QuoteReportData;
 import com.cashly.cashly_api.sales.quotes.reporting.application.ports.out.QuotePdfPort;
 import com.cashly.cashly_api.shared.infrastructure.pdf.PdfBranding;
+import com.cashly.cashly_api.shared.domain.services.CompanyFeatureFlags;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -37,13 +38,20 @@ import java.util.Locale;
 public class QuotePdfGenerator implements QuotePdfPort {
 
     private final PdfBranding branding;
+    private final CompanyFeatureFlags flags;
 
     public QuotePdfGenerator() {
         this(new PdfBranding());
     }
 
     public QuotePdfGenerator(PdfBranding branding) {
+        this(branding, CompanyFeatureFlags.allEnabled());
+    }
+
+    public QuotePdfGenerator(PdfBranding branding,
+            CompanyFeatureFlags flags) {
         this.branding = branding;
+        this.flags = flags != null ? flags : CompanyFeatureFlags.allEnabled();
     }
 
     private static final DeviceRgb LIGHT_GRAY_ROW = new DeviceRgb(245, 245,
@@ -224,16 +232,16 @@ public class QuotePdfGenerator implements QuotePdfPort {
         return table;
     }
 
-    private static String describe(QuoteReportData.Line line) {
-        if (!line.sellByLot()) {
+    private String describe(QuoteReportData.Line line) {
+        if (!flags.sellByLotEnabled() || !line.sellByLot()) {
             return line.productName();
         }
         return line.productName() + " (" + lotLabel(line.lotType()) + " x "
                 + line.unitsPerLot() + ")";
     }
 
-    private static String quantity(QuoteReportData.Line line) {
-        if (!line.sellByLot()) {
+    private String quantity(QuoteReportData.Line line) {
+        if (!flags.sellByLotEnabled() || !line.sellByLot()) {
             return formatDecimal(line.quantity());
         }
         return formatDecimal(line.quantity()) + " "

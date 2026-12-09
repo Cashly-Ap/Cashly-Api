@@ -7,6 +7,7 @@ import com.cashly.cashly_api.shared.infrastructure.format.QuantityFormatter;
 import com.cashly.cashly_api.shared.infrastructure.pdf.FastTablePdfRenderer;
 import com.cashly.cashly_api.shared.infrastructure.pdf.FastTablePdfRenderer.Column;
 import com.cashly.cashly_api.shared.infrastructure.pdf.PdfBranding;
+import com.cashly.cashly_api.shared.domain.services.CompanyFeatureFlags;
 import com.itextpdf.layout.properties.TextAlignment;
 
 import java.time.LocalDate;
@@ -15,13 +16,20 @@ import java.util.List;
 public class StockPdfGenerator implements StockPdfPort {
 
     private final PdfBranding branding;
+    private final CompanyFeatureFlags flags;
 
     public StockPdfGenerator() {
         this(new PdfBranding());
     }
 
     public StockPdfGenerator(PdfBranding branding) {
+        this(branding, CompanyFeatureFlags.allEnabled());
+    }
+
+    public StockPdfGenerator(PdfBranding branding,
+            CompanyFeatureFlags flags) {
         this.branding = branding;
+        this.flags = flags != null ? flags : CompanyFeatureFlags.allEnabled();
     }
 
     @Override
@@ -52,9 +60,9 @@ public class StockPdfGenerator implements StockPdfPort {
                 .map(item -> new String[]{item.warehouseName(),
                         item.productName(), item.sku(), item.categoryName(),
                         QuantityFormatter.format(item.quantity(),
-                                item.baseUnit()),
+                                item.baseUnit(), flags.unitsEnabled()),
                         QuantityFormatter.format(item.minimumStock(),
-                                item.baseUnit()),
+                                item.baseUnit(), flags.unitsEnabled()),
                         ReportMessages.code(item.status())})
                 .toList();
         String subtitle = ReportMessages

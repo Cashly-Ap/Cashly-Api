@@ -6,6 +6,7 @@ import com.cashly.cashly_api.catalog.products.reporting.application.ports.out.Me
 import com.cashly.cashly_api.shared.infrastructure.i18n.ReportMessages;
 import com.cashly.cashly_api.shared.infrastructure.format.QuantityFormatter;
 import com.cashly.cashly_api.shared.infrastructure.pdf.PdfBranding;
+import com.cashly.cashly_api.shared.domain.services.CompanyFeatureFlags;
 import com.itextpdf.io.font.constants.StandardFonts;
 import com.itextpdf.io.image.ImageData;
 import com.itextpdf.io.image.ImageDataFactory;
@@ -54,6 +55,7 @@ public class CommercialCatalogPdfGenerator implements CommercialCatalogPdfPort {
 
     private final MediaGateway media;
     private final PdfBranding branding;
+    private final CompanyFeatureFlags flags;
 
     public CommercialCatalogPdfGenerator(MediaGateway media) {
         this(media, new PdfBranding());
@@ -61,8 +63,14 @@ public class CommercialCatalogPdfGenerator implements CommercialCatalogPdfPort {
 
     public CommercialCatalogPdfGenerator(MediaGateway media,
             PdfBranding branding) {
+        this(media, branding, CompanyFeatureFlags.allEnabled());
+    }
+
+    public CommercialCatalogPdfGenerator(MediaGateway media,
+            PdfBranding branding, CompanyFeatureFlags flags) {
         this.media = media;
         this.branding = branding;
+        this.flags = flags != null ? flags : CompanyFeatureFlags.allEnabled();
     }
 
     @Override
@@ -192,7 +200,7 @@ public class CommercialCatalogPdfGenerator implements CommercialCatalogPdfPort {
             drawText(cursor.canvas, ReportMessages.text(
                     "inventory.warehouses.reports.stock")
                     + " " + QuantityFormatter.format(item.stock(),
-                            item.baseUnit()), regular, 9f,
+                            item.baseUnit(), flags.unitsEnabled()), regular, 9f,
                     ColorConstants.BLACK, infoX,
                     hasPrice ? top - 134f : top - 96f, infoWidth);
         }

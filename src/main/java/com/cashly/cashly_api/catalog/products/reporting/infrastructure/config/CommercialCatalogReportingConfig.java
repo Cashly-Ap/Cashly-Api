@@ -1,6 +1,7 @@
 package com.cashly.cashly_api.catalog.products.reporting.infrastructure.config;
 
 import com.cashly.cashly_api.shared.infrastructure.pdf.PdfBranding;
+import com.cashly.cashly_api.shared.domain.services.CompanyFeatureFlags;
 import com.cashly.cashly_api.catalog.products.reporting.application.ports.out.CommercialCatalogPdfPort;
 import com.cashly.cashly_api.catalog.products.reporting.application.ports.out.CommercialCatalogRepositoryPort;
 import com.cashly.cashly_api.catalog.products.reporting.application.generate_commercial_catalog_pdf.use_case.GenerateCommercialCatalogPdfUseCase;
@@ -24,8 +25,8 @@ public class CommercialCatalogReportingConfig {
 
     @Bean
     public CommercialCatalogPdfPort commercialCatalogPdfPort(MediaGateway media,
-            PdfBranding branding) {
-        return new CommercialCatalogPdfGenerator(media, branding);
+            PdfBranding branding, CompanyFeatureFlags flags) {
+        return new CommercialCatalogPdfGenerator(media, branding, flags);
     }
 
     @Bean

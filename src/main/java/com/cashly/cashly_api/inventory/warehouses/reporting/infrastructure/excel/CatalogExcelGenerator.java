@@ -4,6 +4,7 @@ import com.cashly.cashly_api.inventory.warehouses.reporting.application.dto.resp
 import com.cashly.cashly_api.inventory.warehouses.reporting.application.ports.out.CatalogExcelPort;
 import com.cashly.cashly_api.shared.infrastructure.i18n.ReportMessages;
 import com.cashly.cashly_api.shared.infrastructure.format.QuantityFormatter;
+import com.cashly.cashly_api.shared.domain.services.CompanyFeatureFlags;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.streaming.SXSSFWorkbook;
 
@@ -13,6 +14,16 @@ import java.time.LocalDate;
 import java.util.List;
 
 public class CatalogExcelGenerator implements CatalogExcelPort {
+
+    private final CompanyFeatureFlags flags;
+
+    public CatalogExcelGenerator() {
+        this(CompanyFeatureFlags.allEnabled());
+    }
+
+    public CatalogExcelGenerator(CompanyFeatureFlags flags) {
+        this.flags = flags != null ? flags : CompanyFeatureFlags.allEnabled();
+    }
 
     private static String[] headers() {
         return new String[]{
@@ -72,11 +83,11 @@ public class CatalogExcelGenerator implements CatalogExcelPort {
                         cellStyle);
                 createStringCell(row, 4,
                         QuantityFormatter.format(item.quantity(),
-                                item.baseUnit()),
+                                item.baseUnit(), flags.unitsEnabled()),
                         cellStyle);
                 createStringCell(row, 5,
                         QuantityFormatter.format(item.minimumStock(),
-                                item.baseUnit()),
+                                item.baseUnit(), flags.unitsEnabled()),
                         cellStyle);
                 createStringCell(row, 6, Boolean.TRUE.equals(item.active())
                         ? ReportMessages.text(

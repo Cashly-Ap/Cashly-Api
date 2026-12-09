@@ -32,3 +32,12 @@ CREATE TABLE `company_unit_settings` (
   KEY `idx_company_unit_company` (`company_id`),
   CONSTRAINT `fk_company_unit_company` FOREIGN KEY (`company_id`) REFERENCES `companies` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE `company_settings` (
+  `company_id` binary(16) NOT NULL,
+  `units_enabled` tinyint(1) NOT NULL DEFAULT '1',
+  `sell_by_lot_enabled` tinyint(1) NOT NULL DEFAULT '1',
+  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`company_id`),
+  CONSTRAINT `fk_company_settings_company` FOREIGN KEY (`company_id`) REFERENCES `companies` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

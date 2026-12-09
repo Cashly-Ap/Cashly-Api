@@ -2,6 +2,7 @@ package com.cashly.cashly_api.inventory.warehouses.reporting.infrastructure.exce
 
 import com.cashly.cashly_api.shared.infrastructure.i18n.ReportMessages;
 import com.cashly.cashly_api.shared.infrastructure.format.QuantityFormatter;
+import com.cashly.cashly_api.shared.domain.services.CompanyFeatureFlags;
 import com.cashly.cashly_api.inventory.warehouses.reporting.application.dto.response.StockReportResponse;
 import com.cashly.cashly_api.inventory.warehouses.reporting.application.ports.out.StockExcelPort;
 import org.apache.poi.ss.usermodel.*;
@@ -14,6 +15,16 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 public class StockExcelGenerator implements StockExcelPort {
+
+    private final CompanyFeatureFlags flags;
+
+    public StockExcelGenerator() {
+        this(CompanyFeatureFlags.allEnabled());
+    }
+
+    public StockExcelGenerator(CompanyFeatureFlags flags) {
+        this.flags = flags != null ? flags : CompanyFeatureFlags.allEnabled();
+    }
 
     private static String[] headers() {
         return new String[]{
@@ -73,11 +84,11 @@ public class StockExcelGenerator implements StockExcelPort {
                 createStringCell(row, 3, item.categoryName(), cellStyle);
                 createStringCell(row, 4,
                         QuantityFormatter.format(item.quantity(),
-                                item.baseUnit()),
+                                item.baseUnit(), flags.unitsEnabled()),
                         cellStyle);
                 createStringCell(row, 5,
                         QuantityFormatter.format(item.minimumStock(),
-                                item.baseUnit()),
+                                item.baseUnit(), flags.unitsEnabled()),
                         cellStyle);
                 createStringCell(row, 6, ReportMessages.code(item.status()),
                         cellStyle);

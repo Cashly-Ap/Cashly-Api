@@ -167,6 +167,12 @@ Cashly manages one company per installation. `GET /api/company` is available to 
 
 Migration V31 backfills all existing persistent application tables with a required `company_id` foreign key. Its database default also links future records inserted through existing repositories. The companies table enforces one immutable installation ID, so clients cannot switch data ownership. System administrators receive company permissions through the permission registry; existing roles with role-update access receive company read/update grants. Other roles can be granted those permissions through role administration.
 
+### Company configuration
+
+Company configuration lives in its own table (`company_settings`), separate from `companies`. `GET /api/company/settings` requires `COMPANY_VIEW` and returns `{ "unitsEnabled": boolean, "sellByLotEnabled": boolean }`; `PUT /api/company/settings` requires `COMPANY_EDIT` and accepts the same two required booleans. Both default to `true`.
+
+`unitsEnabled` is the global switch for units of measure: when `false`, products can only be created or updated with the base unit `UNIT`, and every report (PDF and Excel) prints plain quantities without the unit symbol. `sellByLotEnabled` is the global switch for selling by lot: when `false`, product create/update requests that set `sellByLot` to `true` are rejected, and document reports (orders, quotes, invoices and purchases) omit every lot label and lot quantity breakdown. Clients should hide the matching UI controls. The per-unit selection remains in `company_unit_settings` and is managed through `/api/company/units`.
+
 ### User photos
 
 Authenticated users manage their own photo with `POST /api/auth/profile/photo` (multipart `file`) and `DELETE /api/auth/profile/photo`. `GET /api/auth/profile/photo` returns the PNG or 404 when no image exists. Identity comes from the authenticated principal, never a request-supplied user ID.

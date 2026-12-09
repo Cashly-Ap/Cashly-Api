@@ -1,6 +1,7 @@
 package com.cashly.cashly_api.inventory.warehouses.reporting.infrastructure.config;
 
 import com.cashly.cashly_api.shared.infrastructure.pdf.PdfBranding;
+import com.cashly.cashly_api.shared.domain.services.CompanyFeatureFlags;
 import com.cashly.cashly_api.inventory.warehouses.reporting.application.ports.out.MovementsExcelPort;
 import com.cashly.cashly_api.inventory.warehouses.reporting.application.ports.out.MovementsPdfPort;
 import com.cashly.cashly_api.inventory.warehouses.reporting.application.ports.out.MovementsReportRepositoryPort;
@@ -26,13 +27,15 @@ public class MovementsReportConfig {
     }
 
     @Bean
-    public MovementsPdfPort movementsPdfPort(PdfBranding branding) {
-        return new MovementsPdfGenerator(branding);
+    public MovementsPdfPort movementsPdfPort(PdfBranding branding,
+            CompanyFeatureFlags flags) {
+        return new MovementsPdfGenerator(branding, flags);
     }
 
     @Bean
-    public MovementsExcelPort movementsExcelPort() {
-        return new MovementsExcelGenerator();
+    public MovementsExcelPort movementsExcelPort(
+            CompanyFeatureFlags flags) {
+        return new MovementsExcelGenerator(flags);
     }
 
     @Bean

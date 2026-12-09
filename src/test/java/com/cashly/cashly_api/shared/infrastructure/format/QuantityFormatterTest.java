@@ -51,4 +51,15 @@ class QuantityFormatterTest {
                 .isEqualTo("12.5");
         assertThat(QuantityFormatter.format(null, "UNIT")).isEmpty();
     }
+
+    @Test
+    @DisplayName("should hide unit symbol when units are disabled")
+    void should_hide_unit_symbol_when_units_disabled() {
+        LocaleContextHolder.setLocale(Locale.forLanguageTag("es"));
+
+        assertThat(QuantityFormatter.format(new BigDecimal("40.5"), "CM",
+                false)).isEqualTo("40,5");
+        assertThat(QuantityFormatter.format(new BigDecimal("30.60"), "UNIT",
+                false)).isEqualTo("30,6");
+    }
 }

@@ -14,6 +14,8 @@ import com.cashly.cashly_api.catalog.products.application.exceptions.DuplicatePr
 import com.cashly.cashly_api.catalog.products.application.mappers.ProductMapper;
 import com.cashly.cashly_api.catalog.products.domain.entity.Product;
 import com.cashly.cashly_api.catalog.products.domain.repository.ProductRepository;
+import com.cashly.cashly_api.catalog.products.application.ports.out.ProductSettingsGateway;
+import com.cashly.cashly_api.shared.domain.valueobjects.UnitOfMeasure;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -242,5 +244,39 @@ class CreateProductUseCaseTest {
 
         assertThrows(CompositeProductCannotBeComponentException.class,
                 () -> useCase.execute(request));
+    }
+
+    @Test
+    void should_ThrowException_When_SellingByLotDisabled() {
+        UUID categoryId = UUID.randomUUID();
+        CreateProductRequest request = new CreateProductRequest(null,
+                "Lot Product", "Description", categoryId, false,
+                new BigDecimal("10.00"), null, null, null,
+                UnitOfMeasure.UNIT, true, "BOX", 10);
+
+        ProductSettingsGateway settings = mock(ProductSettingsGateway.class);
+        when(settings.unitsEnabled()).thenReturn(true);
+        when(settings.isUnitEnabled(any())).thenReturn(true);
+        when(settings.sellByLotEnabled()).thenReturn(false);
+
+        CreateProductUseCase guarded = new CreateProductUseCase(
+                productRepository,
+                new LocalProductCategoryGatewayAdapter(
+                        new RepositoryProductCategoryQuery(
+                                categoryRepository)),
+                new LocalProductPriceTypeGatewayAdapter(
+                        new RepositoryProductPriceTypeQuery(
+                                priceTypeRepository)),
+                productMapper,
+                org.mockito.Mockito.mock(
+                        com.cashly.cashly_api.platform.notifications.application.ports.in.ActivityNotificationRecorder.class),
+                settings);
+
+        when(categoryRepository.findById(categoryId))
+                .thenReturn(Optional.of(mock(Category.class)));
+        when(productRepository.generateNextCode()).thenReturn("PROD-001");
+
+        assertThrows(IllegalArgumentException.class,
+                () -> guarded.execute(request));
     }
 }

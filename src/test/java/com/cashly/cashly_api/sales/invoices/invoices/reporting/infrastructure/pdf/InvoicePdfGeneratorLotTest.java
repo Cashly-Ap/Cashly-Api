@@ -1,6 +1,9 @@
 package com.cashly.cashly_api.sales.invoices.invoices.reporting.infrastructure.pdf;
 
 import com.cashly.cashly_api.sales.invoices.invoices.reporting.application.dto.model.InvoiceReportData;
+import com.cashly.cashly_api.shared.domain.services.CompanyFeatureFlags;
+import com.cashly.cashly_api.shared.domain.valueobjects.UnitOfMeasure;
+import com.cashly.cashly_api.shared.infrastructure.pdf.PdfBranding;
 import com.itextpdf.kernel.pdf.PdfDocument;
 import com.itextpdf.kernel.pdf.PdfReader;
 import com.itextpdf.kernel.pdf.canvas.parser.PdfTextExtractor;
@@ -60,6 +63,42 @@ class InvoicePdfGeneratorLotTest {
         } finally {
             LocaleContextHolder.resetLocaleContext();
         }
+    }
+
+    @Test
+    void hides_lot_details_when_sell_by_lot_disabled() throws Exception {
+        InvoiceReportData invoice = new InvoiceReportData(UUID.randomUUID(),
+                "INV-2026-00119", "Ana Pérez", "V-10000002-2", null, "DRAFT",
+                null, null, LocalDateTime.now(), new BigDecimal("72.00"),
+                "CREDIT", new BigDecimal("72.00"),
+                List.of(new InvoiceReportData.Line("PRD-0003",
+                        "Breakfast bundle", new BigDecimal("3"),
+                        new BigDecimal("24.00"), new BigDecimal("72.00"), true,
+                        "BOX", 3, new BigDecimal("9"))));
+
+        CompanyFeatureFlags flags = new CompanyFeatureFlags() {
+            @Override
+            public boolean unitsEnabled() {
+                return true;
+            }
+
+            @Override
+            public boolean isUnitEnabled(UnitOfMeasure unit) {
+                return true;
+            }
+
+            @Override
+            public boolean sellByLotEnabled() {
+                return false;
+            }
+        };
+
+        String text = extractText(new InvoicePdfGenerator(new PdfBranding(),
+                flags).generatePdf(invoice));
+
+        assertThat(text).contains("Breakfast bundle");
+        assertThat(text).doesNotContain("Caja x 3");
+        assertThat(text).doesNotContain("Caja (");
     }
 
     private String extractText(byte[] pdf) throws Exception {

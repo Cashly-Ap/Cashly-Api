@@ -26,6 +26,7 @@ import com.itextpdf.layout.properties.VerticalAlignment;
 import com.cashly.cashly_api.sales.invoices.invoices.reporting.application.dto.model.InvoiceReportData;
 import com.cashly.cashly_api.sales.invoices.invoices.reporting.application.ports.out.InvoicePdfPort;
 import com.cashly.cashly_api.shared.infrastructure.pdf.PdfBranding;
+import com.cashly.cashly_api.shared.domain.services.CompanyFeatureFlags;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -36,13 +37,20 @@ import java.util.Locale;
 public class InvoicePdfGenerator implements InvoicePdfPort {
 
     private final PdfBranding branding;
+    private final CompanyFeatureFlags flags;
 
     public InvoicePdfGenerator() {
         this(new PdfBranding());
     }
 
     public InvoicePdfGenerator(PdfBranding branding) {
+        this(branding, CompanyFeatureFlags.allEnabled());
+    }
+
+    public InvoicePdfGenerator(PdfBranding branding,
+            CompanyFeatureFlags flags) {
         this.branding = branding;
+        this.flags = flags != null ? flags : CompanyFeatureFlags.allEnabled();
     }
 
     private static final DeviceRgb LIGHT_GRAY_ROW = new DeviceRgb(245, 245,
@@ -238,16 +246,16 @@ public class InvoicePdfGenerator implements InvoicePdfPort {
         return table;
     }
 
-    private static String describe(InvoiceReportData.Line line) {
-        if (!line.sellByLot()) {
+    private String describe(InvoiceReportData.Line line) {
+        if (!flags.sellByLotEnabled() || !line.sellByLot()) {
             return line.productName();
         }
         return line.productName() + " (" + lotLabel(line.lotType()) + " x "
                 + line.unitsPerLot() + ")";
     }
 
-    private static String quantity(InvoiceReportData.Line line) {
-        if (!line.sellByLot()) {
+    private String quantity(InvoiceReportData.Line line) {
+        if (!flags.sellByLotEnabled() || !line.sellByLot()) {
             return formatDecimal(line.quantity());
         }
         return formatDecimal(line.quantity()) + " "

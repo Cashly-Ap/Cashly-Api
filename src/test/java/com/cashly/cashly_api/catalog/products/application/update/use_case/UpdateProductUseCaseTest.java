@@ -15,6 +15,7 @@ import com.cashly.cashly_api.catalog.products.application.exceptions.ProductNotF
 import com.cashly.cashly_api.catalog.products.application.mappers.ProductMapper;
 import com.cashly.cashly_api.catalog.products.domain.entity.Product;
 import com.cashly.cashly_api.catalog.products.domain.repository.ProductRepository;
+import com.cashly.cashly_api.catalog.products.application.ports.out.ProductSettingsGateway;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -350,5 +351,42 @@ class UpdateProductUseCaseTest {
 
         assertThrows(PriceTypeNotFoundException.class,
                 () -> useCase.execute(id, request));
+    }
+
+    @Test
+    void should_ThrowException_When_SellingByLotDisabledOnUpdate() {
+        UUID id = UUID.randomUUID();
+        UUID categoryId = UUID.randomUUID();
+
+        UpdateProductRequest request = new UpdateProductRequest("Name", "desc",
+                categoryId, null, null, false, null, null, null, true, "BOX",
+                10);
+
+        Product existingProduct = Product.reconstitute(id, "PROD-001", "Name",
+                "desc", categoryId, false, true, null, null, List.of(),
+                List.of(), LocalDateTime.now(), LocalDateTime.now());
+
+        ProductSettingsGateway settings = mock(ProductSettingsGateway.class);
+        when(settings.sellByLotEnabled()).thenReturn(false);
+
+        UpdateProductUseCase guarded = new UpdateProductUseCase(
+                productRepository,
+                new LocalProductCategoryGatewayAdapter(
+                        new RepositoryProductCategoryQuery(
+                                categoryRepository)),
+                new LocalProductPriceTypeGatewayAdapter(
+                        new RepositoryProductPriceTypeQuery(
+                                priceTypeRepository)),
+                productMapper,
+                mock(com.cashly.cashly_api.platform.notifications.application.ports.in.ActivityNotificationRecorder.class),
+                settings);
+
+        when(productRepository.findById(id))
+                .thenReturn(Optional.of(existingProduct));
+        when(categoryRepository.findById(categoryId))
+                .thenReturn(Optional.of(mock(Category.class)));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> guarded.execute(id, request));
     }
 }

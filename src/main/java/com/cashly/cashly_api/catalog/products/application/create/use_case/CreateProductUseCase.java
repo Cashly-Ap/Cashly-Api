@@ -19,7 +19,7 @@ import com.cashly.cashly_api.catalog.products.domain.repository.ProductRepositor
 import com.cashly.cashly_api.catalog.products.domain.valueobjects.LotType;
 import com.cashly.cashly_api.catalog.products.domain.valueobjects.ProductPrice;
 import com.cashly.cashly_api.shared.domain.valueobjects.UnitOfMeasure;
-import com.cashly.cashly_api.platform.company.units.application.ports.in.CompanyUnitSettingsQuery;
+import com.cashly.cashly_api.catalog.products.application.ports.out.ProductSettingsGateway;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashSet;
@@ -39,7 +39,7 @@ public class CreateProductUseCase {
 
     private final ActivityNotificationRecorder activityNotifications;
 
-    private final CompanyUnitSettingsQuery unitSettings;
+    private final ProductSettingsGateway settings;
 
     public CreateProductUseCase(ProductRepository productRepository,
             ProductCategoryGateway categoryRepository,
@@ -55,7 +55,7 @@ public class CreateProductUseCase {
             ProductPriceTypeGateway priceTypeRepository,
             ProductMapper productMapper,
             ActivityNotificationRecorder activityNotifications,
-            CompanyUnitSettingsQuery unitSettings) {
+            ProductSettingsGateway settings) {
         this.activityNotifications = activityNotifications != null
                 ? activityNotifications
                 : ActivityNotificationRecorder.NONE;
@@ -63,7 +63,7 @@ public class CreateProductUseCase {
         this.categoryRepository = categoryRepository;
         this.priceTypeRepository = priceTypeRepository;
         this.productMapper = productMapper;
-        this.unitSettings = unitSettings;
+        this.settings = settings;
     }
 
     @Transactional
@@ -82,6 +82,7 @@ public class CreateProductUseCase {
                 ? request.baseUnit()
                 : UnitOfMeasure.UNIT;
         requireEnabledUnit(baseUnit);
+        requireLotSupport(request.sellByLot());
 
         Product product = Product.create(code, request.name(),
                 request.description(), request.categoryId(),
@@ -114,10 +115,25 @@ public class CreateProductUseCase {
     }
 
     private void requireEnabledUnit(UnitOfMeasure baseUnit) {
-        if (unitSettings != null && !unitSettings.isEnabled(baseUnit)) {
+        if (settings == null) {
+            return;
+        }
+        if (!settings.unitsEnabled() && baseUnit != UnitOfMeasure.UNIT) {
+            throw new IllegalArgumentException(
+                    "Units of measure are disabled for this company");
+        }
+        if (!settings.isUnitEnabled(baseUnit)) {
             throw new IllegalArgumentException(
                     "Unit of measure is not enabled for this company: "
                             + baseUnit.name());
+        }
+    }
+
+    private void requireLotSupport(Boolean sellByLot) {
+        if (settings != null && !settings.sellByLotEnabled()
+                && Boolean.TRUE.equals(sellByLot)) {
+            throw new IllegalArgumentException(
+                    "Selling by lot is disabled for this company");
         }
     }
 

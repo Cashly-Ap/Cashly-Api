@@ -8,6 +8,7 @@ import com.cashly.cashly_api.shared.infrastructure.i18n.ReportMessages;
 import com.cashly.cashly_api.shared.infrastructure.format.QuantityFormatter;
 import com.cashly.cashly_api.shared.infrastructure.pdf.FastTablePdfRenderer;
 import com.cashly.cashly_api.shared.infrastructure.pdf.PdfBranding;
+import com.cashly.cashly_api.shared.domain.services.CompanyFeatureFlags;
 import com.itextpdf.kernel.geom.PageSize;
 import com.itextpdf.layout.properties.TextAlignment;
 
@@ -18,9 +19,16 @@ import java.util.List;
 public class SalesReportPdfGenerator implements SalesReportPdfPort {
 
     private final PdfBranding branding;
+    private final CompanyFeatureFlags flags;
 
     public SalesReportPdfGenerator(PdfBranding branding) {
+        this(branding, CompanyFeatureFlags.allEnabled());
+    }
+
+    public SalesReportPdfGenerator(PdfBranding branding,
+            CompanyFeatureFlags flags) {
         this.branding = branding;
+        this.flags = flags != null ? flags : CompanyFeatureFlags.allEnabled();
     }
 
     @Override
@@ -65,7 +73,7 @@ public class SalesReportPdfGenerator implements SalesReportPdfPort {
         return columns;
     }
 
-    private static List<String[]> rows(SalesReportData data,
+    private List<String[]> rows(SalesReportData data,
             boolean detailed) {
         List<String[]> rows = new ArrayList<>();
         for (SalesReportRow row : data.rows()) {
@@ -97,16 +105,16 @@ public class SalesReportPdfGenerator implements SalesReportPdfPort {
                 money(row.grossTotal())};
     }
 
-    private static String[] detailValues(SalesReportDetailLine detail) {
+    private String[] detailValues(SalesReportDetailLine detail) {
         String label = detail.code() == null || detail.code().isBlank()
                 ? detail.label()
                 : detail.code() + " · " + detail.label();
         return new String[]{"    • " + label,
                 String.valueOf(detail.invoiceCount()),
                 QuantityFormatter.format(detail.quantity(),
-                        detail.baseUnit()),
+                        detail.baseUnit(), flags.unitsEnabled()),
                 QuantityFormatter.format(detail.returnedQuantity(),
-                        detail.baseUnit()),
+                        detail.baseUnit(), flags.unitsEnabled()),
                 money(detail.grossTotal()), money(detail.returns()),
                 money(detail.netTotal())};
     }

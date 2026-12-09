@@ -16,8 +16,16 @@ public final class QuantityFormatter {
     }
 
     public static String format(BigDecimal quantity, String unitCode) {
+        return format(quantity, unitCode, true);
+    }
+
+    public static String format(BigDecimal quantity, String unitCode,
+            boolean showUnit) {
         if (quantity == null) {
             return "";
+        }
+        if (!showUnit) {
+            return number(quantity, true);
         }
         UnitOfMeasure unit = UnitOfMeasure.fromOrNull(unitCode);
         if (unit == null) {

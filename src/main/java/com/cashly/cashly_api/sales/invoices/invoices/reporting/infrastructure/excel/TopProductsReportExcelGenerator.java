@@ -5,6 +5,7 @@ import com.cashly.cashly_api.sales.invoices.invoices.reporting.application.dto.m
 import com.cashly.cashly_api.sales.invoices.invoices.reporting.application.ports.out.TopProductsReportExcelPort;
 import com.cashly.cashly_api.shared.infrastructure.i18n.ReportMessages;
 import com.cashly.cashly_api.shared.infrastructure.format.QuantityFormatter;
+import com.cashly.cashly_api.shared.domain.services.CompanyFeatureFlags;
 import org.apache.poi.ss.usermodel.BorderStyle;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
@@ -25,6 +26,16 @@ import java.time.LocalDate;
 public class TopProductsReportExcelGenerator
         implements
             TopProductsReportExcelPort {
+
+    private final CompanyFeatureFlags flags;
+
+    public TopProductsReportExcelGenerator() {
+        this(CompanyFeatureFlags.allEnabled());
+    }
+
+    public TopProductsReportExcelGenerator(CompanyFeatureFlags flags) {
+        this.flags = flags != null ? flags : CompanyFeatureFlags.allEnabled();
+    }
 
     @Override
     public byte[] generateExcel(TopProductReportData data) {
@@ -68,15 +79,15 @@ public class TopProductsReportExcelGenerator
                 numericCell(row, 2, item.invoiceCount(), cellStyle);
                 stringCell(row, 3,
                         QuantityFormatter.format(item.stockQuantity(),
-                                item.baseUnit()),
+                                item.baseUnit(), flags.unitsEnabled()),
                         cellStyle);
                 stringCell(row, 4,
                         QuantityFormatter.format(item.quantity(),
-                                item.baseUnit()),
+                                item.baseUnit(), flags.unitsEnabled()),
                         cellStyle);
                 stringCell(row, 5,
                         QuantityFormatter.format(item.returnedQuantity(),
-                                item.baseUnit()),
+                                item.baseUnit(), flags.unitsEnabled()),
                         cellStyle);
                 moneyCell(row, 6, item.grossTotal().doubleValue(), moneyStyle);
                 moneyCell(row, 7, item.returns().doubleValue(), moneyStyle);

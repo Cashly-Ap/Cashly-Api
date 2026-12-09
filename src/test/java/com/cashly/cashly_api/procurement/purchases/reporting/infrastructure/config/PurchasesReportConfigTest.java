@@ -1,6 +1,7 @@
 package com.cashly.cashly_api.procurement.purchases.reporting.infrastructure.config;
 
 import com.cashly.cashly_api.shared.infrastructure.pdf.PdfBranding;
+import com.cashly.cashly_api.shared.domain.services.CompanyFeatureFlags;
 import com.cashly.cashly_api.procurement.purchases.reporting.application.ports.out.PurchaseReportQueryGateway;
 import com.cashly.cashly_api.procurement.purchases.reporting.application.ports.out.PurchasePdfPort;
 import com.cashly.cashly_api.procurement.purchases.reporting.application.ports.out.PurchasesReportPdfPort;
@@ -46,7 +47,8 @@ class PurchasesReportConfigTest {
     void should_create_port_beans() {
         var config = new PurchasesReportConfig();
 
-        assertNotNull(config.purchasePdfPort(new PdfBranding()));
+        assertNotNull(config.purchasePdfPort(new PdfBranding(),
+                CompanyFeatureFlags.allEnabled()));
         assertNotNull(config.purchasesReportPdfPort(new PdfBranding()));
     }
 }

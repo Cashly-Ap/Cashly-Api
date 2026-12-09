@@ -7,6 +7,7 @@ import com.cashly.cashly_api.shared.infrastructure.i18n.ReportMessages;
 import com.cashly.cashly_api.shared.infrastructure.format.QuantityFormatter;
 import com.cashly.cashly_api.shared.infrastructure.pdf.FastTablePdfRenderer;
 import com.cashly.cashly_api.shared.infrastructure.pdf.PdfBranding;
+import com.cashly.cashly_api.shared.domain.services.CompanyFeatureFlags;
 import com.itextpdf.kernel.geom.PageSize;
 import com.itextpdf.layout.properties.TextAlignment;
 
@@ -19,9 +20,16 @@ public class TopProductsReportPdfGenerator
             TopProductsReportPdfPort {
 
     private final PdfBranding branding;
+    private final CompanyFeatureFlags flags;
 
     public TopProductsReportPdfGenerator(PdfBranding branding) {
+        this(branding, CompanyFeatureFlags.allEnabled());
+    }
+
+    public TopProductsReportPdfGenerator(PdfBranding branding,
+            CompanyFeatureFlags flags) {
         this.branding = branding;
+        this.flags = flags != null ? flags : CompanyFeatureFlags.allEnabled();
     }
 
     @Override
@@ -66,21 +74,22 @@ public class TopProductsReportPdfGenerator
         return columns;
     }
 
-    private static List<String[]> rows(TopProductReportData data) {
-        return data.rows().stream().map(TopProductsReportPdfGenerator::values)
-                .toList();
+    private List<String[]> rows(TopProductReportData data) {
+        return data.rows().stream().map(this::values).toList();
     }
 
-    private static String[] values(TopProductReportRow row) {
+    private String[] values(TopProductReportRow row) {
         String label = row.code() == null || row.code().isBlank()
                 ? row.name()
                 : row.code() + " · " + row.name();
         return new String[]{String.valueOf(row.rank()), label,
                 String.valueOf(row.invoiceCount()),
-                QuantityFormatter.format(row.stockQuantity(), row.baseUnit()),
-                QuantityFormatter.format(row.quantity(), row.baseUnit()),
+                QuantityFormatter.format(row.stockQuantity(), row.baseUnit(),
+                        flags.unitsEnabled()),
+                QuantityFormatter.format(row.quantity(), row.baseUnit(),
+                        flags.unitsEnabled()),
                 QuantityFormatter.format(row.returnedQuantity(),
-                        row.baseUnit()),
+                        row.baseUnit(), flags.unitsEnabled()),
                 money(row.grossTotal()),
                 money(row.returns()), money(row.netTotal())};
     }

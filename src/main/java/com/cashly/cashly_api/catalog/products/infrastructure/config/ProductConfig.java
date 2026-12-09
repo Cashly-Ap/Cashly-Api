@@ -17,7 +17,7 @@ import com.cashly.cashly_api.catalog.products.domain.repository.ProductRepositor
 import com.cashly.cashly_api.catalog.products.application.ports.out.ProductFileStorageGateway;
 import com.cashly.cashly_api.catalog.products.application.ports.out.ProductWarehouseStockGateway;
 import com.cashly.cashly_api.catalog.products.application.ports.out.CustomerProductContextGateway;
-import com.cashly.cashly_api.platform.company.units.application.ports.in.CompanyUnitSettingsQuery;
+import com.cashly.cashly_api.catalog.products.application.ports.out.ProductSettingsGateway;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -36,10 +36,10 @@ public class ProductConfig {
             ProductPriceTypeGateway priceTypeRepository,
             ProductMapper productMapper,
             ActivityNotificationRecorder activityNotifications,
-            CompanyUnitSettingsQuery unitSettings) {
+            ProductSettingsGateway settings) {
         return new CreateProductUseCase(productRepository, categoryRepository,
                 priceTypeRepository, productMapper, activityNotifications,
-                unitSettings);
+                settings);
     }
 
     @Bean
@@ -67,9 +67,11 @@ public class ProductConfig {
             ProductCategoryGateway categoryRepository,
             ProductPriceTypeGateway priceTypeRepository,
             ProductMapper productMapper,
-            ActivityNotificationRecorder activityNotifications) {
+            ActivityNotificationRecorder activityNotifications,
+            ProductSettingsGateway settings) {
         return new UpdateProductUseCase(productRepository, categoryRepository,
-                priceTypeRepository, productMapper, activityNotifications);
+                priceTypeRepository, productMapper, activityNotifications,
+                settings);
     }
 
     @Bean
